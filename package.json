@@ -33,7 +33,7 @@
     "@emdash-cms/auth-atproto": "^0.2.50",
     "@libsql/kysely-libsql": "^0.4.0",
     "@netlify/blobs": "^11.1.11",
-    "@netlify/functions": "^5.2.0",
+    "@netlify/functions": "^6.1.2",
     "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
