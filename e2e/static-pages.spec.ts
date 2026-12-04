@@ -8,7 +8,9 @@ test.describe("about page", () => {
       page.getByRole("heading", { level: 1, name: "About" })
     ).toBeVisible();
     await expect(
-      page.getByRole("img", { name: "Headshot of Nick Taylor" })
+      page.getByRole("img", {
+        name: "Nick Taylor at a desk in a 1980s-style lab with a Commodore 64",
+      })
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Speaking inquiries" })
