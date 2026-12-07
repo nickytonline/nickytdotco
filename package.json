@@ -71,7 +71,7 @@
     "varlock": "^1.2.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.0",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.3",
     "@oxlint/plugins": "1.91.0",
     "@testing-library/react": "^16.3.3",
