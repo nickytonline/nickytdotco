@@ -96,37 +96,47 @@ const videoSchema = z
 
 const talksCollection = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "src/content/talks" }),
-  schema: z.object({
-    title: z.string(),
-    date: z.date(),
-    endDate: z.date().optional(),
-    upcoming: z.boolean().optional(),
-    video: videoSchema.optional(),
-    /** Past talk whose recording is not published yet. */
-    videoComingSoon: z.boolean().optional(),
-    venue: z.object({
-      name: z.string(),
-      url: urlOrRelative.optional(),
-      location: z.string().optional(),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      date: z.date(),
+      endDate: z.date().optional(),
+      upcoming: z.boolean().optional(),
+      video: videoSchema.optional(),
+      /** Past talk whose recording is not published yet. */
+      videoComingSoon: z.boolean().optional(),
+      venue: z.object({
+        name: z.string(),
+        url: urlOrRelative.optional(),
+        location: z.string().optional(),
+      }),
+      tags: z.array(z.string()),
+      cover_image: z.string().optional(),
+      cover_image_large: z.string().optional(),
+      slideDeck: urlOrRelative.optional(),
+      sourceCode: urlOrRelative.optional(),
+      additionalLinks: z
+        .array(
+          z.object({
+            title: z.string(),
+            url: urlOrRelative,
+          })
+        )
+        .optional(),
+      sessionUrl: urlOrRelative.optional(),
+      registrationUrl: urlOrRelative.optional(),
+      featured: z.boolean().optional(),
+      promo: z.string().optional(),
+      // Optional meetup photos. Any talk can set this; the page renders a gallery.
+      photos: z
+        .array(
+          z.object({
+            src: image(),
+            alt: z.string().min(1),
+          })
+        )
+        .optional(),
     }),
-    tags: z.array(z.string()),
-    cover_image: z.string().optional(),
-    cover_image_large: z.string().optional(),
-    slideDeck: urlOrRelative.optional(),
-    sourceCode: urlOrRelative.optional(),
-    additionalLinks: z
-      .array(
-        z.object({
-          title: z.string(),
-          url: urlOrRelative,
-        })
-      )
-      .optional(),
-    sessionUrl: urlOrRelative.optional(),
-    registrationUrl: urlOrRelative.optional(),
-    featured: z.boolean().optional(),
-    promo: z.string().optional(),
-  }),
 });
 
 const guidesCollection = defineCollection({

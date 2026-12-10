@@ -58,6 +58,7 @@
     "lucide-react": "^1.53.0",
     "luxon": "^3.7.2",
     "marked": "^18.3.0",
+    "photoswipe": "^5.4.4",
     "portless": "^0.15.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

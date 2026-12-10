@@ -955,7 +955,8 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   Cover <button>/<summary> and CTA-looking anchors (brand / secondary /
   bordered inline-flex). Skip tag pills, the theme switcher, and
   lite-youtube's full-bleed .lyt-playbtn (silver background would hide
-  the poster thumbnail until click activates the iframe).
+  the poster thumbnail until click activates the iframe). Skip
+  PhotoSwipe controls; they sit on the lightbox overlay.
   Do not match bare .bg-brand-solid (series badges) or a.border-border
   without inline-flex (thumbnail cards).
 */
@@ -973,6 +974,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     .theme-switcher__option,
     .lyt-playbtn,
     .lty-playbtn,
+    .pswp__button,
     .win-caption-button,
     .win-menu-command
   ) {
@@ -998,6 +1000,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     .theme-switcher__option,
     .lyt-playbtn,
     .lty-playbtn,
+    .pswp__button,
     .win-caption-button,
     .win-menu-command
   ):hover {
@@ -1019,6 +1022,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     .theme-switcher__option,
     .lyt-playbtn,
     .lty-playbtn,
+    .pswp__button,
     .win-caption-button,
     .win-menu-command
   ):active {
@@ -1027,14 +1031,14 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 /* Cards / dialogs keep raised panel chrome without forcing button colors. */
-.windows95 :is(.bg-card, .bg-popover, dialog, [role="dialog"]) {
+.windows95 :is(.bg-card, .bg-popover, dialog, [role="dialog"]):not(.pswp) {
   border: none;
   box-shadow: var(--win-border-window);
   border-radius: 0;
 }
 
 /* Search dialog: silver chrome, not teal desktop background. */
-.windows95 :is(dialog, [role="dialog"]) {
+.windows95 :is(dialog, [role="dialog"]):not(.pswp) {
   background: var(--win-surface);
   color: var(--foreground);
 }

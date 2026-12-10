@@ -9,7 +9,17 @@ venue:
   name: "AAIF Toronto: Agentic AI Night"
   location: "Cohere Office, Downtown Toronto, ON, Canada"
 slideDeck: "https://aaif-to26.netlify.app/"
-videoComingSoon: true
+photos:
+  - src: ../../assets/talks/aaif-toronto-2026/photo-1.jpg
+    alt: "Nick Taylor presenting at a podium in front of the title slide \"Authorization After OAuth: Controlling Tools on Hosted MCP Servers You Don't Own\" at AAIF Toronto, with attendees seated in front and a decorated Christmas tree on the right."
+  - src: ../../assets/talks/aaif-toronto-2026/photo-2.jpg
+    alt: "Nick Taylor speaking into a microphone at the podium, with the edge of the slide screen on the left, a lit Christmas tree on the right, and attendees in the foreground."
+  - src: ../../assets/talks/aaif-toronto-2026/photo-3.jpg
+    alt: "A full room of attendees at long tables watching Nick Taylor present the \"MCP Gateways\" slide at the AAIF Toronto meetup."
+  - src: ../../assets/talks/aaif-toronto-2026/photo-4.jpg
+    alt: "Nick Taylor standing beside the screen showing a YAML config for the demo's MCP gateway, with a decorated Christmas tree on the right."
+  - src: ../../assets/talks/aaif-toronto-2026/photo-5.jpg
+    alt: "Nick Taylor gesturing with a microphone in hand in front of the \"MCP Gateways\" slide, next to a decorated Christmas tree."
 tags: ["mcp", "security", "zero trust", "agentic ai", "oauth", "pomerium", "github"]
 ---
 
