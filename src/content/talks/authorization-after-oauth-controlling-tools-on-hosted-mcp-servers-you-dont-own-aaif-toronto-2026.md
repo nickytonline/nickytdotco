@@ -7,9 +7,8 @@ cover_image: /assets/talks/aaif-toronto-agentic-ai-night-2026.jpg
 cover_image_large: /assets/talks/aaif-toronto-agentic-ai-night-2026.jpg
 venue:
   name: "AAIF Toronto: Agentic AI Night"
-  url: "https://luma.com/5lhxsfth"
   location: "Cohere Office, Downtown Toronto, ON, Canada"
-registrationUrl: "https://luma.com/5lhxsfth"
+slideDeck: "https://aaif-to26.netlify.app/"
 videoComingSoon: true
 tags: ["mcp", "security", "zero trust", "agentic ai", "oauth", "pomerium", "github"]
 ---
