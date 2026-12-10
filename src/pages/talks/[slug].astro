@@ -18,6 +18,7 @@ import { withTrailingSlash } from "../../utils/trailing-slash.ts";
 import { Image } from "astro:assets";
 import YouTubeEmbed from "../../components/embeds/YouTubeEmbed.astro";
 import UpcomingBadge from "../../components/UpcomingBadge.astro";
+import TalkPhotoGallery from "../../components/TalkPhotoGallery.astro";
 import {
   cdnMaxAgeSeconds,
   eventExpiryTimestamp,
@@ -325,6 +326,12 @@ const eventJsonLd = {
     </div>
 
     {promoHtml && <TalkPromo html={promoHtml} />}
+
+    {
+      talk.data.photos && talk.data.photos.length > 0 && (
+        <TalkPhotoGallery photos={talk.data.photos} />
+      )
+    }
 
     {
       (sessionUrl ||
