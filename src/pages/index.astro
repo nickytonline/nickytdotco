@@ -197,28 +197,24 @@ export const prerender = false;
   </Fragment>
   <div class="home space-y-12 lg:space-y-16">
     <section class="space-y-6">
-      <div class="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-5 md:gap-x-8 md:gap-y-2">
+      <div class="grid grid-cols-[auto_1fr] items-center gap-6 md:gap-x-10 md:gap-y-2">
         <div class="md:row-span-2">
           <Portrait loading="eager" />
         </div>
-        <p class="flex flex-wrap items-baseline gap-x-2 md:self-end">
-          <strong class="font-heading text-lg font-bold tracking-tight min-[23rem]:text-xl md:text-2xl">
-            Hi! I'm Nick Taylor.
-          </strong>
+        <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base leading-snug tracking-tight min-[23rem]:text-lg md:self-end lg:text-xl">
+          <strong>Hi! I'm Nick Taylor.</strong>
           <a
             href="/socials/"
-            class="text-action text-muted-foreground underline decoration-brand underline-offset-4 hover:text-brand"
-          >
-            @nickytonline
-          </a>
+            class="font-medium text-brand underline decoration-brand-border underline-offset-4 hover:decoration-brand focus-visible:decoration-brand"
+          >@nickytonline</a>
         </p>
-        <h1 class="max-md:col-span-2 text-[clamp(2rem,8.8vw,2.5rem)]! leading-[1.06]! text-wrap! md:self-start md:text-[2.35em]! lg:text-[2.6667em]!">
+        <h1 class="max-md:col-span-2 md:self-start text-[clamp(2.25rem,10vw,3.5rem)]! leading-[0.98]! text-wrap! md:text-[2.8em]! lg:text-[3.35em]! windows95:text-[2em]! windows95:md:text-[2.35em]! windows95:lg:text-[2.6667em]! windows95:leading-[1.06]!">
           <span class="block">I build things.</span>
           Sometimes they have <span class="whitespace-nowrap text-brand">four legs<span class="text-spark">.</span></span>
         </h1>
       </div>
 
-      <section aria-label="Featured projects" class="grid gap-5 border-y border-brand-border py-5 lg:grid-cols-2 lg:gap-8 lg:py-6">
+      <section aria-label="Featured projects" class="project-spread grid gap-5 border-y border-brand-border py-5 lg:grid-cols-2 lg:gap-8 lg:py-6">
         <FeaturedProjectCard
           title="Furniture Lab"
           description="I made a flat-pack HTML table. It even comes with a screwdriver."
@@ -458,6 +454,11 @@ export const prerender = false;
 </Layout>
 
 <style>
+  :global(html:not(.windows95)) .project-spread {
+    margin-top: 2rem;
+    border-block: 2px solid var(--foreground);
+  }
+
   @media (forced-colors: none) {
     :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only)) {
       display: flex;
@@ -468,8 +469,8 @@ export const prerender = false;
     :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only))::after {
       content: "";
       flex: 1;
-      height: 2px;
-      background: linear-gradient(to right, var(--brand-border), transparent);
+      height: 0.5rem;
+      border-block: 2px solid var(--foreground);
     }
   }
 

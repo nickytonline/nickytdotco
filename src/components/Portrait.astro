@@ -1,5 +1,4 @@
 ---
-import PixelSparkles from "./PixelSparkles.astro";
 import { Image } from "astro:assets";
 
 interface Props {
@@ -12,10 +11,9 @@ const size = large ? 256 : 192;
 ---
 
 <div class:list={[
-  "portrait relative self-center shrink-0 rounded-xl",
+  "portrait self-center shrink-0 rounded-xl",
   large && "mb-6 md:float-left md:mr-8",
 ]}>
-  <PixelSparkles class="absolute -top-3 -left-4" />
   <Image
     class:list={[
       "rounded-xl object-cover",
@@ -34,11 +32,18 @@ const size = large ? 256 : 192;
 <style>
   @media (forced-colors: none) {
     :global(html:not(.windows95)) .portrait {
-      box-shadow: 6px 6px 0 var(--spark);
+      padding: 4px;
+      border: 2px solid var(--foreground);
+      border-radius: 4px;
+      background-color: var(--background);
+      box-shadow:
+        4px 4px 0 var(--stripe-gold),
+        8px 8px 0 var(--stripe-pink),
+        12px 12px 0 var(--stripe-teal);
     }
 
-    :global(html:not(.windows95)) .portrait :global(svg) {
-      filter: drop-shadow(2px 2px 0 var(--background));
+    :global(html:not(.windows95)) .portrait :global(img) {
+      border-radius: 0;
     }
   }
 </style>

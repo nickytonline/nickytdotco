@@ -18,7 +18,9 @@ const { title, description, href, action } = Astro.props;
       <slot />
     </div>
     <div class="flex flex-col justify-center">
-      <h2 class="text-card-title leading-tight font-bold">{title}</h2>
+      <h2 class="text-[1.625rem] leading-none windows95:text-card-title windows95:leading-tight">
+        {title}
+      </h2>
       <p class="mt-1 grow text-pretty text-base leading-snug text-muted-foreground">
         {description}
       </p>

@@ -1,14 +1,22 @@
-/* The integration's default injected base.css file */
+@import "tailwindcss";
 
-/* Import fonts */
-@import "@fontsource/inter/400.css";
-@import "@fontsource/inter/500.css";
-@import "@fontsource/inter/600.css";
-@import "@fontsource/inter/700.css";
-@import "@fontsource/space-grotesk/400.css";
-@import "@fontsource/space-grotesk/500.css";
-@import "@fontsource/space-grotesk/600.css";
-@import "@fontsource/space-grotesk/700.css";
+/* Bundle the two Latin display faces with the shared stylesheet so the
+   masthead and headings have their final metrics on the first paint. */
+@font-face {
+  font-family: "Russo One";
+  font-weight: 400;
+  font-display: block;
+  src: url("@fontsource/russo-one/files/russo-one-latin-400-normal.woff2?inline")
+    format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-weight: 800;
+  font-display: block;
+  src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2?inline")
+    format("woff2");
+}
 
 @font-face {
   font-family: "Geist Mono";
@@ -16,7 +24,7 @@
     format("woff2");
   font-weight: normal;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 /* Pixelated MS Sans Serif by lou, CC BY-SA 3.0. woff2 via 98.css (MIT). */
@@ -25,7 +33,7 @@
   src: url("/fonts/ms-sans-serif/ms_sans_serif.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 @font-face {
@@ -33,24 +41,24 @@
   src: url("/fonts/ms-sans-serif/ms_sans_serif_bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
-
-@import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant windows95 (&:is(.windows95 *));
 
-/* Keep the header and main column on the same Inter measure. */
+/* Approximate the original 65ch / 70ch Inter frame without tying layout
+   to the width of a glyph that changes as a web font loads. */
 :root {
-  --page-width: 65ch;
+  --display-face: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --page-width: 41em;
   --page-type: 1rem;
-  --reading-width: 56ch;
+  --reading-width: 35em;
 }
 
 @media (min-width: 64rem) {
   :root:not(.windows95) {
-    --page-width: 70ch;
+    --page-width: 44em;
     --page-type: clamp(1.125rem, 0.75rem + 0.5vw, 1.375rem);
   }
 }
@@ -63,7 +71,16 @@ html:not(.windows95) :is([data-site-header], main) {
 /* CSS Custom Properties */
 :root {
   --color-theme-feature-text: #fedb8b;
-  --spark: #d90069;
+  --spark: #cb125b;
+  --stripe-gold: #ffb529;
+  --stripe-pink: #ee3872;
+  --stripe-teal: #00aa9d;
+  --spectrum: linear-gradient(
+    to bottom,
+    var(--stripe-gold) 0 33.33%,
+    var(--stripe-pink) 33.33% 66.67%,
+    var(--stripe-teal) 66.67%
+  );
   /* Fixed sprite colours keep the project illustrations legible in every theme. */
   --pixel-ink: #24213d;
   --pixel-shadow: #843c46;
@@ -72,13 +89,13 @@ html:not(.windows95) :is([data-site-header], main) {
   --pixel-cream: #fff0c2;
   --pixel-glass: #4ed9c6;
   --pixel-rose: #fb4384;
-  --brand: #006b62;
+  --brand: #00685e;
   --brand-hover: #00534d;
   --brand-solid: var(--brand);
   --brand-solid-hover: var(--brand-hover);
   --brand-foreground: oklch(1 0 0);
   --focus-ring: var(--brand);
-  --brand-soft: #ddf5ec;
+  --brand-soft: #d5efe6;
   --brand-soft-foreground: #064f49;
   --brand-border: #00877966;
   --warning: oklch(0.828 0.189 84.429);
@@ -98,10 +115,10 @@ html:not(.windows95) :is([data-site-header], main) {
   --go: #00add8;
   --flow-space: 1.5rem;
   --radius: 0.625rem;
-  --background: #fbfaf6;
-  --foreground: #13282c;
+  --background: #fffaee;
+  --foreground: #211e39;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
   --primary: oklch(0.205 0 0);
@@ -109,11 +126,11 @@ html:not(.windows95) :is([data-site-header], main) {
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: #506166;
+  --muted-foreground: #494957;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #d5ded9;
+  --border: #d4cfc2;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -137,9 +154,7 @@ h3,
 h4,
 h5,
 h6 {
-  @apply font-heading;
-  @apply tracking-tight;
-  @apply text-balance;
+  @apply tracking-tight text-balance;
 }
 
 h1 {
@@ -153,6 +168,17 @@ h4,
 h5,
 h6 {
   @apply font-semibold;
+}
+
+/* Keep long article headings and smaller card titles in the reading face. */
+html:not(.windows95) :is(h1, h2:not(.text-card-title, .prose *)) {
+  @apply font-heading font-extrabold tracking-normal;
+}
+
+html:not(.windows95) h1 {
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* Heading anchor links */
@@ -293,14 +319,15 @@ html {
 }
 
 html:not(.windows95) .cta {
-  --press-depth: 3px;
-  box-shadow: var(--press-depth) var(--press-depth) 0 var(--brand-border);
+  --press-depth: 4px;
+  border: 2px solid var(--foreground);
+  border-radius: 0.25rem;
+  font-weight: 700;
+  box-shadow: var(--press-depth) var(--press-depth) 0 var(--foreground);
 }
 
 html:not(.windows95) .cta.border-border {
   background-color: var(--background);
-  border-color: color-mix(in oklab, var(--foreground) 40%, var(--background));
-  box-shadow: var(--press-depth) var(--press-depth) 0 var(--border);
 }
 
 html:not(.windows95) .cta.bg-brand-solid:is(:hover, :focus-visible) {
@@ -376,16 +403,12 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 @theme inline {
   --text-action: clamp(1rem, calc(var(--page-type) * 0.9), 1.125rem);
   --text-card-title: max(1.25rem, calc(var(--page-type) * 1.125));
-  --text-section: max(1.875rem, calc(var(--page-type) * 1.65));
+  --text-section: max(2.125rem, calc(var(--page-type) * 2));
   --text-copy: var(--page-type);
   --text-copy--line-height: 1.6;
   --container-reading: var(--reading-width);
-  --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  --font-heading:
-    "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--display-face);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -467,22 +490,22 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 .dark {
-  --background: #101b20;
-  --foreground: #f5f7f2;
-  --card: #17262c;
+  --background: #161429;
+  --foreground: #fff6e3;
+  --card: #201e36;
   --card-foreground: oklch(0.985 0 0);
-  --popover: #17262c;
+  --popover: #201e36;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: #22353c;
+  --secondary: #302e48;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: #22353c;
-  --muted-foreground: #afc1c2;
+  --muted: #302e48;
+  --muted-foreground: #c9c5d8;
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #32464b;
+  --border: #484362;
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -500,7 +523,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --sidebar-ring: oklch(0.556 0 0);
   --color-theme-feature-text: #ffc857;
   --spark: #ff75b9;
-  --brand: #66e6c2;
+  --brand: #52e0c7;
   --brand-hover: #98f5d9;
   --brand-solid: var(--brand);
   --brand-solid-hover: var(--brand-hover);
@@ -508,7 +531,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --focus-ring: var(--brand);
   --brand-soft: #153b36;
   --brand-soft-foreground: var(--brand);
-  --brand-border: #66e6c266;
+  --brand-border: #52e0c766;
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.924 0.12 95.746);
   --warning-soft: oklch(0.473 0.137 46.201 / 30%);
@@ -645,9 +668,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 
 /* Arial's northeast arrow is a long shaft. Keep the compact heading glyph from the other themes. */
 .windows95 .external-mark {
-  font-family:
-    "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+  font-family: system-ui, sans-serif;
   font-weight: 600;
 }
 

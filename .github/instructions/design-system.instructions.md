@@ -25,14 +25,16 @@ The working examples are the homepage, About and a blog post. Check these togeth
 
 | Role               | Use                                                          | Purpose                                                                                                                                                                         |
 | ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page frame         | `--page-width` and `--page-type` on the site header and main | Both use the same Inter metrics. The 65ch frame becomes 70ch at 64rem, including gutters.                                                                                       |
-| Body               | `font-sans` (Inter), `text-copy`                             | The 1rem base grows to 1.125rem on desktop and scales up to 1.375rem with 1.6 line height. Keep browser text preferences intact.                                                |
-| Reading width      | `max-w-reading` from `--reading-width`                       | 56ch in Inter targets roughly 65–75 actual characters. Apply to continuous prose. Let code, images and content lists use the page frame.                                        |
-| Display            | `font-heading` (Space Grotesk)                               | Use for the wordmark and headings. Use SectionHeader with `text-section` for major sections and `text-card-title` for individual entries.                                       |
+| Page frame         | `--page-width` and `--page-type` on the site header and main | The 41em frame becomes 44em at 64rem, including gutters. Using em keeps the frame stable while fonts load.                                                                      |
+| Body               | `font-sans` (system UI), `text-copy`                         | The 1rem base grows to 1.125rem on desktop and scales up to 1.375rem with 1.6 line height. Keep browser text preferences intact.                                                |
+| Reading width      | `max-w-reading` from `--reading-width`                       | Allow 35em for continuous prose. Let code, images and content lists use the page frame.                                                                                         |
+| Display            | `font-heading` (Barlow Condensed 800)                        | Use for page titles, navigation, featured projects and major sections. Keep smaller entries in the system font with `text-card-title`. Reserve Russo One for the wordmark.      |
 | Actions            | Button or `.cta inline-flex` with `text-action`              | Use `bg-brand-solid text-brand-foreground` for the primary action and `border border-border text-foreground` for a secondary action. Use underlined links for topic navigation. |
 | Supporting details | `text-sm` or `text-base` with `text-muted-foreground`        | Keep credentials and metadata subordinate and legible.                                                                                                                          |
 
-Test narrow screens, 200% zoom, desktop and wide windows. Check real line breaks with fonts loaded. A ch measures the width of a zero, so count visible characters in typical paragraphs. Check controls by keyboard in all themes. Add ornament only when it reinforces identity or helps orientation.
+The shared stylesheet embeds the two Latin WOFF2 display faces. Keep the name and handle on the homepage at the same size and baseline. Use weight and the link colour to distinguish them.
+
+Test narrow screens, 200% zoom, desktop and wide windows. Check line breaks and layout shifts on a cold load. Check controls by keyboard in all themes. Add ornament only when it reinforces identity or helps orientation.
 
 ## Responsive components
 
@@ -45,7 +47,7 @@ Use viewport breakpoints for page layout, navigation and the overall type scale.
 
 ## Topic links
 
-Use `Tag.astro` for topic links. Keep the rounded pill silhouette, a small decorative hash and a thin `border-border` outline. Reserve `border-brand-border` for hover. Use Space Grotesk on featured topics and Inter with separated counts in dense tag lists. Keep the surface clear until hover or focus. Windows 95 retains its native bevel.
+Use `Tag.astro` for topic links. Keep the rounded pill silhouette, a small decorative hash and a thin `border-border` outline. Reserve `border-brand-border` for hover. Use Barlow Condensed on featured topics and system UI with separated counts in dense tag lists. Keep the surface clear until hover or focus. Windows 95 retains its native bevel.
 
 ## Color Tokens
 
@@ -54,7 +56,8 @@ Prefer these semantic utilities in UI code:
 - Surfaces: `bg-background`, `bg-card`, `bg-popover`, `bg-secondary`, `bg-muted`
 - Text: `text-foreground`, `text-card-foreground`, `text-popover-foreground`, `text-secondary-foreground`, `text-muted-foreground`
 - Borders and focus: `border-border`, `border-brand`, `border-brand-border`, `ring-brand`, `outline-brand`, `ring-focus-ring`, `outline-focus-ring`
-- Decorative accents use `text-spark` and `var(--spark)` for the wordmark dot, portrait and headline punctuation.
+- Decorative accents use `text-spark` and `var(--spark)` for the wordmark dot and headline punctuation.
+- The portrait shadows use `--stripe-gold`, `--stripe-pink` and `--stripe-teal` in the same order as the masthead's `--spectrum` gradient.
 - The homepage project illustrations use a fixed SVG palette of `--pixel-ink`, `--pixel-shadow`, `--pixel-copper`, `--pixel-gold`, `--pixel-cream`, `--pixel-glass` and `--pixel-rose`. Keep text and controls on the theme tokens.
 - Brand accents: `text-brand`, `bg-brand-solid`, `bg-brand-solid-hover`, `bg-brand-soft`, `text-brand-soft-foreground`, `text-brand-foreground`, `decoration-brand`
 - Status: `text-destructive`, `bg-destructive/10`, `border-destructive/30`, `bg-warning-soft`, `text-warning-foreground`, `border-warning-border`
