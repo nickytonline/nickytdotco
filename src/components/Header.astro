@@ -142,13 +142,10 @@ const isCurrent = (href: string) =>
         </nav>
       </details>
     </div>
-    <div
-      data-site-header-actions
-      class="flex items-center gap-4"
-    >
+    <div data-site-header-actions class="flex items-center">
       <a
         href="/feed.xml"
-        class="inline-flex hover:text-brand focus:text-brand"
+        class="header-action"
         target="_blank"
       >
         <svg
@@ -272,10 +269,10 @@ const isCurrent = (href: string) =>
 
   :global(html:not(.windows95)) [data-site-header-actions] {
     /* Reserve the RSS, search and theme slots even while Astro streams the header. */
-    width: 6rem;
+    width: 6.75rem;
     min-height: 2.25rem;
     flex: none;
-    gap: 0.75rem;
+    margin-inline-end: -0.5rem;
   }
 
   :global(html:not(.windows95)) .desktop-nav,
@@ -345,11 +342,6 @@ const isCurrent = (href: string) =>
   @media (min-width: 64rem) {
     :global(html:not(.windows95)) .desktop-nav {
       font-size: 1.125em;
-    }
-
-    :global(html:not(.windows95)) [data-site-header-actions] {
-      width: 6.75rem;
-      gap: 1rem;
     }
   }
 

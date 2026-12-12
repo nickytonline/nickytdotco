@@ -74,6 +74,40 @@ test.describe("primary navigation", () => {
     ).toHaveAttribute("href", "/feed.xml");
   });
 
+  for (const theme of ["light", "dark"]) {
+    test(`RSS, search and theme share a keyboard focus outline in ${theme} mode`, async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        (value) => localStorage.setItem("theme", value),
+        theme
+      );
+      await page.goto("/socials/");
+      const rss = page.getByRole("link", { name: "Subscribe via RSS Feed" });
+      const search = page.getByRole("button", { name: "Search site" });
+      const picker = page.getByRole("button", { name: /Color theme:/i });
+
+      await search.focus();
+      await page.keyboard.press("Shift+Tab");
+      await expect(rss).toBeFocused();
+      await expect(rss).toHaveCSS("outline-style", "solid");
+      const outline = await rss.evaluate((el) => getComputedStyle(el).outline);
+
+      for (const button of [search, picker]) {
+        await page.keyboard.press("Tab");
+        await expect(button).toBeFocused();
+        await expect(button).toHaveCSS("outline", outline);
+      }
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("radiogroup", { name: "Color theme options" })
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(picker).toBeFocused();
+      await expect(picker).toHaveCSS("outline", outline);
+    });
+  }
+
   test("footer exposes the copyright", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");

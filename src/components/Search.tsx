@@ -362,7 +362,7 @@ const Search = () => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="win-menu-command inline-flex hover:text-brand focus:text-brand transition-colors"
+        className="header-action win-menu-command"
         aria-label="Search site"
         aria-keyshortcuts={SEARCH_ARIA_KEYSHORTCUTS}
       >

@@ -314,6 +314,10 @@ html {
 }
 
 @layer components {
+  .header-action {
+    @apply inline-flex size-9 items-center justify-center text-foreground hover:text-brand focus-visible:text-brand;
+  }
+
   .card-thumbnail {
     @apply relative shrink-0 overflow-hidden rounded-xs border border-foreground bg-muted;
   }
@@ -345,7 +349,8 @@ html:not(.windows95) .cta.border-border:is(:hover, :focus-visible) {
   border-color: var(--brand);
 }
 
-html:not(.windows95) :is(.cta, main a, [data-site-header] a):focus-visible {
+html:not(.windows95)
+  :is(.cta, main a, [data-site-header] a, .header-action):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
@@ -1033,7 +1038,6 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 /* Wrap the three commands together so the Theme menu has room to open leftward. */
 .windows95 [data-site-header-actions] {
   order: 4;
-  gap: 0;
 }
 
 /*
@@ -1413,11 +1417,6 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 .theme-switcher__trigger {
   position: relative;
   z-index: 1;
-  box-sizing: border-box;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 9999px;
-  border-width: 1px;
 }
 
 .theme-switcher__menu {
