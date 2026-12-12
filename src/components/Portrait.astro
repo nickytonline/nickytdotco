@@ -1,0 +1,44 @@
+---
+import PixelSparkles from "./PixelSparkles.astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  large?: boolean;
+  loading?: "lazy" | "eager";
+}
+
+const { large = false, loading = "lazy" } = Astro.props;
+const size = large ? 256 : 192;
+---
+
+<div class:list={[
+  "portrait relative self-center shrink-0 rounded-xl",
+  large && "mb-6 md:float-left md:mr-8",
+]}>
+  <PixelSparkles class="absolute -top-3 -left-4" />
+  <Image
+    class:list={[
+      "rounded-xl object-cover",
+      large ? "size-48 md:size-64" : "size-32 md:size-48",
+    ]}
+    src="/assets/images/colour-headshot-500x500.jpg"
+    alt="Nick Taylor at a desk in a 1980s-style lab with a Commodore 64"
+    width={size}
+    height={size}
+    densities={[1, 2]}
+    loading={loading}
+    decoding="async"
+  />
+</div>
+
+<style>
+  @media (forced-colors: none) {
+    :global(html:not(.windows95)) .portrait {
+      box-shadow: 6px 6px 0 var(--spark);
+    }
+
+    :global(html:not(.windows95)) .portrait :global(svg) {
+      filter: drop-shadow(2px 2px 0 var(--background));
+    }
+  }
+</style>
