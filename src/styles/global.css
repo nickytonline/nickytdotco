@@ -64,6 +64,14 @@ html:not(.windows95) :is([data-site-header], main) {
 :root {
   --color-theme-feature-text: #fedb8b;
   --spark: #d90069;
+  /* Fixed sprite colours keep the project illustrations legible in every theme. */
+  --pixel-ink: #24213d;
+  --pixel-shadow: #843c46;
+  --pixel-copper: #d66a34;
+  --pixel-gold: #ffb747;
+  --pixel-cream: #fff0c2;
+  --pixel-glass: #4ed9c6;
+  --pixel-rose: #fb4384;
   --brand: #006b62;
   --brand-hover: #00534d;
   --brand-solid: var(--brand);

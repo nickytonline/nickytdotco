@@ -12,14 +12,9 @@ import { fetchPastGuestsWithYouTube } from "../content/_loaders/stream-schedule"
 import TalkCard from "../components/TalkCard.astro";
 import GuideCard from "../components/GuideCard.astro";
 import FeaturedProjectCard from "../components/FeaturedProjectCard.astro";
-import {
-  curatedProjects,
-  featuredProjectRef,
-} from "../data/curated-projects";
-import {
-  enrichCuratedProjects,
-  toFeaturedProject,
-} from "../lib/github/enrichCuratedProjects";
+import Table from "../assets/projects/table.svg";
+import Pomeranian from "../assets/projects/pomeranian.svg";
+import { furnitureLabDemoUrl, pomeriumQuestUrl } from "../data/curated-projects";
 import {
   isEventUpcoming,
   isTalkUpcoming,
@@ -87,21 +82,6 @@ const sortedGuides = allGuides.sort(
 const featuredGuides = sortedGuides
   .filter((g) => g.data.featured === true)
   .slice(0, 2);
-
-const featuredProjectBase = curatedProjects.find(
-  (project) =>
-    project.owner === featuredProjectRef.owner &&
-    project.name === featuredProjectRef.name,
-)!;
-
-const [featuredProjectStats] = await enrichCuratedProjects([
-  featuredProjectBase,
-]);
-
-const featuredProject = toFeaturedProject(
-  featuredProjectBase,
-  featuredProjectStats,
-);
 
 let errorMessage = "";
 let schedule: StreamGuestInfo[] = [];
@@ -217,28 +197,58 @@ export const prerender = false;
   </Fragment>
   <div class="home space-y-12 lg:space-y-16">
     <section class="space-y-6">
-      <div class="flex flex-col items-center gap-6 md:flex-row md:gap-8">
-        <Portrait loading="eager" />
-        <h1 class="max-md:text-3xl! md:max-lg:text-4xl! leading-tight! lg:text-[2.6667em]! lg:leading-[1.08]!">
-          I'm a builder who works in public<span
-            class="text-spark">.</span
+      <div class="grid grid-cols-[auto_1fr] items-center gap-x-5 gap-y-5 md:gap-x-8 md:gap-y-2">
+        <div class="md:row-span-2">
+          <Portrait loading="eager" />
+        </div>
+        <p class="flex flex-wrap items-baseline gap-x-2 md:self-end">
+          <strong class="font-heading text-lg font-bold tracking-tight min-[23rem]:text-xl md:text-2xl">
+            Hi! I'm Nick Taylor.
+          </strong>
+          <a
+            href="/socials/"
+            class="text-action text-muted-foreground underline decoration-brand underline-offset-4 hover:text-brand"
           >
+            @nickytonline
+          </a>
+        </p>
+        <h1 class="max-md:col-span-2 text-[clamp(2rem,8.8vw,2.5rem)]! leading-[1.06]! text-wrap! md:self-start md:text-[2.35em]! lg:text-[2.6667em]!">
+          <span class="block">I build things.</span>
+          Sometimes they have <span class="whitespace-nowrap text-brand">four legs<span class="text-spark">.</span></span>
         </h1>
       </div>
-      <div class="space-y-2">
-        <p class="text-pretty text-copy text-muted-foreground">
-          <strong class="text-foreground"><em>Hi!</em> I'm Nick Taylor</strong> (<a
-            href="/socials/">@nickytonline</a
-          >), a Montréal software engineer, developer advocate and open
-          source contributor. I give talks, write posts and stream when
-          I can, mostly about what I'm building. Some weeks that's a web development trick I wish I'd
-          known years ago. Other weeks it's whatever I've managed to break in
-          my homelab.
+
+      <section aria-label="Featured projects" class="grid gap-5 border-y border-brand-border py-5 lg:grid-cols-2 lg:gap-8 lg:py-6">
+        <FeaturedProjectCard
+          title="Furniture Lab"
+          description="I made a flat-pack HTML table. It even comes with a screwdriver."
+          href={furnitureLabDemoUrl}
+          action="Assemble the table"
+        >
+          <Table class="w-full" />
+        </FeaturedProjectCard>
+        <FeaturedProjectCard
+          title="Pomerium Quest"
+          description="You're a Pomeranian. Every gate in the game checks a real access policy."
+          href={pomeriumQuestUrl}
+          action="View on GitHub"
+        >
+          <Pomeranian class="w-full" />
+        </FeaturedProjectCard>
+      </section>
+
+      <div class="space-y-2 text-pretty text-copy text-muted-foreground">
+        <p>
+          I'm a software engineer and developer advocate in Montréal. I build
+          <a href="/projects/">open source tools</a>, write, give talks and stream.
+          Some weeks I'm getting Twitch chat to
+          <a href="/talks/bring-your-stream-overlays-to-life-with-web-tech-pixelpalooza-2025/">control my stream overlays</a>.
+          Other weeks I'm figuring out what I broke in my homelab.
         </p>
-        <p class="text-pretty text-copy text-muted-foreground">
-          These days I'm especially interested in AI agents, MCP and Zero Trust
-          security. I work in developer relations at
-          <a href="https://pomerium.com">Pomerium</a>.
+        <p>
+          At <a href="https://pomerium.com">Pomerium</a>, I show developers how
+          to secure MCP servers so an AI agent can open a pull request and
+          leave the merge to a human.
         </p>
       </div>
       <div class="flex flex-col gap-4 md:flex-row md:flex-wrap">
@@ -266,10 +276,6 @@ export const prerender = false;
       featuredPosts.length > 0 ? (
         <section class="space-y-6">
           <SectionHeader title="Start here" headingLevel={2} />
-          <p class="max-w-reading text-pretty text-copy text-muted-foreground">
-            A few favourites: talks, tutorials and posts on web development,
-            open source, AI and security.
-          </p>
           <nav aria-label="Topics" class="space-y-2">
             <h3 class="text-sm font-semibold text-muted-foreground">
               Explore by topic
@@ -352,13 +358,6 @@ export const prerender = false;
         </section>
       ) : null
     }
-
-    <section class="space-y-6">
-      <SectionHeader title="Featured project" headingLevel={2} />
-      <div class="grid gap-6 xl:gap-8">
-        <FeaturedProjectCard project={featuredProject} />
-      </div>
-    </section>
 
     {
       hasUpcomingEvents ? (

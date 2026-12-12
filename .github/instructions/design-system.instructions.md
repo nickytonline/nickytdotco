@@ -38,7 +38,8 @@ Test narrow screens, 200% zoom, desktop and wide windows. Check real line breaks
 
 Use viewport breakpoints for page layout, navigation and the overall type scale. Use Tailwind container queries when the available width of a component determines what fits.
 
-- Talk, guide, post and featured project cards set `@container` on the article. At `@xl` (36rem) there is room for a 10rem thumbnail, a 1.5rem gap and at least 24.5rem of text. At `@3xl` (48rem) the gap grows to 2rem.
+- Talk, guide and post cards set `@container` on the article. At `@xl` (36rem) there is room for a 10rem thumbnail, a 1.5rem gap and at least 24.5rem of text. At `@3xl` (48rem) the gap grows to 2rem.
+- Homepage project links pair a pixel illustration with the title, description and action. The illustration scales with the width of the article, from 4rem to 6.75rem.
 - Talk and guide metadata use the nearest container, the text column. At `@md` (28rem) the source and date share a row. Below that they stack without a separator.
 - Check a narrow card in a desktop window as well as on mobile. Keep the default stacked layout usable without queries.
 
@@ -54,6 +55,7 @@ Prefer these semantic utilities in UI code:
 - Text: `text-foreground`, `text-card-foreground`, `text-popover-foreground`, `text-secondary-foreground`, `text-muted-foreground`
 - Borders and focus: `border-border`, `border-brand`, `border-brand-border`, `ring-brand`, `outline-brand`, `ring-focus-ring`, `outline-focus-ring`
 - Decorative accents use `text-spark` and `var(--spark)` for the wordmark dot, portrait and headline punctuation.
+- The homepage project illustrations use a fixed SVG palette of `--pixel-ink`, `--pixel-shadow`, `--pixel-copper`, `--pixel-gold`, `--pixel-cream`, `--pixel-glass` and `--pixel-rose`. Keep text and controls on the theme tokens.
 - Brand accents: `text-brand`, `bg-brand-solid`, `bg-brand-solid-hover`, `bg-brand-soft`, `text-brand-soft-foreground`, `text-brand-foreground`, `decoration-brand`
 - Status: `text-destructive`, `bg-destructive/10`, `border-destructive/30`, `bg-warning-soft`, `text-warning-foreground`, `border-warning-border`
 - Third-party brands: `text-youtube`, `text-twitch`, `text-github`, `text-x`, `text-linkedin`, `text-devto`, `text-bluesky`, `text-mastodon`

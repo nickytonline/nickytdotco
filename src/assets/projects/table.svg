@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" shape-rendering="crispEdges" fill="var(--pixel-ink)">
+  <path fill="var(--brand-border)" d="M2 28l12-6 21 7-13 7z"/>
+  <!-- Four legs, with the far pair in shade -->
+  <path d="M12 10h5v15h-5zm15 4h5v15h-5z"/>
+  <path fill="var(--pixel-shadow)" d="M13 12h3v12h-3zm15 4h3v12h-3z"/>
+  <path fill="var(--pixel-copper)" d="M13 13h1v11h-1zm15 3h1v12h-1z"/>
+  <path d="M4 15h5v14H4zm14 5h5v14h-5z"/>
+  <path fill="var(--pixel-copper)" d="M5 16h3v12H5zm14 5h3v12h-3z"/>
+  <path fill="var(--pixel-gold)" d="M5 18h1v10H5zm14 5h1v10h-1z"/>
+  <path fill="var(--pixel-shadow)" d="M7 17h1v10H7zm14 5h1v10h-1z"/>
+  <!-- Top and apron -->
+  <path d="M1 12l14-8 20 6v5l-14 8-20-6z"/>
+  <path fill="var(--pixel-copper)" d="M2 13l19 6v3L2 16z"/>
+  <path fill="var(--pixel-shadow)" d="M21 19l13-8v3l-13 8z"/>
+  <path fill="var(--pixel-gold)" d="M2 12l13-7 19 6-13 8z"/>
+  <path fill="var(--pixel-cream)" d="M2 12l19 6v1L2 13zm0 0l13-7v1L3 13z"/>
+  <path fill="var(--pixel-copper)" d="M7 12h4v1H7zm5 1h2v1h-2zm5 2h4v1h-4zm6-4h5v1h-5zm-9-5h3v1h-3z"/>
+  <!-- Coffee mug -->
+  <path d="M11 5h8v1h3v5h-3v1h-1v1h-6v-1h-1zm8 2v3h2V7z" fill-rule="evenodd"/>
+  <path fill="var(--pixel-glass)" d="M12 6h6v6h-6z"/>
+  <path fill="var(--pixel-cream)" d="M12 6h6v1h-6zm0 1h1v4h-1z"/>
+  <path fill="var(--pixel-rose)" d="M14 8h1v1h1V8h1v2h-1v1h-1v-1h-1z"/>
+  <path fill="var(--muted-foreground)" d="M13 4V2h1V0h1v2h-1v2zm3 0V3h1V1h1v2h-1v1z"/>
+</svg>

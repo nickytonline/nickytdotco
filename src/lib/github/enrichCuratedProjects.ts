@@ -64,21 +64,3 @@ export async function enrichCuratedProjects(
     };
   });
 }
-
-export function toFeaturedProject(
-  project: CuratedProjectBase,
-  stats: Pick<EnrichedProject, "stargazerCount" | "forkCount" | "imageUrl">
-): EnrichedProject {
-  return {
-    owner: project.owner,
-    name: project.name,
-    description: project.featuredDescription ?? project.description,
-    url: project.url,
-    myRole: project.myRole,
-    links: project.featuredLinks ?? project.links,
-    stargazerCount: stats.stargazerCount,
-    forkCount: stats.forkCount,
-    imageUrl: stats.imageUrl ?? project.fallbackImage ?? null,
-    primaryLanguage: project.primaryLanguage ?? null,
-  };
-}

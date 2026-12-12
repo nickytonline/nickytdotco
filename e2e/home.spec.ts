@@ -8,7 +8,7 @@ test.describe("home page", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "I'm a builder who works in public.",
+        name: "I build things. Sometimes they have four legs.",
       })
     ).toBeVisible();
 
@@ -17,6 +17,26 @@ test.describe("home page", () => {
         name: "Nick Taylor at a desk in a 1980s-style lab with a Commodore 64",
       })
     ).toBeVisible();
+  });
+
+  test("pairs the web experiment and work project before Start here", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const featured = page.getByRole("region", { name: "Featured projects" });
+    await expect(
+      featured.getByRole("link", { name: /Furniture Lab.*Assemble the table/ })
+    ).toHaveAttribute("href", "https://notikea.netlify.app");
+    await expect(
+      featured.getByRole("link", { name: /Pomerium Quest.*View on GitHub/ })
+    ).toHaveAttribute("href", "https://github.com/nickytonline/pomerium-quest");
+
+    const headings = page.getByRole("main").getByRole("heading", { level: 2 });
+    expect((await headings.allTextContents()).slice(0, 3)).toEqual([
+      "Furniture Lab",
+      "Pomerium Quest",
+      "Start here",
+    ]);
   });
 
   test("links to @nickytonline socials from the intro", async ({ page }) => {

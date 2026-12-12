@@ -11,15 +11,16 @@ export interface CuratedProjectBase {
   myRole?: string;
   links?: ProjectLink[];
   primaryLanguage?: { name: string; color: string };
-  /** Shown on the homepage featured card instead of `description`. */
-  featuredDescription?: string;
-  /** Shown on the homepage featured card instead of `links`. */
-  featuredLinks?: ProjectLink[];
   /** Used when GitHub stats are unavailable. */
   fallbackStats?: { stargazerCount: number; forkCount: number };
   /** Used when GitHub openGraphImageUrl is unavailable. */
   fallbackImage?: string;
 }
+
+export const furnitureLabDemoUrl = "https://notikea.netlify.app";
+
+export const pomeriumQuestUrl =
+  "https://github.com/nickytonline/pomerium-quest";
 
 export const curatedProjects: CuratedProjectBase[] = [
   {
@@ -43,7 +44,7 @@ export const curatedProjects: CuratedProjectBase[] = [
     name: "pomerium-quest",
     description:
       "A top-down pixel-art action RPG that teaches how Pomerium works, running behind a real Pomerium instance.",
-    url: "https://github.com/nickytonline/pomerium-quest",
+    url: pomeriumQuestUrl,
     primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
     myRole: "Author & maintainer",
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
@@ -87,12 +88,7 @@ export const curatedProjects: CuratedProjectBase[] = [
     url: "https://github.com/nickytonline/furniture-lab",
     primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",
-    links: [{ label: "Live demo", url: "https://notikea.netlify.app" }],
+    links: [{ label: "Live demo", url: furnitureLabDemoUrl }],
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
 ];
-
-export const featuredProjectRef = {
-  owner: "nickytonline",
-  name: "pomerium-quest",
-} as const;
