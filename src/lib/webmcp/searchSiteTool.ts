@@ -11,6 +11,7 @@ import {
   searchSite,
 } from "../search/searchSite";
 import { isNumber, isObject, isString } from "../../utils/type-guards";
+import { getModelContext, isAbortError } from "./shared";
 
 export const SEARCH_SITE_TOOL_NAME = "search_site";
 
@@ -63,13 +64,6 @@ function parseInput<Input>(value: Input): SearchSiteToolInput {
     query: isString(query) ? query : "",
     limit: isNumber(limit) ? limit : undefined,
   };
-}
-
-function isAbortError<ErrorValue>(error: ErrorValue): boolean {
-  return (
-    (error instanceof DOMException && error.name === "AbortError") ||
-    (error instanceof Error && error.name === "AbortError")
-  );
 }
 
 /**
@@ -125,12 +119,6 @@ export async function executeSearchSiteTool<Input>(
   }
 }
 
-function hasNavigatorModelContext(
-  nav: Navigator
-): nav is Navigator & { readonly modelContext: WebMCP.ModelContext } {
-  return "modelContext" in nav;
-}
-
 /**
  * Registers the site search tool with WebMCP.
  * Browsers load the polyfill only when neither native surface is present.
@@ -139,21 +127,7 @@ function hasNavigatorModelContext(
 export async function registerSearchSiteTool(
   options?: WebMCP.ModelContextRegisterToolOptions
 ): Promise<boolean> {
-  if (typeof window === "undefined") {
-    return false;
-  }
-
-  // The polyfill guards `document.modelContext`, not `navigator.modelContext`.
-  if (!("modelContext" in navigator) && !("modelContext" in document)) {
-    const { installWebMCP } = await import("@w3c/webmcp-polyfill");
-    installWebMCP();
-  }
-
-  const modelContext = document.modelContext
-    ? document.modelContext
-    : hasNavigatorModelContext(navigator)
-      ? navigator.modelContext
-      : undefined;
+  const modelContext = await getModelContext();
 
   if (!modelContext) {
     return false;
