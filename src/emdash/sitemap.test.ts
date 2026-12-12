@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  normalizeTagSlug,
+  renderTagSitemap,
   renderTalkSitemap,
+  renderVideoSitemap,
   talkCanonicalUrl,
   talkSitemapLastModified,
   type TalkSitemapEntry,
@@ -69,5 +72,45 @@ describe("renderTalkSitemap", () => {
 
     expect(xml).toContain("<loc>https://www.nickyt.co/talks/a&amp;b/</loc>");
     expect(xml).not.toContain("<loc>https://www.nickyt.co/talks/a&b/</loc>");
+  });
+});
+
+describe("renderVideoSitemap", () => {
+  it("lists stream pages at trailing-slash URLs with a lastmod", () => {
+    const xml = renderVideoSitemap(
+      [
+        { data: { slug: "alpha", date: "2024-01-02T00:00:00.000Z" } },
+        { data: { slug: "", date: "2024-04-01T00:00:00.000Z" } },
+        { data: { slug: "beta" } },
+      ],
+      site
+    );
+
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (match) => match[1]
+    );
+
+    expect(locs).toEqual([
+      "https://www.nickyt.co/videos/alpha/",
+      "https://www.nickyt.co/videos/beta/",
+    ]);
+    expect(xml).toContain("<lastmod>2024-01-02T00:00:00.000Z</lastmod>");
+  });
+});
+
+describe("renderTagSitemap", () => {
+  it("normalizes, de-duplicates and sorts tag slugs", () => {
+    expect(normalizeTagSlug("Web Development")).toBe("webdevelopment");
+
+    const xml = renderTagSitemap(["MCP", "mcp", "Zero Trust", " "], site);
+
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      (match) => match[1]
+    );
+
+    expect(locs).toEqual([
+      "https://www.nickyt.co/tags/mcp/",
+      "https://www.nickyt.co/tags/zerotrust/",
+    ]);
   });
 });

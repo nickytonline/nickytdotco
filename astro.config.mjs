@@ -93,12 +93,18 @@ const astroConfig = {
         return (
           !path.endsWith("/sitemap-posts.xml") &&
           !path.endsWith("/talks-sitemap.xml") &&
-          !path.endsWith("/sitemap.xml")
+          !path.endsWith("/videos-sitemap.xml") &&
+          !path.endsWith("/tags-sitemap.xml") &&
+          !path.endsWith("/sitemap.xml") &&
+          // /cms/ is a legacy redirect to /blog/
+          !path.endsWith("/cms")
         );
       },
       customSitemaps: [
         "https://www.nickyt.co/sitemap-posts.xml",
         "https://www.nickyt.co/talks-sitemap.xml",
+        "https://www.nickyt.co/videos-sitemap.xml",
+        "https://www.nickyt.co/tags-sitemap.xml",
       ],
     }),
     emdash(emdashConfig),
