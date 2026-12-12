@@ -17,7 +17,7 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   name: "Nick Taylor",
   shortDesc:
-    "Nick Taylor is a developer advocate at the intersection of AI, security, and software, building and teaching practical approaches to MCP, AI agents, Zero Trust, and developer infrastructure.",
+    "Nick Taylor is a Montréal software engineer, developer advocate and open source contributor who builds in public through talks, writing and livestreams.",
   url: getSiteUrl(),
   twitterHandle: "@nickytonline",
   mastodonHandle: "@nickytonline@hachyderm.io",
