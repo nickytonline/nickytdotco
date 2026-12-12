@@ -41,25 +41,26 @@ const emptyInputSchema = {
   additionalProperties: false,
 };
 
+/** Tools return plain objects; the WebMCP runtime serializes them to JSON. */
 async function callEndpoint(
   path: string,
   { signal }: ExecuteOptions,
   fetchFn: FetchFn
-): Promise<string> {
+): Promise<object> {
   try {
     const response = await fetchFn(path, { signal });
 
     if (!response.ok) {
-      return JSON.stringify({ error: SITE_TOOL_ERROR });
+      return { error: SITE_TOOL_ERROR };
     }
 
-    return await response.text();
+    return await response.json();
   } catch (error) {
     if (isAbortError(error) || signal.aborted) {
       throw error;
     }
 
-    return JSON.stringify({ error: SITE_TOOL_ERROR });
+    return { error: SITE_TOOL_ERROR };
   }
 }
 
@@ -82,7 +83,7 @@ export function executeListTalksTool<Input>(
   input: Input,
   options: ExecuteOptions,
   fetchFn: FetchFn = globalThis.fetch
-): Promise<string> {
+): Promise<object> {
   const { topic, year, limit } = parseTalksInput(input);
   const params = new URLSearchParams();
 
@@ -105,7 +106,7 @@ export function executeListProjectsTool<Input>(
   _input: Input,
   options: ExecuteOptions,
   fetchFn: FetchFn = globalThis.fetch
-): Promise<string> {
+): Promise<object> {
   return callEndpoint("/api/webmcp/projects", options, fetchFn);
 }
 
@@ -113,7 +114,7 @@ export function executeGetProfileTool<Input>(
   _input: Input,
   options: ExecuteOptions,
   fetchFn: FetchFn = globalThis.fetch
-): Promise<string> {
+): Promise<object> {
   return callEndpoint("/api/webmcp/profile", options, fetchFn);
 }
 

@@ -6,13 +6,13 @@ import {
   SITE_TOOL_ERROR,
 } from "./siteTools.ts";
 
-function okFetch(body: string) {
-  return vi.fn(async () => new Response(body, { status: 200 }));
+function okFetch<Body>(body: Body) {
+  return vi.fn(async () => Response.json(body));
 }
 
 describe("executeListTalksTool", () => {
   it("passes trimmed filters through as query parameters", async () => {
-    const fetchFn = okFetch('{"total":0,"talks":[]}');
+    const fetchFn = okFetch({ total: 0, talks: [] });
     const signal = new AbortController().signal;
 
     const result = await executeListTalksTool(
@@ -25,11 +25,11 @@ describe("executeListTalksTool", () => {
       "/api/webmcp/talks?topic=mcp&year=2026&limit=5",
       { signal }
     );
-    expect(result).toBe('{"total":0,"talks":[]}');
+    expect(result).toEqual({ total: 0, talks: [] });
   });
 
   it("calls the bare endpoint when no filters are given or input is invalid", async () => {
-    const fetchFn = okFetch("{}");
+    const fetchFn = okFetch({});
     const signal = new AbortController().signal;
 
     await executeListTalksTool({ topic: 3, year: "x" }, { signal }, fetchFn);
@@ -52,9 +52,9 @@ describe("executeListTalksTool", () => {
     });
 
     for (const fetchFn of [failing, throwing]) {
-      expect(
-        JSON.parse(await executeListTalksTool({}, { signal }, fetchFn))
-      ).toEqual({ error: SITE_TOOL_ERROR });
+      expect(await executeListTalksTool({}, { signal }, fetchFn)).toEqual({
+        error: SITE_TOOL_ERROR,
+      });
     }
   });
 
@@ -75,8 +75,8 @@ describe("executeListTalksTool", () => {
 describe("executeListProjectsTool and executeGetProfileTool", () => {
   it("call their endpoints", async () => {
     const signal = new AbortController().signal;
-    const projects = okFetch('{"projects":[]}');
-    const profile = okFetch('{"name":"x"}');
+    const projects = okFetch({ projects: [] });
+    const profile = okFetch({ name: "x" });
 
     await executeListProjectsTool({}, { signal }, projects);
     await executeGetProfileTool({}, { signal }, profile);
