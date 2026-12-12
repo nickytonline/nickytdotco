@@ -64,6 +64,11 @@ html:not(.windows95) :is([data-site-header], main) {
 :root {
   --color-theme-feature-text: #fedb8b;
   --spark: #d90069;
+  --topic-ink: #13282c;
+  --topic-mcp: #76e6ca;
+  --topic-security: #ff91bf;
+  --topic-developertools: #ffda76;
+  --topic-opensource: #95caff;
   --brand: #006b62;
   --brand-hover: #00534d;
   --brand-solid: var(--brand);
@@ -255,13 +260,14 @@ html {
 }
 
 html:not(.windows95) .cta {
-  box-shadow: 3px 3px 0 var(--brand-border);
+  --press-depth: 3px;
+  box-shadow: var(--press-depth) var(--press-depth) 0 var(--brand-border);
 }
 
 html:not(.windows95) .cta.border-border {
   background-color: var(--background);
   border-color: color-mix(in oklab, var(--foreground) 40%, var(--background));
-  box-shadow: 3px 3px 0 var(--border);
+  box-shadow: var(--press-depth) var(--press-depth) 0 var(--border);
 }
 
 html:not(.windows95) .cta.bg-brand-solid:is(:hover, :focus-visible) {
@@ -280,6 +286,19 @@ html:not(.windows95) :is(.cta, main a, [data-site-header] a):focus-visible {
 
 html:not(.windows95) .cta:is(.border-border, .bg-brand-solid):active {
   box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not(.windows95) .cta:active {
+    translate: var(--press-depth) var(--press-depth);
+  }
+
+  /* Keep the original top and left edges clickable while pressed. */
+  html:not(.windows95) .cta:active::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--press-depth)) 0 0 calc(-1 * var(--press-depth));
+  }
 }
 
 a:not([class]) {
@@ -708,7 +727,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   color: #ffffff;
 }
 
-.windows95 .tag-pill span {
+.windows95 .tag-pill span:not(:first-child) {
   border-radius: 0;
   background: var(--win-light);
   color: var(--foreground);
