@@ -106,6 +106,36 @@ test.describe("theme switcher", () => {
   });
 });
 
+test("Windows 95 keeps the maximized status bar just above the taskbar at the end of the page", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "windows95"));
+  await page.setViewportSize({ width: 1024, height: 1340 });
+  await page.goto("/socials/");
+  await page.getByRole("button", { name: "Maximize" }).click();
+
+  const footer = page.locator("[data-site-footer]");
+  const taskbar = page.locator("[data-win-taskbar]");
+  const checkStatusBar = async () => {
+    const status = await footer.boundingBox();
+    const bar = await taskbar.boundingBox();
+    // Only the 3px window bevel separates the status bar from the taskbar.
+    const gap = bar!.y - (status!.y + status!.height);
+    expect(Math.abs(gap - 3)).toBeLessThan(1);
+  };
+
+  await checkStatusBar();
+  await page.setViewportSize({ width: 375, height: 640 });
+  await expect(footer).not.toBeInViewport();
+  await page.evaluate(() =>
+    window.scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    })
+  );
+  await checkStatusBar();
+});
+
 test("Windows 95 keeps compact caption faces with larger click targets", async ({
   page,
 }) => {

@@ -570,6 +570,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   --win-link: #0000cc;
   --win-desktop: #008080;
   --win-title-height: 24px;
+  --win-taskbar-height: 28px;
   /* Original 2×2 squares for Start. Not the Windows flag logo. */
   --win-start-nw: #c23b2e;
   --win-start-ne: #2f8a3a;
@@ -660,6 +661,10 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.windows95 body {
+  padding-bottom: var(--win-taskbar-height);
+}
+
 .windows95 .font-heading,
 .windows95 h1,
 .windows95 h2,
@@ -707,7 +712,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 .windows95 [data-site-window] {
   box-sizing: border-box;
   width: min(100% - 1rem, 80rem);
-  margin: 0.5rem auto 2.75rem;
+  margin: 0.5rem auto 1rem;
   padding: 3px;
   background: var(--win-surface);
   color: var(--foreground);
@@ -1303,7 +1308,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 28px;
+  height: var(--win-taskbar-height);
   padding: 2px 3px;
   background: var(--win-surface);
   box-shadow: var(--win-border-raised);
@@ -1377,9 +1382,16 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 }
 
 .windows95[data-win-state="maximized"] [data-site-window] {
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  margin: 0 0 28px;
-  min-height: calc(100dvh - 28px);
+  margin: 0;
+  min-height: calc(100dvh - var(--win-taskbar-height));
+}
+
+/* Fill short windows and let the status bar follow longer content. */
+.windows95[data-win-state="maximized"] main {
+  flex-grow: 1;
 }
 
 .windows95 [data-win-clock] {
