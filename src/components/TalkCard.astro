@@ -1,4 +1,5 @@
 ---
+import TalkPlaceholder from "./TalkPlaceholder.astro";
 import { Image } from "astro:assets";
 import { getYouTubeId } from "../utils/youtube-utils";
 import Pill from "./Pill.astro";
@@ -49,14 +50,14 @@ if (coverImage) {
 }
 ---
 
-<article>
+<article class="@container">
   <a
     href={href}
-    class="group grid md:flex gap-3 md:gap-6 xl:gap-8 no-underline transition-colors"
+    class="group grid @xl:flex gap-3 @xl:gap-6 @3xl:gap-8 no-underline transition-colors"
   >
     {
       thumbnailUrl ? (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted md:w-40 md:h-22.5 md:aspect-auto">
+        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
           <Image
             src={thumbnailUrl}
             alt=""
@@ -68,46 +69,14 @@ if (coverImage) {
           />
         </div>
       ) : (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center md:w-40 md:h-22.5 md:aspect-auto">
-          {/* subtle dot grid */}
-          <svg
-            class="absolute inset-0 w-full h-full opacity-[0.07]"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <pattern
-                id="dots"
-                x="0"
-                y="0"
-                width="12"
-                height="12"
-                patternUnits="userSpaceOnUse"
-              >
-                <circle cx="2" cy="2" r="1.5" fill="currentColor" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#dots)" />
-          </svg>
-          {/* camera icon */}
-          <svg
-            class="relative w-8 h-8 text-muted-foreground/50"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.5"
-              d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"
-            />
-          </svg>
+        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+          <TalkPlaceholder />
         </div>
       )
     }
-    <div class="flex-1 flex flex-col justify-start gap-2 min-w-0">
+    <div class="@container flex-1 flex flex-col justify-start gap-2 min-w-0">
       <h3
-        class="text-xl font-semibold leading-snug text-balance text-card-foreground"
+        class="text-card-title font-semibold leading-snug text-balance text-card-foreground"
       >
         <span
           class="group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"
@@ -116,7 +85,7 @@ if (coverImage) {
         </span>
       </h3>
       <div
-        class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-muted-foreground"
+        class="flex flex-col @md:flex-row @md:items-center gap-1 @md:gap-4 text-muted-foreground"
       >
         {
           venueUrl ? (
@@ -125,7 +94,7 @@ if (coverImage) {
             <span class="text-base font-semibold text-brand">{venueName}</span>
           )
         }
-        <span class="hidden sm:inline text-brand font-semibold"> • </span>
+        <span class="hidden @md:inline text-brand font-semibold"> • </span>
         <time class="italic text-base text-muted-foreground">{date}</time>
       </div>
       <div class="flex flex-wrap items-center gap-2 pt-1">

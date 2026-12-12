@@ -72,3 +72,23 @@ test.describe("blog post table of contents", () => {
     ).toBeInViewport();
   });
 });
+
+test("wide code examples scroll by keyboard on narrow screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto(
+    "/blog/how-i-used-claude-code-to-speed-up-my-shell-startup-by-95percent/"
+  );
+  const block = page.locator("pre[data-code-block][tabindex='0']").first();
+  await expect(block).toBeVisible();
+  await block.press("ArrowRight");
+  await expect
+    .poll(() => block.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth
+    )
+  ).toBe(true);
+});

@@ -56,11 +56,11 @@ const intentToBluesky = `https://bsky.app/intent/compose?text=${encodeURICompone
   }
 
   <div class="mb-6">
-    <h1 class="mb-4">
+    <h1 class="mb-4 max-md:text-3xl! leading-tight! wrap-anywhere">
       {title}
     </h1>
 
-    <div class="flex items-center gap-4 text-muted-foreground mb-6">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground mb-6">
       {
         date && (
           <time

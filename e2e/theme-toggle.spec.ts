@@ -105,3 +105,33 @@ test.describe("theme switcher", () => {
     await expect(root).toHaveAttribute("data-direction", "down");
   });
 });
+
+test("Windows 95 keeps compact caption faces with larger click targets", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("theme", "windows95"));
+  await page.reload();
+  const buttons = page.locator(".win-caption-button");
+  await expect(buttons).toHaveCount(3);
+  for (const button of await buttons.all()) {
+    await expect(button).toHaveCSS("width", "24px");
+    await expect(button).toHaveCSS("height", "24px");
+    expect(
+      await button.evaluate((el) => {
+        const face = getComputedStyle(el, "::before");
+        return [face.width, face.height];
+      })
+    ).toEqual(["22px", "18px"]);
+  }
+  await buttons.nth(1).click({ position: { x: 22, y: 2 } });
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-win-state",
+    "maximized"
+  );
+  await buttons.nth(1).click();
+  await expect(page.locator("html")).not.toHaveAttribute(
+    "data-win-state",
+    "maximized"
+  );
+});

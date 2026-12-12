@@ -20,7 +20,7 @@ const { node } = Astro.props;
           {node.filename}
         </figcaption>
       )}
-      <pre class="overflow-x-auto rounded-lg bg-secondary p-4 text-sm text-secondary-foreground">
+      <pre data-code-block class="overflow-x-auto rounded-lg bg-secondary p-4 text-sm leading-relaxed text-secondary-foreground lg:text-base">
         <code class={node.language ? `language-${node.language}` : undefined}>
           {node.code}
         </code>
@@ -28,3 +28,23 @@ const { node } = Astro.props;
     </figure>
   )
 }
+
+<script>
+  // Only add a tab stop when readers need to scroll horizontally.
+  const observer = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      if (target.scrollWidth > target.clientWidth) {
+        target.setAttribute("tabindex", "0");
+      } else {
+        target.removeAttribute("tabindex");
+      }
+    }
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    observer.disconnect();
+    document.querySelectorAll("[data-code-block]").forEach((block) => {
+      observer.observe(block);
+    });
+  });
+</script>
