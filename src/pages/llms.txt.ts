@@ -1,5 +1,6 @@
 import { getCollection, getLiveCollection } from "astro:content";
 import type { APIContext } from "astro";
+import { speakingHighlights } from "../data/site";
 import { extractYouTubeVideoId } from "../utils/video-utils";
 import { getBlogListing } from "../emdash/blog";
 import {
@@ -68,7 +69,7 @@ export async function GET(context: APIContext) {
 - Built the TypeScript MCP template (widely forked)
 - Created the Pomerium MCP client
 - Creator of ClawSpace, an open-source project for viewing OpenClaw workspace files
-- Speaker at BlackHat USA, MCP Dev Summit EU, AI Engineer Europe, GitHub Universe, All Things Open, ConFoo, and SREday
+- Speaker at ${speakingHighlights}
 - 20+ years in tech, 10+ years of open source contributions
 
 ## Featured Content

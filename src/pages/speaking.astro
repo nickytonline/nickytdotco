@@ -5,6 +5,7 @@ import SectionHeader from "../components/SectionHeader.astro";
 import TalkCard from "../components/TalkCard.astro";
 import CopyButton from "../components/CopyButton";
 import { Button } from "../components/Button";
+import { speakingHighlights } from "../data/site";
 import { dateFilter } from "../utils/filters";
 import { markdownFilter } from "../utils/markdown";
 import {
@@ -38,7 +39,7 @@ const featuredTalks = allTalks
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
 
-const speakerBioMarkdown = `**Nick Taylor** is a software engineer and developer advocate who builds in public, with 20+ years in the industry. A [GitHub Star](https://stars.github.com/profiles/nickytonline), [Agentic AI Foundation (AAIF) Ambassador](https://aaif.io/ambassadors), [AWS Community Builder](https://builder.aws.com/community/@nickytonline), and [Microsoft MVP](https://mvp.microsoft.com/en-US/MVP/profile/fd054fe2-2236-4724-ba9b-bdc87f733780), he has spoken at conferences across North America and Europe, runs a livestream, and publishes the [_One Tip a Week_](https://onetipaweek.com) newsletter. He currently works in developer relations at Pomerium, where the focus is Zero Trust security, MCP (Model Context Protocol), and agentic AI.`;
+const speakerBioMarkdown = `**Nick Taylor** is a software engineer and developer advocate who builds in public, with 20+ years in the industry. A [GitHub Star](https://stars.github.com/profiles/nickytonline), [Agentic AI Foundation (AAIF) Ambassador](https://aaif.io/ambassadors), [AWS Community Builder](https://builder.aws.com/community/@nickytonline), and [Microsoft MVP](https://mvp.microsoft.com/en-US/MVP/profile/fd054fe2-2236-4724-ba9b-bdc87f733780), he has spoken at ${speakingHighlights}. He hosts a livestream and publishes the [_One Tip a Week_](https://onetipaweek.com) newsletter. He currently works in developer relations at Pomerium, where the focus is Zero Trust security, MCP (Model Context Protocol), and agentic AI.`;
 const speakerBioHtml = markdownFilter(speakerBioMarkdown);
 ---
 
@@ -84,10 +85,9 @@ const speakerBioHtml = markdownFilter(speakerBioMarkdown);
     <section class="space-y-6">
       <SectionHeader title="Why Nick?" headingLevel={2} />
       <p class="text-copy text-muted-foreground">
-        I bring technical depth, live demos, and stories from building in the
-        open. I've spoken at Black Hat USA, AI Engineer Europe, All Things Open,
-        ConFoo, SREday, and MCP Dev Summit, and can shape a session as a
-        deep-dive, workshop, lightning talk, or panel.
+        I've spoken at {speakingHighlights}. I bring live demos and stories
+        from building in the open. I can tailor a session to your audience as
+        a deep dive, workshop, lightning talk, or panel.
       </p>
     </section>
 

@@ -2,6 +2,9 @@ const getSiteUrl = (_context = process.env.CONTEXT) => {
   return "https://www.nickyt.co";
 };
 
+export const speakingHighlights =
+  "GitHub Universe, AI Engineer Europe, All Things Open, and Nerdearla";
+
 export interface SiteConfig {
   name: string;
   shortDesc: string;

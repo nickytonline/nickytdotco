@@ -5,6 +5,7 @@ venue:
   name: "AI Engineer Europe"
   url: "https://ai.engineer/europe"
 tags: ["openclaw", "security", "ai", "pomerium", "zero trust"]
+featured: true
 video:
   { "url": "https://youtube.com/watch?v=xg1zNlzw7Jk", "type": "youtube" }
 ---

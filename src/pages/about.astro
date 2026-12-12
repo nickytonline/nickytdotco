@@ -3,6 +3,7 @@ import Portrait from "../components/Portrait.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import MainLayout from "../layouts/MainLayout.astro";
 import { Button } from "../components/Button";
+import { speakingHighlights } from "../data/site";
 ---
 
 <MainLayout
@@ -19,8 +20,8 @@ import { Button } from "../components/Button";
 
         <div class="space-y-6">
           <p class="text-xl leading-relaxed lg:text-[1.1em]">
-            I'm <strong>Nick Taylor</strong> (<a href="/socials/">@nickytonline</a>)
-            , a software engineer, developer advocate and open source contributor,
+            I'm <strong>Nick Taylor</strong> (<a href="/socials/">@nickytonline</a>),
+            a software engineer, developer advocate and open source contributor,
             based in
             <strong>Montréal, Quebec, Canada</strong>. I've been building
             software for over twenty years, contributing to open source for
@@ -92,8 +93,8 @@ import { Button } from "../components/Button";
     <section class="space-y-6">
       <SectionHeader title="Speaking & Guest Appearances" headingLevel={2} />
       <p class="text-copy text-muted-foreground">
-        I speak at conferences like <strong>All Things Open</strong>, <strong>ConFoo</strong>, <strong>BlackHat USA</strong>,
-        <strong>AI Engineer Europe</strong>, <strong>SREday</strong>, and <strong>MCP Dev Summit</strong>. I usually talk about web dev, open source,
+        I've spoken at <strong>{speakingHighlights}</strong>.
+        I usually talk about web dev, open source,
         AI agents, or Zero Trust security. I also join podcasts, livestreams,
         and panels.
       </p>
