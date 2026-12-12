@@ -102,3 +102,61 @@ export function renderTalkSitemap(
 
   return renderSitemapUrlset(urls);
 }
+
+export interface VideoSitemapEntry {
+  data: {
+    slug: string;
+    date?: string;
+  };
+}
+
+export function videoCanonicalUrl(site: URL, slug: string): string {
+  return collectionCanonicalUrl(site, "videos", slug);
+}
+
+export function videoSitemapLastModified(
+  video: VideoSitemapEntry
+): string | undefined {
+  if (!video.data.date) return undefined;
+
+  return formatSitemapDate(new Date(video.data.date));
+}
+
+export function renderVideoSitemap(
+  videos: readonly VideoSitemapEntry[],
+  site: URL
+): string {
+  const urls: SitemapUrl[] = [];
+
+  for (const video of videos) {
+    if (video.data.slug.length === 0) continue;
+
+    urls.push({
+      loc: videoCanonicalUrl(site, video.data.slug),
+      lastmod: videoSitemapLastModified(video),
+    });
+  }
+
+  return renderSitemapUrlset(urls);
+}
+
+/** Tag pages are listed by their normalized slug (lowercase, no spaces). */
+export function normalizeTagSlug(tag: string): string {
+  return tag.toLowerCase().replace(/\s+/g, "");
+}
+
+export function renderTagSitemap(tags: Iterable<string>, site: URL): string {
+  const slugs = new Set<string>();
+
+  for (const tag of tags) {
+    const slug = normalizeTagSlug(tag);
+
+    if (slug.length > 0) slugs.add(slug);
+  }
+
+  const urls: SitemapUrl[] = [...slugs]
+    .sort()
+    .map((slug) => ({ loc: collectionCanonicalUrl(site, "tags", slug) }));
+
+  return renderSitemapUrlset(urls);
+}
