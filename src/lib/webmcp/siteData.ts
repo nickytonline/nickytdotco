@@ -2,6 +2,7 @@ import type { CuratedProjectBase } from "../../data/curated-projects";
 import type { SocialLink } from "../../data/socials";
 import type { SiteConfig } from "../../data/site";
 import { isTalkUpcoming } from "../../utils/cdn-cache";
+import { normalizeTagSlug } from "../../utils/tag-taxonomy";
 
 export const TALKS_DEFAULT_LIMIT = 20;
 export const TALKS_MAX_LIMIT = 50;
@@ -26,11 +27,6 @@ export interface TalkFilters {
   limit?: number;
 }
 
-/** Same normalization the tag pages use: lowercase, no whitespace. */
-export function normalizeTopic(value: string): string {
-  return value.toLowerCase().replace(/\s+/g, "");
-}
-
 export function clampLimit(
   value: number | undefined,
   fallback: number,
@@ -47,14 +43,14 @@ export function selectTalks(
   origin: string,
   nowMs: number = Date.now()
 ) {
-  const topic = filters.topic ? normalizeTopic(filters.topic) : undefined;
+  const topic = filters.topic ? normalizeTagSlug(filters.topic) : undefined;
   const limit = clampLimit(filters.limit, TALKS_DEFAULT_LIMIT, TALKS_MAX_LIMIT);
 
   const matches = talks
     .filter((talk) => {
       if (
         topic &&
-        !talk.data.tags.some((tag) => normalizeTopic(tag) === topic)
+        !talk.data.tags.some((tag) => normalizeTagSlug(tag) === topic)
       ) {
         return false;
       }

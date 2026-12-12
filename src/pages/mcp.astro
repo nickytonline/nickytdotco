@@ -14,12 +14,12 @@ import {
   cacheRenderedContent,
   CONTENT_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
+import { normalizeTagSlug } from "../utils/tag-taxonomy";
 
 export const prerender = false;
 
 const hasMcpTag = (tags?: string[]) =>
-  tags?.some((tag) => tag.toLowerCase().replace(/\s+/g, "") === "mcp") ??
-  false;
+  tags?.some((tag) => normalizeTagSlug(tag) === "mcp") ?? false;
 
 const now = Date.now();
 const { posts: allPosts, cacheHint } = await getBlogListing();

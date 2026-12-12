@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   buildProfile,
   clampLimit,
-  normalizeTopic,
   selectTalks,
   toProjectSummaries,
   type TalkLike,
@@ -50,12 +49,26 @@ describe("selectTalks", () => {
     expect(result.talks[0]?.video).toBe("https://youtu.be/abc");
   });
 
-  it("filters by topic ignoring case and whitespace", () => {
-    expect(selectTalks(talks, { topic: "Web Development" }, origin).total).toBe(
-      1
-    );
+  it("filters by topic ignoring case", () => {
     expect(selectTalks(talks, { topic: "mcp" }, origin).total).toBe(2);
   });
+
+  it.each(["webdev", "webdevelopment", "Web Development", "  WEB   DEV "])(
+    "matches both web development tags for topic %s",
+    (topic) => {
+      const entries = [
+        ...talks,
+        talk("short-web", "2024-01-01T00:00:00.000Z", ["WebDev"]),
+      ];
+
+      const result = selectTalks(entries, { topic }, origin);
+
+      expect(result.talks.map((item) => item.tags)).toEqual([
+        ["WebDev"],
+        ["web development"],
+      ]);
+    }
+  );
 
   it("filters by year and respects the limit while reporting the total", () => {
     expect(selectTalks(talks, { year: 2025 }, origin).talks).toHaveLength(1);
@@ -85,11 +98,7 @@ describe("selectTalks", () => {
   });
 });
 
-describe("helpers", () => {
-  it("normalizes topics", () => {
-    expect(normalizeTopic("Zero Trust")).toBe("zerotrust");
-  });
-
+describe("clampLimit", () => {
   it("clamps limits", () => {
     expect(clampLimit(undefined, 20, 50)).toBe(20);
     expect(clampLimit(0, 20, 50)).toBe(1);

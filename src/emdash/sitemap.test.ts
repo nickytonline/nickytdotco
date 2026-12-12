@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { normalizeTagSlug } from "../utils/tag-taxonomy.ts";
 import {
   renderTagSitemap,
   renderTalkSitemap,
@@ -100,10 +99,10 @@ describe("renderVideoSitemap", () => {
 
 describe("renderTagSitemap", () => {
   it("normalizes, de-duplicates and sorts tag slugs", () => {
-    expect(normalizeTagSlug("webdev")).toBe("webdevelopment");
-    expect(normalizeTagSlug("Web Development")).toBe("webdevelopment");
-
-    const xml = renderTagSitemap(["MCP", "mcp", "Zero Trust", " "], site);
+    const xml = renderTagSitemap(
+      ["MCP", "mcp", "Zero Trust", " ", "webdev", "Web Development"],
+      site
+    );
 
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
       (match) => match[1]
@@ -111,6 +110,7 @@ describe("renderTagSitemap", () => {
 
     expect(locs).toEqual([
       "https://www.nickyt.co/tags/mcp/",
+      "https://www.nickyt.co/tags/webdevelopment/",
       "https://www.nickyt.co/tags/zerotrust/",
     ]);
   });
