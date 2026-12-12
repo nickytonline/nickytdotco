@@ -327,6 +327,16 @@ html {
   }
 }
 
+[data-site-footer] nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.windows95 [data-site-footer] nav a {
+  min-height: 1.5rem;
+}
+
 /* Shared calls to action. The offset edge echoes the portrait. */
 .cta {
   @apply min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-action leading-6 font-semibold;
@@ -354,7 +364,13 @@ html:not(.windows95) .cta.border-border:is(:hover, :focus-visible) {
 }
 
 html:not(.windows95)
-  :is(.cta, main a, [data-site-header] a, .header-action):focus-visible {
+  :is(
+    .cta,
+    main a,
+    [data-site-header] a,
+    [data-site-footer] a,
+    .header-action
+  ):focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 4px;
 }
@@ -390,7 +406,7 @@ a:not([class]) {
   @apply underline-offset-4;
 }
 
-nav a[aria-current="page"]:not(.topic-link),
+nav a[aria-current]:not(.topic-link),
 a:not([class]):hover,
 a:not([class]):focus {
   @apply decoration-brand;
@@ -399,12 +415,12 @@ a:not([class]):focus {
   @apply decoration-4;
 }
 
-nav a:not([aria-current="page"]) {
+nav a:not([aria-current]) {
   @apply no-underline;
 }
 
-nav a:not([aria-current="page"]):not(.topic-link):hover,
-nav a:not([aria-current="page"]):not(.topic-link):focus {
+nav a:not([aria-current]):not(.topic-link):hover,
+nav a:not([aria-current]):not(.topic-link):focus {
   @apply underline decoration-brand dark:decoration-brand decoration-4;
 }
 
@@ -416,10 +432,10 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   @apply focus:text-brand;
   @apply focus:underline focus:decoration-brand focus:dark:decoration-brand;
   @apply focus:decoration-4 focus:underline-offset-4;
-  @apply aria-[current=page]:text-brand;
-  @apply aria-[current=page]:underline aria-[current=page]:decoration-brand;
-  @apply aria-[current=page]:dark:decoration-brand aria-[current=page]:decoration-4;
-  @apply aria-[current=page]:underline-offset-4;
+}
+
+.nav-link[aria-current] {
+  @apply text-brand underline decoration-brand decoration-4 underline-offset-4;
 }
 
 @theme inline {
@@ -762,6 +778,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 }
 
 .windows95 [data-site-footer] > div {
+  flex-wrap: wrap;
   width: 100%;
   max-width: none;
   flex-direction: row;
@@ -1003,7 +1020,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   > div
   > div:first-child
   > nav
-  .nav-link[aria-current="page"] {
+  .nav-link[aria-current] {
   background: var(--win-surface);
   color: var(--foreground);
   box-shadow: var(--win-border-sunken);
@@ -1022,7 +1039,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   > div
   > div:first-child
   > nav
-  .nav-link[aria-current="page"]:hover {
+  .nav-link[aria-current]:hover {
   background: var(--win-navy);
   color: #ffffff;
   box-shadow: none;
@@ -1034,7 +1051,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   > div
   > div:first-child
   > nav
-  .nav-link[aria-current="page"]:focus-visible {
+  .nav-link[aria-current]:focus-visible {
   background: var(--win-surface);
   color: var(--foreground);
   box-shadow: var(--win-border-sunken);
@@ -1138,7 +1155,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   text-decoration: none;
 }
 
-.windows95 [data-mobile-menu] .nav-link[aria-current="page"] {
+.windows95 [data-mobile-menu] .nav-link[aria-current] {
   background: var(--win-surface);
   color: var(--foreground);
   box-shadow: var(--win-border-sunken);
@@ -1147,14 +1164,14 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 
 .windows95 [data-mobile-menu] .nav-link:hover,
 .windows95 [data-mobile-menu] .nav-link:focus-visible,
-.windows95 [data-mobile-menu] .nav-link[aria-current="page"]:hover {
+.windows95 [data-mobile-menu] .nav-link[aria-current]:hover {
   background: var(--win-navy);
   color: #ffffff;
   box-shadow: none;
   text-decoration: none;
 }
 
-.windows95 [data-mobile-menu] .nav-link[aria-current="page"]:focus-visible {
+.windows95 [data-mobile-menu] .nav-link[aria-current]:focus-visible {
   background: var(--win-surface);
   color: var(--foreground);
   box-shadow: var(--win-border-sunken);
@@ -1629,14 +1646,14 @@ mark {
 }
 
 /* Current-page nav already looks focused; invert to body text on Tab. */
-nav[aria-label="main navigation"] .nav-link[aria-current="page"]:focus-visible {
+nav[aria-label="main navigation"] .nav-link[aria-current]:focus-visible {
   @apply text-foreground underline decoration-foreground decoration-4
     underline-offset-4;
 }
 
 .windows95
   nav[aria-label="main navigation"]
-  .nav-link[aria-current="page"]:focus-visible {
+  .nav-link[aria-current]:focus-visible {
   color: var(--foreground);
   background: var(--win-surface);
   box-shadow: var(--win-border-sunken);

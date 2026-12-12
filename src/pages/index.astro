@@ -33,10 +33,14 @@ const sortedPosts = allPosts.sort((a, b) => {
   return b.data.date.getTime() - a.data.date.getTime();
 });
 
-// Featured: evergreen, curated best work (excluded from Latest to avoid duplication)
-const featuredPosts = sortedPosts
-  .filter((p) => p.data.featured === true)
-  .slice(0, 1);
+// Pick for variety here. Speaking has its own conference highlights.
+const webPost = sortedPosts.find(
+  (post) => post.id === "html-data-attributes-one-of-the-original-state-management-libraries",
+);
+
+const featuredPosts = webPost
+  ? [webPost]
+  : sortedPosts.filter((post) => post.data.featured).slice(0, 1);
 
 const featuredPostIds = new Set(featuredPosts.map((p) => p.id));
 
@@ -49,16 +53,16 @@ const allTalks = await getCollection("talks");
 const now = new Date();
 const nowMs = now.getTime();
 
-// Featured talks: selected, recorded talks (not upcoming)
-const featuredTalks = allTalks
-  .filter((t) => t.data.featured === true && !isTalkUpcoming(t.data, nowMs))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 2);
+const featuredTalks = [
+  "open-prs-dont-merge-them-fine-grained-authorization-for-hosted-mcp-servers-github-universe-2026",
+  "bring-your-stream-overlays-to-life-with-web-tech-pixelpalooza-2025",
+].flatMap((slug) => {
+  const talk = allTalks.find((entry) => entry.id === slug);
 
-// Exclude every featured talk from Latest, not only the Start here cap
-const allFeaturedTalkIds = new Set(
-  allTalks.filter((t) => t.data.featured === true).map((t) => t.id),
-);
+  return talk && !isTalkUpcoming(talk.data, nowMs) ? [talk] : [];
+});
+
+const featuredTalkIds = new Set(featuredTalks.map((talk) => talk.id));
 
 // Upcoming talks: all future events, not a capped subset.
 const upcomingTalks = allTalks.filter((t) => isTalkUpcoming(t.data, nowMs));
@@ -67,21 +71,16 @@ const recentTalks = allTalks
   .filter(
     (t) =>
       !isTalkUpcoming(t.data, nowMs) &&
-      !allFeaturedTalkIds.has(t.id) &&
+      !featuredTalkIds.has(t.id) &&
       (t.data.endDate ?? t.data.date) < now,
   )
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 4);
 
-const allGuides = await getCollection("guides");
-
-const sortedGuides = allGuides.sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+const featuredGuides = await getCollection(
+  "guides",
+  (guide) => guide.id === "securing-mcp-servers-and-mcp-apps-with-pomerium",
 );
-
-const featuredGuides = sortedGuides
-  .filter((g) => g.data.featured === true)
-  .slice(0, 2);
 
 let errorMessage = "";
 let schedule: StreamGuestInfo[] = [];
@@ -237,13 +236,12 @@ export const prerender = false;
         <p>
           I'm a software engineer and developer advocate in Montréal. I build
           <a href="/projects/">open source tools</a>, write, give talks and stream.
-          Some weeks I'm getting Twitch chat to
-          <a href="/talks/bring-your-stream-overlays-to-life-with-web-tech-pixelpalooza-2025/">control my stream overlays</a>.
+          Some weeks I'm getting Twitch chat to control my stream overlays.
           Other weeks I'm figuring out what I broke in my homelab.
         </p>
         <p>
           At <a href="https://pomerium.com">Pomerium</a>, I show developers how
-          to secure MCP servers so an AI agent can open a pull request and
+          to secure <a href="/mcp/">MCP servers</a> so an AI agent can open a pull request and
           leave the merge to a human.
         </p>
       </div>

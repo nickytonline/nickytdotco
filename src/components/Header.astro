@@ -1,23 +1,26 @@
 ---
 import ThemeToggle from "./ThemeToggle.astro";
 import Search from "./Search";
-
-const pathname = new URL(Astro.request.url).pathname;
-const currentPath = pathname.slice(1);
+import { withTrailingSlash } from "../utils/trailing-slash";
 
 const navItems = [
-  { label: "Home", href: "/" },
-  { label: "Watch", href: "/watch/" },
-  { label: "Speaking", href: "/speaking/" },
-  { label: "Blog", href: "/blog/" },
-  { label: "Newsletter", href: "/newsletter/" },
   { label: "Projects", href: "/projects/" },
+  { label: "Blog", href: "/blog/" },
+  { label: "Watch", href: "/watch/", archive: "/videos/" },
+  { label: "Speaking", href: "/speaking/", archive: "/talks/" },
+  { label: "Newsletter", href: "/newsletter/" },
   { label: "About", href: "/about/" },
-  { label: "Socials", href: "/socials/" },
 ];
 
-const isCurrent = (href: string) =>
-  href === "/" ? currentPath === "" : currentPath.startsWith(href.slice(1));
+const path = withTrailingSlash(Astro.url.pathname);
+
+function currentSection({ href, archive }: (typeof navItems)[number]) {
+  if (path === href) return "page";
+
+  if (path.startsWith(href) || (archive && path.startsWith(archive))) {
+    return "location";
+  }
+}
 ---
 
 <header
@@ -32,7 +35,7 @@ const isCurrent = (href: string) =>
         class="site-logo m-0"
         transition:name="header-logo"
       >
-        <a href="/" class="text-current no-underline"
+        <a href="/" aria-current={path === "/" ? "page" : undefined} class="text-current no-underline"
           >nickyt<span class="text-brand logo-dot">.</span>co</a
         >
       </p>
@@ -89,7 +92,7 @@ const isCurrent = (href: string) =>
             <li style={`--letters: ${item.label.length}`}>
               <a
                 href={item.href}
-                aria-current={isCurrent(item.href) ? "page" : undefined}
+                aria-current={currentSection(item)}
                 class="nav-link"
               >
                 {item.label}
@@ -131,7 +134,7 @@ const isCurrent = (href: string) =>
               <li class="w-full">
                 <a
                   href={item.href}
-                  aria-current={isCurrent(item.href) ? "page" : undefined}
+                  aria-current={currentSection(item)}
                   class="nav-link flex min-h-11 w-full items-center justify-center px-1 py-2"
                 >
                   {item.label}

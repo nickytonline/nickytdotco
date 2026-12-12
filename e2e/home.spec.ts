@@ -66,14 +66,15 @@ test.describe("home page", () => {
     ).toHaveAttribute("href", "/mcp/");
   });
 
-  test("shows a capped featured set in Start here", async ({ page }) => {
+  test("balances conference, web, tutorial and writing picks in Start here", async ({
+    page,
+  }) => {
     await page.goto("/");
 
     const startHere = page
       .getByRole("heading", { level: 2, name: "Start here" })
       .locator("xpath=ancestor::section");
 
-    // Caps match the homepage slices: two talks, two tutorials, one post.
     await expect(
       startHere.getByRole("heading", {
         level: 3,
@@ -83,19 +84,13 @@ test.describe("home page", () => {
     await expect(
       startHere.getByRole("heading", {
         level: 3,
-        name: "Your SSH Keys Are Already Stale",
+        name: "Bring Your Stream Overlays to Life with Web Tech",
       })
     ).toBeVisible();
     await expect(
       startHere.getByRole("heading", {
         level: 3,
-        name: "Back to Basics: Why HTML Forms Still Rule the Web",
-      })
-    ).toHaveCount(0);
-    await expect(
-      startHere.getByRole("heading", {
-        level: 3,
-        name: "Harden Access to OpenClaw with Pomerium",
+        name: /HTML Data Attributes/i,
       })
     ).toBeVisible();
     await expect(
@@ -107,7 +102,7 @@ test.describe("home page", () => {
 
     const groups = [
       { name: "Talks", href: /^\/talks\//, max: 2 },
-      { name: "Hands-On Tutorials", href: /^https:\/\//, max: 2 },
+      { name: "Hands-On Tutorials", href: /^https:\/\//, max: 1 },
       { name: "Writing", href: /^\/blog\//, max: 1 },
     ] as const;
 

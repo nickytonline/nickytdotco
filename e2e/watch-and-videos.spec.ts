@@ -11,8 +11,11 @@ test.describe("watch page", () => {
       page.getByRole("heading", { level: 1, name: "Watch" })
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Browse video archives" })
+      page.getByRole("link", { name: "Livestream archive" })
     ).toHaveAttribute("href", "/videos/");
+    await expect(
+      page.getByRole("link", { name: "Conference talks" })
+    ).toHaveAttribute("href", "/talks/");
   });
 
   test("lists the channels to watch on", async ({ page }) => {

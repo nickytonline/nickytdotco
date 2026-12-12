@@ -1,14 +1,12 @@
 import { test, expect } from "@playwright/test";
 
 const NAV_LINKS: Array<{ name: string; href: string }> = [
-  { name: "Home", href: "/" },
+  { name: "Projects", href: "/projects/" },
+  { name: "Blog", href: "/blog/" },
   { name: "Watch", href: "/watch/" },
   { name: "Speaking", href: "/speaking/" },
-  { name: "Blog", href: "/blog/" },
   { name: "Newsletter", href: "/newsletter/" },
-  { name: "Projects", href: "/projects/" },
   { name: "About", href: "/about/" },
-  { name: "Socials", href: "/socials/" },
 ];
 
 test.describe("primary navigation", () => {
@@ -21,8 +19,9 @@ test.describe("primary navigation", () => {
       .getByRole("navigation", { name: "main navigation" })
       .filter({ visible: true });
     await expect(nav).toBeVisible();
-    await expect(nav.locator("li")).toHaveCount(NAV_LINKS.length);
-    await expect(nav.locator("li").last()).toHaveText("Socials");
+    await expect(nav.locator("li")).toHaveText(
+      NAV_LINKS.map(({ name }) => name)
+    );
 
     for (const link of NAV_LINKS) {
       await expect(
@@ -39,7 +38,7 @@ test.describe("primary navigation", () => {
       .getByRole("navigation", { name: "main navigation" })
       .filter({ visible: true });
 
-    for (const link of NAV_LINKS.filter((l) => l.href !== "/")) {
+    for (const link of NAV_LINKS) {
       await nav.getByRole("link", { name: link.name, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${link.href}/?$`));
       await expect(
@@ -57,6 +56,22 @@ test.describe("primary navigation", () => {
       "page"
     );
   });
+
+  for (const [route, section] of [
+    ["/talks/", "Speaking"],
+    ["/videos/", "Watch"],
+  ]) {
+    test(`marks ${section} as the active section on ${route}`, async ({
+      page,
+    }) => {
+      await page.goto(route);
+      const nav = page.getByRole("navigation", { name: "main navigation" });
+      await expect(nav.getByRole("link", { name: section })).toHaveAttribute(
+        "aria-current",
+        "location"
+      );
+    });
+  }
 
   test("logo links back to the home page", async ({ page }) => {
     await page.goto("/about");
@@ -122,11 +137,22 @@ test.describe("primary navigation", () => {
     });
   }
 
-  test("footer exposes the copyright", async ({ page }) => {
+  test("footer exposes secondary links and copyright", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");
     await expect(footer).toContainText("Nick Taylor");
-    await expect(footer.getByRole("link", { name: "Socials" })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "Socials" })).toHaveAttribute(
+      "href",
+      "/socials/"
+    );
+    await expect(footer.getByRole("link", { name: "RSS" })).toHaveAttribute(
+      "href",
+      "/feed.xml"
+    );
+    await expect(footer.getByRole("link", { name: "Contact" })).toHaveAttribute(
+      "href",
+      "mailto:nick@nickyt.co"
+    );
     await expect(footer.getByRole("link", { name: "Uses" })).toHaveAttribute(
       "href",
       "/uses/"
@@ -194,22 +220,22 @@ test.describe("mobile navigation", () => {
         (value) => localStorage.setItem("theme", value),
         theme
       );
-      await page.goto("/");
+      await page.goto("/projects/");
       const menu = page.locator("[data-mobile-menu]");
       await menu.locator("summary").press("Enter");
-      const home = menu.getByRole("link", { name: "Home" });
+      const projects = menu.getByRole("link", { name: "Projects" });
       const watch = menu.getByRole("link", { name: "Watch" });
       const ink = await page
         .locator("body")
         .evaluate((el) => getComputedStyle(el).color);
 
-      await expect(home).toHaveAttribute("aria-current", "page");
-      await expect(home).toHaveCSS("text-decoration-line", "none");
+      await expect(projects).toHaveAttribute("aria-current", "page");
+      await expect(projects).toHaveCSS("text-decoration-line", "none");
       await page.keyboard.press("Tab");
-      await expect(home).toBeFocused();
-      await expect(home).toHaveCSS("background-color", ink);
-      await expect(home).toHaveCSS("outline-style", "solid");
-      await expect(home).toHaveCSS("text-decoration-line", "none");
+      await expect(projects).toBeFocused();
+      await expect(projects).toHaveCSS("background-color", ink);
+      await expect(projects).toHaveCSS("outline-style", "solid");
+      await expect(projects).toHaveCSS("text-decoration-line", "none");
       await watch.hover();
       await expect(watch).toHaveCSS("background-color", ink);
       await expect(watch).toHaveCSS("text-decoration-line", "none");
@@ -223,16 +249,16 @@ test.describe("mobile navigation", () => {
     const menu = page.locator("[data-mobile-menu]");
     await menu.locator("summary").click();
     const newsletter = menu.getByRole("link", { name: "Newsletter" });
-    const projects = menu.getByRole("link", { name: "Projects" });
+    const about = menu.getByRole("link", { name: "About" });
     const before = await newsletter.boundingBox();
     expect(before!.height).toBeGreaterThanOrEqual(44);
-    expect((await projects.boundingBox())!.y).toBe(before!.y);
+    expect((await about.boundingBox())!.y).toBe(before!.y);
 
     await page.locator("html").evaluate((el) => {
       el.style.fontSize = "150%";
     });
     const after = await newsletter.boundingBox();
-    expect((await projects.boundingBox())!.y).toBeGreaterThanOrEqual(
+    expect((await about.boundingBox())!.y).toBeGreaterThanOrEqual(
       after!.y + after!.height
     );
     expect(after!.width).toBeGreaterThan(before!.width);

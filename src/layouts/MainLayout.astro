@@ -131,13 +131,14 @@ const currentYear = new Date().getFullYear();
         <div
           class="mx-auto flex max-w-4xl flex-col items-center gap-4 text-lg text-muted-foreground"
         >
-          <nav aria-label="Footer navigation" class="text-sm">
-            <a
-              href="/uses/"
-              class="hover:text-brand focus:text-brand"
-            >
-              Uses
-            </a>
+          <nav
+            aria-label="Footer navigation"
+            class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-base font-medium windows95:gap-x-2"
+          >
+            <a href="/socials/" aria-current={Astro.url.pathname === "/socials/" ? "page" : undefined}>Socials</a>
+            <a href="/uses/" aria-current={Astro.url.pathname === "/uses/" ? "page" : undefined}>Uses</a>
+            <a href="/feed.xml">RSS</a>
+            <a href="mailto:nick@nickyt.co">Contact</a>
           </nav>
           <p class="text-sm">&copy; {currentYear} Nick Taylor</p>
         </div>
