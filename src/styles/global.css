@@ -796,7 +796,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 /* Keep each hit area 24px square. The visible faces use the compact
-   caption proportions, with Minimize and Maximize touching. */
+   caption proportions, with an even 4px gap between faces. */
 .windows95 .win-caption-buttons {
   order: 2;
   display: flex;
@@ -818,7 +818,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   padding-left: 8px;
 }
 
-.windows95 .win-caption-buttons button:nth-child(2) {
+.windows95 .win-caption-buttons button:last-child {
   padding-right: 8px;
 }
 
