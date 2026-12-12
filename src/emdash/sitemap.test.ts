@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { normalizeTagSlug } from "../utils/tag-taxonomy.ts";
 import {
-  normalizeTagSlug,
   renderTagSitemap,
   renderTalkSitemap,
   renderVideoSitemap,
@@ -100,6 +100,7 @@ describe("renderVideoSitemap", () => {
 
 describe("renderTagSitemap", () => {
   it("normalizes, de-duplicates and sorts tag slugs", () => {
+    expect(normalizeTagSlug("webdev")).toBe("webdevelopment");
     expect(normalizeTagSlug("Web Development")).toBe("webdevelopment");
 
     const xml = renderTagSitemap(["MCP", "mcp", "Zero Trust", " "], site);

@@ -47,8 +47,8 @@ const postsByYear = sortedPosts.reduce<Record<number, typeof sortedPosts>>(
 const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
 
 const startHereSlugs = [
-  "clawspace-a-browser-based-file-explorer-for-openclaw",
-  "introducing-excaliclaw-a-skill-for-openclaw-to-generate-excalidraw-diagrams",
+  "astro-server-islands-how-they-work-and-when-to-use-them",
+  "what-makes-goose-different-from-other-ai-coding-agents",
   "stop-shipping-broken-env-config",
   "build-your-first-or-next-mcp-server-with-the-typescript-mcp-template",
 ];
@@ -85,10 +85,12 @@ const blogPostsByYear = years.map((year) => ({
       <h2 id="start-here-heading" class="text-3xl font-bold">Start here</h2>
     </div>
     <nav class="flex flex-wrap gap-2 sm:gap-3" aria-label="Blog topics">
-      <Tag featured tag="mcp" label="AI & MCP" />
-      <Tag featured tag="security" label="Security" />
-      <Tag featured tag="developertools" label="Developer tooling" />
-      <Tag featured tag="opensource" label="Open source" />
+      <Tag featured kind="blog" tag="webdevelopment" label="Web development" />
+      <Tag featured kind="blog" tag="ai" label="AI" />
+      <Tag featured kind="blog" tag="mcp" label="MCP" />
+      <Tag featured kind="blog" tag="security" label="Security" />
+      <Tag featured kind="blog" tag="developertools" label="Developer tooling" />
+      <Tag featured kind="blog" tag="opensource" label="Open source" />
     </nav>
     <div class="grid gap-6 xl:gap-8">
       {curatedStartHerePosts.map((post) => (

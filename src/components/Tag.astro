@@ -1,17 +1,20 @@
 ---
+import { normalizeTagSlug } from "@/utils/tag-taxonomy";
+
 interface Props {
   tag: string;
   label?: string;
   count?: number;
   featured?: boolean;
+  kind?: "blog" | "talks";
 }
 
-const { tag, label = tag, count, featured = false } = Astro.props;
-const slug = tag.toLowerCase().replace(/\s+/g, "");
+const { tag, label = tag, count, featured = false, kind } = Astro.props;
+const slug = normalizeTagSlug(tag);
 ---
 
 <a
-  href={`/tags/${slug}/${featured ? "blog/" : ""}`}
+  href={`/tags/${slug}/${kind ? kind + "/" : ""}`}
   class:list={[
     "topic-link inline-flex min-h-9 max-w-full items-center gap-2 rounded-xs border px-2.5 text-foreground hover:border-brand hover:bg-brand-soft focus-visible:border-brand focus-visible:bg-brand-soft",
     featured

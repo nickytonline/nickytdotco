@@ -1,4 +1,5 @@
 ---
+import { getCuratedTagLabel, normalizeTagSlug } from "@/utils/tag-taxonomy";
 import { getCollection } from "astro:content";
 import { getBlogListing } from "../../emdash/blog";
 import {
@@ -13,12 +14,16 @@ import { dateFilter } from "../../utils/filters";
 export const prerender = false;
 
 const tag = Astro.params.tag ?? "";
-const normalizedTag = tag.toLowerCase().replace(/\s+/g, "");
+const normalizedTag = normalizeTagSlug(tag);
+
+if (tag === "webdev") {
+  return Astro.redirect("/tags/webdevelopment/" + Astro.url.search, 301);
+}
 
 function hasTag(tags: string[] | undefined): boolean {
   return (
     tags?.some(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ?? false
   );
 }
@@ -40,12 +45,12 @@ const originalTagCase =
   talks
     .flatMap((talk) => talk.data.tags)
     .find(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ??
   blogPosts
     .flatMap((post) => post.data.tags ?? [])
     .find(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ??
   tag;
 
@@ -57,16 +62,16 @@ const sortedBlogPosts = taggedBlogPosts.sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
-const displayTag = originalTagCase;
+const displayTag = getCuratedTagLabel(normalizedTag, originalTagCase);
 const totalCount = sortedTalks.length + sortedBlogPosts.length;
 
 if (totalCount === 0) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 ---
 
 <Layout
-  title={`Content tagged with "${tag}" | Nick Taylor`}
+  title={`Content tagged with "${displayTag}" | Nick Taylor`}
   metaDesc={`Blog posts and talks by Nick Taylor tagged with "${displayTag}".`}
   socialImage="/assets/images/page-og/tags.jpg"
 >

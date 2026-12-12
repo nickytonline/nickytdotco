@@ -26,8 +26,15 @@ export const curatedTagLabels = {
 
 const curatedTagLabelMap = new Map(Object.entries(curatedTagLabels));
 
-export function getCuratedTagLabel(tag: string): string {
-  return curatedTagLabelMap.get(tag) ?? tag;
+// DEV posts use "webdev" and talks use "web development".
+export function normalizeTagSlug(tag: string): string {
+  const slug = tag.toLowerCase().replace(/\s+/g, "");
+
+  return slug === "webdev" ? "webdevelopment" : slug;
+}
+
+export function getCuratedTagLabel(tag: string, fallback = tag): string {
+  return curatedTagLabelMap.get(tag) ?? fallback;
 }
 
 export const curatedTagSlugs = new Set(Object.keys(curatedTagLabels));

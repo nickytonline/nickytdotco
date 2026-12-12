@@ -11,6 +11,7 @@ import Tag from "@/components/Tag.astro";
 import {
   curatedTagSlugs,
   getCuratedTagLabel,
+  normalizeTagSlug,
 } from "../../utils/tag-taxonomy";
 
 export const prerender = false;
@@ -31,7 +32,7 @@ const tagToOriginalCase = new Map<string, string>();
 blogPosts.forEach((post) => {
   if (post.data.tags) {
     post.data.tags.forEach((tag) => {
-      const normalizedTag = tag.toLowerCase().replace(/\s+/g, "");
+      const normalizedTag = normalizeTagSlug(tag);
       tagCounts.set(normalizedTag, (tagCounts.get(normalizedTag) || 0) + 1);
       tagToOriginalCase.set(normalizedTag, tag);
     });
@@ -101,7 +102,7 @@ const curatedTags = sortedTags.filter(([tag]) => curatedTagSlugs.has(tag));
       <div class="flex flex-wrap gap-3">
         {
           curatedTags.map(([tag, count]) => (
-            <Tag tag={tag} label={getCuratedTagLabel(tag)} count={count} />
+            <Tag kind="blog" tag={tag} label={getCuratedTagLabel(tag)} count={count} />
           ))
         }
       </div>
@@ -125,7 +126,7 @@ const curatedTags = sortedTags.filter(([tag]) => curatedTagSlugs.has(tag));
         <div class="flex flex-wrap gap-3">
           {
             alphabeticalTags.map(([tag, count]) => (
-              <Tag tag={tag} count={count} />
+              <Tag kind="blog" tag={tag} count={count} />
             ))
           }
         </div>

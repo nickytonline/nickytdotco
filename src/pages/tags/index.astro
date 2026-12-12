@@ -11,6 +11,7 @@ import Tag from "@/components/Tag.astro";
 import {
   curatedTagSlugs,
   getCuratedTagLabel,
+  normalizeTagSlug,
 } from "../../utils/tag-taxonomy";
 
 export const prerender = false;
@@ -33,7 +34,7 @@ const tagToOriginalCase = new Map<string, string>();
 talks.forEach((talk) => {
   if (talk.data.tags) {
     talk.data.tags.forEach((tag) => {
-      const normalizedTag = tag.toLowerCase().replace(/\s+/g, "");
+      const normalizedTag = normalizeTagSlug(tag);
       tagCounts.set(normalizedTag, (tagCounts.get(normalizedTag) || 0) + 1);
       tagToOriginalCase.set(normalizedTag, tag);
     });
@@ -44,7 +45,7 @@ talks.forEach((talk) => {
 blogPosts.forEach((post) => {
   if (post.data.tags) {
     post.data.tags.forEach((tag) => {
-      const normalizedTag = tag.toLowerCase().replace(/\s+/g, "");
+      const normalizedTag = normalizeTagSlug(tag);
       tagCounts.set(normalizedTag, (tagCounts.get(normalizedTag) || 0) + 1);
 
       // Keep the first occurrence's case

@@ -1,3 +1,5 @@
+import { normalizeTagSlug } from "../utils/tag-taxonomy.ts";
+
 const SITE_ORIGIN = "https://www.nickyt.co";
 
 export interface SitemapUrl {
@@ -138,11 +140,6 @@ export function renderVideoSitemap(
   }
 
   return renderSitemapUrlset(urls);
-}
-
-/** Tag pages are listed by their normalized slug (lowercase, no spaces). */
-export function normalizeTagSlug(tag: string): string {
-  return tag.toLowerCase().replace(/\s+/g, "");
 }
 
 export function renderTagSitemap(tags: Iterable<string>, site: URL): string {

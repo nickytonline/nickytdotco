@@ -12,7 +12,7 @@ const slug = Astro.params.slug ?? "";
 const result = slug ? await getBlogPostResult(slug) : undefined;
 
 if (!result?.post || (import.meta.env.PROD && result.post.data.draft)) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const entry = result.post;

@@ -235,3 +235,12 @@ test.describe("socials page", () => {
     );
   });
 });
+test("missing content returns the custom 404 page", async ({ request }) => {
+  for (const section of ["blog", "tags", "videos", "guests"]) {
+    const response = await request.get(
+      `/${section}/missing-page-for-e2e-test/`
+    );
+    expect(response.status()).toBe(404);
+    expect(await response.text()).toContain("404 - not found");
+  }
+});

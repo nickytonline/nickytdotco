@@ -1,12 +1,12 @@
 import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { getBlogListing } from "../emdash/blog";
-import { normalizeTagSlug, renderTagSitemap } from "../emdash/sitemap";
+import { renderTagSitemap } from "../emdash/sitemap";
 import {
   cacheRenderedContent,
   CONTENT_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
-import { curatedTagSlugs } from "../utils/tag-taxonomy";
+import { curatedTagSlugs, normalizeTagSlug } from "../utils/tag-taxonomy";
 
 export const prerender = false;
 

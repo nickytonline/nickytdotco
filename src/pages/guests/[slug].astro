@@ -17,13 +17,13 @@ export const prerender = false;
 const { slug } = Astro.params;
 
 if (!slug) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const page = await getGuestPage(slug);
 
 if (!page?.guest) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const { guest } = page;

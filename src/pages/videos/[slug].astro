@@ -35,7 +35,7 @@ const TWITCH_STREAM_URL = "https://www.twitch.tv/nickytonline";
 const { slug } = Astro.params;
 
 if (!slug) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const result = await getLiveCollection("streamVideos");
@@ -43,7 +43,7 @@ const result = await getLiveCollection("streamVideos");
 if (result.error) {
   console.error("Error loading stream videos:", result.error);
 
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const stream = (result.entries ?? []).find(
@@ -51,7 +51,7 @@ const stream = (result.entries ?? []).find(
 );
 
 if (!stream) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const {

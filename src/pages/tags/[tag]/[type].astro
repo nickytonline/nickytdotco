@@ -1,4 +1,5 @@
 ---
+import { getCuratedTagLabel, normalizeTagSlug } from "@/utils/tag-taxonomy";
 import { getCollection } from "astro:content";
 import { getBlogListing } from "../../../emdash/blog";
 import {
@@ -14,16 +15,20 @@ export const prerender = false;
 
 const tag = Astro.params.tag ?? "";
 const contentType = Astro.params.type;
-const normalizedTag = tag.toLowerCase().replace(/\s+/g, "");
+const normalizedTag = normalizeTagSlug(tag);
 
 if (contentType !== "blog" && contentType !== "talks") {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
+}
+
+if (tag === "webdev") {
+  return Astro.redirect("/tags/webdevelopment/" + contentType + "/" + Astro.url.search, 301);
 }
 
 function hasTag(tags: string[] | undefined): boolean {
   return (
     tags?.some(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ?? false
   );
 }
@@ -42,14 +47,17 @@ const originalTagCase =
   talks
     .flatMap((talk) => talk.data.tags)
     .find(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ??
   blogPosts
     .flatMap((post) => post.data.tags ?? [])
     .find(
-      (item) => item.toLowerCase().replace(/\s+/g, "") === normalizedTag
+      (item) => normalizeTagSlug(item) === normalizedTag
     ) ??
   tag;
+
+const hasBothTypes = talks.some((talk) => hasTag(talk.data.tags)) &&
+  blogPosts.some((post) => hasTag(post.data.tags));
 
 const sortedTalks =
   contentType === "talks"
@@ -65,18 +73,18 @@ const sortedBlogPosts =
         .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     : [];
 
-const displayTag = originalTagCase;
+const displayTag = getCuratedTagLabel(normalizedTag, originalTagCase);
 const totalCount = sortedTalks.length + sortedBlogPosts.length;
 
 if (totalCount === 0) {
-  return Astro.rewrite("/404");
+  return new Response(null, { status: 404 });
 }
 
 const contentTypeLabel = contentType === "blog" ? "Blog Posts" : "Talks";
 ---
 
 <Layout
-  title={`${contentTypeLabel} tagged with "${tag}" | Nick Taylor`}
+  title={`${contentTypeLabel} tagged with "${displayTag}" | Nick Taylor`}
   metaDesc={`${contentTypeLabel} by Nick Taylor tagged with "${displayTag}".`}
   socialImage="/assets/images/page-og/tags.jpg"
 >
@@ -106,36 +114,38 @@ const contentTypeLabel = contentType === "blog" ? "Blog Posts" : "Talks";
       } with this tag
     </p>
 
-    <div class="mt-6 flex flex-wrap items-center gap-4">
-      <a
-        href={`/tags/${tag}/`}
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
-      >
-        All Content
-      </a>
-      <a
-        href={`/tags/${tag}/blog/`}
-        class={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors ${
-          contentType === "blog"
-            ? "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover focus:bg-brand-solid-hover focus:text-brand-foreground dark:bg-brand-solid"
-            : "bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
-        }`}
-        aria-current={contentType === "blog" ? "page" : undefined}
-      >
-        Blog Posts
-      </a>
-      <a
-        href={`/tags/${tag}/talks/`}
-        class={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors ${
-          contentType === "talks"
-            ? "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover focus:bg-brand-solid-hover focus:text-brand-foreground dark:bg-brand-solid"
-            : "bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
-        }`}
-        aria-current={contentType === "talks" ? "page" : undefined}
-      >
-        Talks
-      </a>
-    </div>
+    {hasBothTypes && (
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <a
+          href={`/tags/${tag}/`}
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
+        >
+          All Content
+        </a>
+        <a
+          href={`/tags/${tag}/blog/`}
+          class={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors ${
+            contentType === "blog"
+              ? "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover focus:bg-brand-solid-hover focus:text-brand-foreground dark:bg-brand-solid"
+              : "bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
+          }`}
+          aria-current={contentType === "blog" ? "page" : undefined}
+        >
+          Blog Posts
+        </a>
+        <a
+          href={`/tags/${tag}/talks/`}
+          class={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-base font-semibold transition-colors ${
+            contentType === "talks"
+              ? "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover focus:bg-brand-solid-hover focus:text-brand-foreground dark:bg-brand-solid"
+              : "bg-secondary text-secondary-foreground hover:bg-brand-solid hover:text-brand-foreground focus:bg-brand-solid focus:text-brand-foreground dark:hover:bg-brand-solid dark:focus:bg-brand-solid"
+          }`}
+          aria-current={contentType === "talks" ? "page" : undefined}
+        >
+          Talks
+        </a>
+      </div>
+    )}
 
     <div class="mt-6">
       <a

@@ -2,6 +2,40 @@ import { test, expect } from "@playwright/test";
 import { escapeRegExp } from "./test-utils";
 
 test.describe("tags", () => {
+  test("web development combines posts and talks while keeping old links usable", async ({
+    page,
+    request,
+  }) => {
+    const legacy = await request.get("/tags/webdev/blog/", { maxRedirects: 0 });
+    expect(legacy.status()).toBe(301);
+    expect(new URL(legacy.headers().location, legacy.url()).pathname).toBe(
+      "/tags/webdevelopment/blog/"
+    );
+
+    await page.goto("/tags/webdevelopment/");
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("link", { name: "Blog Posts", exact: true })
+    ).toHaveAttribute("href", "/tags/webdevelopment/blog/");
+    await expect(
+      main.getByRole("link", { name: "Talks", exact: true })
+    ).toHaveAttribute("href", "/tags/webdevelopment/talks/");
+  });
+
+  test("topic indexes keep readers in the selected archive", async ({
+    page,
+  }) => {
+    for (const kind of ["blog", "talks"]) {
+      await page.goto(`/tags/${kind}/`);
+      const links = page.locator("main .topic-link");
+      await expect(links.first()).toBeVisible();
+      const paths = await links.evaluateAll((items) =>
+        items.map((item) => item.getAttribute("href"))
+      );
+      expect(paths.every((path) => path?.endsWith(`/${kind}/`))).toBe(true);
+    }
+  });
+
   test("tags index shows curated and expandable all-tags sections", async ({
     page,
   }) => {
