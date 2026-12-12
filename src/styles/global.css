@@ -503,9 +503,9 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --win-navy: #000080;
   --win-navy-light: #1084d0;
   --win-gray-light: #b5b5b5;
-  --win-link: #0000ff;
+  --win-link: #0000cc;
   --win-desktop: #008080;
-  --win-title: linear-gradient(90deg, var(--win-navy), var(--win-navy-light));
+  --win-title-height: 24px;
   /* Original 2×2 squares for Start. Not the Windows flag logo. */
   --win-start-nw: #c23b2e;
   --win-start-ne: #2f8a3a;
@@ -561,7 +561,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --sidebar-accent-foreground: #222222;
   --sidebar-border: var(--win-shadow);
   --sidebar-ring: var(--win-navy);
-  /* Navy on silver ≈ 8.6:1. Link blue is for anchors, not brand fills. */
+  /* Navy on silver ≈ 8.6:1. Link blue stays legible on silver. */
   --spark: var(--win-navy);
   --brand: var(--win-navy);
   --brand-hover: var(--win-navy);
@@ -752,9 +752,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   align-items: center;
   gap: 0;
   padding: 0 0 2px;
-  background:
-    var(--win-title) left top / 100% 26px no-repeat,
-    var(--win-surface);
+  background: var(--win-surface);
 }
 
 .windows95 [data-site-header]::before {
@@ -783,10 +781,10 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   z-index: 1;
   display: flex;
   align-items: center;
-  height: 26px;
+  height: var(--win-title-height);
   margin: 0;
   padding: 0 6px;
-  background: transparent;
+  background: var(--win-navy);
   color: #ffffff;
   font-family: var(--font-win);
   font-size: 11px;
@@ -797,34 +795,67 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   -webkit-font-smoothing: none;
 }
 
+/* Keep each hit area 24px square. The visible faces use the compact
+   caption proportions, with Minimize and Maximize touching. */
 .windows95 .win-caption-buttons {
   order: 2;
   display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 26px;
-  padding-right: 3px;
+  background: var(--win-navy);
 }
 
 .windows95 .win-caption-buttons button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 14px;
-  min-width: 16px;
-  min-height: 14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: var(--win-title-height);
   padding: 0;
   border: none;
-  border-radius: 0;
+  background: transparent;
+  color: var(--win-frame);
+}
+
+.windows95 .win-caption-buttons button:first-child {
+  padding-left: 8px;
+}
+
+.windows95 .win-caption-buttons button:nth-child(2) {
+  padding-right: 8px;
+}
+
+.windows95 .win-caption-buttons button::before,
+.windows95 .win-caption-buttons svg {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+
+.windows95 .win-caption-buttons button::before {
+  content: "";
+  width: 16px;
+  height: 14px;
   background: var(--win-surface);
-  color: #000000;
   box-shadow: var(--win-border-raised);
 }
 
-.windows95 .win-caption-buttons button:active {
+.windows95 .win-caption-buttons svg {
+  position: relative;
+  shape-rendering: crispEdges;
+}
+
+.windows95 .win-caption-buttons button:active::before {
   box-shadow: var(--win-border-sunken);
-  transform: none;
+}
+
+.windows95 .win-caption-buttons button:active svg {
+  translate: 1px 1px;
+}
+
+.windows95 .win-caption-buttons button:focus-visible {
+  outline: none;
+}
+
+.windows95 .win-caption-buttons button:focus-visible::before {
+  outline: 1px dotted var(--win-frame);
+  outline-offset: -3px;
 }
 
 .windows95 .win-glyph-restore {
@@ -1184,6 +1215,10 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 .windows95 :where(input, select, textarea):focus-visible {
   outline: 1px dotted var(--win-navy);
   outline-offset: -2px;
+}
+
+.windows95 [data-site-header] .site-logo a:focus-visible {
+  outline-color: var(--win-highlight);
 }
 
 /* Desktop taskbar. Start uses an original four-square glyph, not the Windows logo. */
