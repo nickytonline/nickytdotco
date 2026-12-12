@@ -1,4 +1,5 @@
 ---
+import { blogThumbnail } from "../utils/blog-thumbnail";
 import { Image } from "astro:assets";
 import Pill from "./Pill.astro";
 
@@ -17,16 +18,16 @@ if (!image) {
 }
 ---
 
-<article>
+<article class="@container">
   <a
     href={href}
-    class="group grid md:flex gap-6 xl:gap-8 no-underline transition-colors"
+    class="group grid @xl:flex gap-6 @3xl:gap-8 no-underline transition-colors"
   >
     {
       image && (
-        <div class="relative shrink-0 hidden md:block w-40 h-22.5 rounded-lg overflow-hidden bg-muted">
+        <div class="relative shrink-0 hidden @xl:block w-40 h-22.5 rounded-lg overflow-hidden bg-muted">
           <Image
-            src={image}
+            src={blogThumbnail(image)}
             alt=""
             width={320}
             height={180}
@@ -39,7 +40,7 @@ if (!image) {
     }
     <div class="flex-1 flex flex-col justify-center gap-2 min-w-0">
       <h3
-        class="text-xl font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"
+        class="text-card-title font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"
       >
         {title}
       </h3>

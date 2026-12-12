@@ -16,16 +16,16 @@ const { title, description, date, coverImage, href, source, category } =
   Astro.props;
 ---
 
-<article>
+<article class="@container">
   <a
     href={href}
     target="_blank"
     rel="noopener noreferrer"
-    class="group grid md:flex gap-3 md:gap-6 xl:gap-8 no-underline transition-colors"
+    class="group grid @xl:flex gap-3 @xl:gap-6 @3xl:gap-8 no-underline transition-colors"
   >
     {
       coverImage ? (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted md:w-40 md:h-22.5 md:aspect-auto">
+        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
           <Image
             src={coverImage}
             alt=""
@@ -37,7 +37,7 @@ const { title, description, date, coverImage, href, source, category } =
           />
         </div>
       ) : (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center md:w-40 md:h-22.5 md:aspect-auto">
+        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
           <svg
             class="w-8 h-8 text-muted-foreground/50"
             fill="none"
@@ -54,9 +54,9 @@ const { title, description, date, coverImage, href, source, category } =
         </div>
       )
     }
-    <div class="flex-1 flex flex-col justify-center gap-2 min-w-0">
+    <div class="@container flex-1 flex flex-col justify-center gap-2 min-w-0">
       <h3
-        class="text-xl font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"
+        class="text-card-title font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"
       >
         {title}
       </h3>
@@ -64,12 +64,12 @@ const { title, description, date, coverImage, href, source, category } =
         {description}
       </p>
       <div
-        class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-muted-foreground"
+        class="flex flex-col @md:flex-row @md:items-center gap-1 @md:gap-4 text-muted-foreground"
       >
         <span class="text-base font-semibold text-brand">
           {source}
         </span>
-        <span class="hidden sm:inline text-brand font-semibold">•</span>
+        <span class="hidden @md:inline text-brand font-semibold">•</span>
         <time class="italic text-base text-muted-foreground">{date}</time>
       </div>
       {
