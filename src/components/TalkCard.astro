@@ -55,9 +55,9 @@ if (coverImage) {
     href={href}
     class="group grid @xl:flex gap-3 @xl:gap-6 @3xl:gap-8 no-underline transition-colors"
   >
-    {
-      thumbnailUrl ? (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+    <div class="card-thumbnail w-full aspect-video @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+      {
+        thumbnailUrl ? (
           <Image
             src={thumbnailUrl}
             alt=""
@@ -67,13 +67,11 @@ if (coverImage) {
             loading="lazy"
             decoding="async"
           />
-        </div>
-      ) : (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+        ) : (
           <TalkPlaceholder />
-        </div>
-      )
-    }
+        )
+      }
+    </div>
     <div class="@container flex-1 flex flex-col justify-start gap-2 min-w-0">
       <h3
         class="text-card-title font-semibold leading-snug text-balance text-card-foreground"

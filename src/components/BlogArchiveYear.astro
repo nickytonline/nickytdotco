@@ -23,7 +23,7 @@ const { year, posts } = Astro.props;
                 href={post.url}
                 aria-hidden="true"
                 tabindex="-1"
-                class="hidden sm:block shrink-0 rounded-lg overflow-hidden border border-border shadow-sm hover:border-brand-solid focus-visible:border-brand-solid transition-shadow"
+                class="card-thumbnail hidden sm:block hover:border-brand focus-visible:border-brand"
               >
                 {post.coverImage ? (
                   <Image

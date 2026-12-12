@@ -23,9 +23,9 @@ const { title, description, date, coverImage, href, source, category } =
     rel="noopener noreferrer"
     class="group grid @xl:flex gap-3 @xl:gap-6 @3xl:gap-8 no-underline transition-colors"
   >
-    {
-      coverImage ? (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+    <div class="card-thumbnail flex items-center justify-center w-full aspect-video @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+      {
+        coverImage ? (
           <Image
             src={coverImage}
             alt=""
@@ -35,9 +35,7 @@ const { title, description, date, coverImage, href, source, category } =
             loading="lazy"
             decoding="async"
           />
-        </div>
-      ) : (
-        <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
+        ) : (
           <svg
             class="w-8 h-8 text-muted-foreground/50"
             fill="none"
@@ -51,9 +49,9 @@ const { title, description, date, coverImage, href, source, category } =
               d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"
             />
           </svg>
-        </div>
-      )
-    }
+        )
+      }
+    </div>
     <div class="@container flex-1 flex flex-col justify-center gap-2 min-w-0">
       <h3
         class="text-card-title font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand"

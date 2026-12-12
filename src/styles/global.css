@@ -313,6 +313,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+@layer components {
+  .card-thumbnail {
+    @apply relative shrink-0 overflow-hidden rounded-xs border border-foreground bg-muted;
+  }
+}
+
 /* Shared calls to action. The offset edge echoes the portrait. */
 .cta {
   @apply min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-action leading-6 font-semibold;
@@ -679,6 +685,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 
 .windows95
   :where(
+    .card-thumbnail,
     .rounded,
     .rounded-sm,
     .rounded-md,

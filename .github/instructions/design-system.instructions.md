@@ -41,6 +41,7 @@ Test narrow screens, 200% zoom, desktop and wide windows. Check line breaks and 
 Use viewport breakpoints for page layout, navigation and the overall type scale. Use Tailwind container queries when the available width of a component determines what fits.
 
 - Talk, guide and post cards set `@container` on the article. At `@xl` (36rem) there is room for a 10rem thumbnail, a 1.5rem gap and at least 24.5rem of text. At `@3xl` (48rem) the gap grows to 2rem.
+- Use `.card-thumbnail` for talk, guide and post previews, including archive links and placeholders. The thin foreground border and nearly square corners echo the portrait. Reserve the three coloured layers for the portrait itself.
 - Homepage project links pair a pixel illustration with the title, description and action. The illustration scales with the width of the article, from 4rem to 6.75rem.
 - The mobile menu uses two columns when the navigation has at least 13em of space at the menu font size. Below that, use one column to keep long labels readable.
 - Talk and guide metadata use the nearest container, the text column. At `@md` (28rem) the source and date share a row. Below that they stack without a separator.
