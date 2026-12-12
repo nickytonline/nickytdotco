@@ -5,6 +5,7 @@ import { dateFilter, w3DateFilter } from "../utils/filters";
 
 export interface Props {
   title: string;
+  titleId?: string;
   cover_image?: string | null;
   date?: Date;
   reading_time_minutes?: number;
@@ -15,6 +16,7 @@ export interface Props {
 
 const {
   title,
+  titleId,
   cover_image,
   date,
   reading_time_minutes,
@@ -56,11 +58,12 @@ const intentToBluesky = `https://bsky.app/intent/compose?text=${encodeURICompone
   }
 
   <div class="mb-6">
-    <h1 class="mb-4 max-md:text-3xl! leading-tight! wrap-anywhere">
+    <h1 id={titleId} class="mb-4 max-md:text-3xl! leading-tight! wrap-anywhere">
       {title}
     </h1>
 
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground mb-6">
+      <span>By <a href="/about/" rel="author">{site.authorName}</a></span>
       {
         date && (
           <time

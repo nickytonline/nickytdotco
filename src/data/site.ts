@@ -20,7 +20,7 @@ export interface SiteConfig {
 export const site: SiteConfig = {
   name: "Nick Taylor",
   shortDesc:
-    "Nick Taylor is a Montréal software engineer, developer advocate and open source contributor who builds in public through talks, writing and livestreams.",
+    "Nick Taylor is a software engineer and developer advocate in Montréal. He builds open source tools and shares what he learns about web development, AI and homelabs.",
   url: getSiteUrl(),
   twitterHandle: "@nickytonline",
   mastodonHandle: "@nickytonline@hachyderm.io",

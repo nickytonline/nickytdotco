@@ -18,13 +18,13 @@ interface Props {
 
 const {
   title,
-  metaDesc = "Nick Taylor builds and teaches secure AI infrastructure, developer tooling, and open source through talks, videos, writing, and projects.",
+  metaDesc = site.shortDesc,
   socialImage = "/assets/images/page-og/home.jpg",
   ogType,
   publishedTime,
 } = Astro.props;
 
-const { origin } = new URL(Astro.request.url);
+const origin = site.url;
 const canonicalUrl = toCanonicalUrl(origin, Astro.url.pathname);
 
 const fullTitle = title.includes("Nick Taylor")

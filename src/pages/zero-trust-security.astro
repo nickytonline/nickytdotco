@@ -1,4 +1,5 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
 import { Image } from "astro:assets";
 import { getCollection, getLiveCollection } from "astro:content";
 import Layout from "../layouts/MainLayout.astro";
@@ -105,12 +106,11 @@ const externalArticles = [
 ];
 
 const securityJsonLd = {
-  "@context": "https://schema.org",
   "@type": "CollectionPage",
   name: "Zero Trust Security | Nick Taylor",
   description:
     "Talks, tutorials, courses, videos, and writing by Nick Taylor about Zero Trust security, identity-aware access, OAuth, authorization, and secure AI infrastructure.",
-  url: "https://www.nickyt.co/zero-trust-security",
+  url: "https://www.nickyt.co/zero-trust-security/",
   about: [
     { "@type": "Thing", name: "Zero Trust security" },
     { "@type": "Thing", name: "Identity-aware access" },
@@ -125,14 +125,10 @@ const securityJsonLd = {
   socialImage="/assets/images/page-og/zero-trust-security.png"
 >
   <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      is:inline
-      set:html={JSON.stringify(securityJsonLd)}
-    />
+    <JsonLd data={securityJsonLd} />
   </Fragment>
 
-  <Breadcrumb items={[{ label: "Zero Trust Security" }]} />
+  <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Zero Trust Security" }]} />
 
   <div class="space-y-6">
     <SectionHeader title="Zero Trust Security" headingLevel={1} />

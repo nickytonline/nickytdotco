@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { author } from "@/data/author";
 import { getLiveCollection } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
@@ -106,7 +108,6 @@ const eventName =
 const twitchStreamUrl = type === "nickyt.live" ? TWITCH_STREAM_URL : undefined;
 
 const videoJsonLd = {
-  "@context": "https://schema.org",
   "@type": "VideoObject",
   "@id": `${pageUrl}#video`,
   name: title,
@@ -118,11 +119,7 @@ const videoJsonLd = {
   ...(videoId && {
     embedUrl: `https://www.youtube.com/embed/${videoId}`,
   }),
-  author: {
-    "@type": "Person",
-    name: site.authorName,
-    url: site.url,
-  },
+  author,
   contributor: hasEmDashGuests
     ? emdashGuests.map((guest) => ({
         "@type": "Person",
@@ -143,11 +140,7 @@ const videoJsonLd = {
   socialImage={socialImage}
 >
   <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      is:inline
-      set:html={JSON.stringify(videoJsonLd)}
-    />
+    <JsonLd data={videoJsonLd} />
   </Fragment>
   <Breadcrumb
     items={[

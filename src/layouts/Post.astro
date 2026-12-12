@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { author } from "@/data/author";
 import MainLayout from "./MainLayout.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import PostIntro from "../components/PostIntro.astro";
@@ -27,7 +29,19 @@ export interface Props {
 }
 
 const { entry } = Astro.props;
-const content = contentWithHeadingIds(entry.data.content);
+
+// Some imported posts repeat the title as the first block. Keep its
+// anchor on the page title and use section headings for the article body.
+const blocks = contentWithHeadingIds(entry.data.content);
+const first = blocks[0];
+
+const repeatsTitle = first?.style === "h1" &&
+  headingsFor([first])[0]?.text === entry.data.title.trim();
+
+const content = (repeatsTitle ? blocks.slice(1) : blocks).map((block) =>
+  block.style === "h1" ? { ...block, style: "h2" } : block,
+);
+
 const headings = headingsFor(content);
 
 const currentUrl = `/blog/${entry.id}/`;
@@ -69,31 +83,17 @@ const postSocialImage =
   publishedTime={entry.data.date.toISOString()}
 >
   <Fragment slot="head">
-    <script
-      is:inline
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "BlogPosting",
-        headline: entry.data.title,
-        description: entry.data.excerpt || entry.data.description,
-        datePublished: entry.data.date.toISOString(),
-        url: postUrl,
-        ...(coverImageUrl && { image: coverImageUrl }),
-        ...(entry.data.tags?.length && {
-          keywords: entry.data.tags.join(", "),
-        }),
-        author: {
-          "@type": "Person",
-          name: site.authorName,
-          url: site.url,
-        },
-        mainEntityOfPage: {
-          "@type": "WebPage",
-          "@id": postUrl,
-        },
-      })}
-    />
+    <JsonLd data={{
+      "@type": "BlogPosting",
+      headline: entry.data.title,
+      description: entry.data.excerpt || entry.data.description,
+      datePublished: entry.data.date.toISOString(),
+      url: postUrl,
+      image: postSocialImage,
+      ...(entry.data.tags?.length && { keywords: entry.data.tags.join(", ") }),
+      author,
+      mainEntityOfPage: { "@type": "WebPage", "@id": postUrl },
+    }} />
   </Fragment>
   <article>
     <Breadcrumb
@@ -104,6 +104,7 @@ const postSocialImage =
     />
 
     <PostIntro
+      titleId={repeatsTitle ? first.id : undefined}
       title={entry.data.title}
       cover_image={entry.data.cover_image}
       date={entry.data.date}

@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { profile } from "@/data/author";
 import Portrait from "../components/Portrait.astro";
 import StreamSchedule from "../components/StreamSchedule.astro";
 import SectionHeader from "../components/SectionHeader.astro";
@@ -155,44 +157,10 @@ export const prerender = false;
 
 <Layout
   title="Nick Taylor (@nickytonline) — Software Engineer & Developer Advocate"
-  metaDesc="Nick Taylor is a Montréal software engineer, developer advocate and open source contributor. He writes about web development, open source, homelabs and AI, gives talks and streams."
+  metaDesc="Nick Taylor (@nickytonline) builds open source tools, web experiments and MCP servers in Montréal. Explore his projects, talks, livestreams and writing."
 >
   <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Person",
-        name: "Nick Taylor",
-        alternateName: "@nickytonline",
-        jobTitle: "Software Engineer & Developer Advocate",
-        url: "https://www.nickyt.co",
-        sameAs: [
-          "https://github.com/nickytonline",
-          "https://linkedin.com/in/nickytonline",
-          "https://dev.to/nickytonline",
-          "https://bsky.app/profile/nickyt.online",
-          "https://x.com/nickytonline",
-          "https://youtube.com/@nickytonline",
-          "https://twitch.tv/nickytonline",
-        ],
-        knowsAbout: [
-          "Web Development",
-          "Open Source",
-          "Zero Trust Security",
-          "Model Context Protocol (MCP)",
-          "Agentic AI",
-          "TypeScript",
-          "Developer Advocacy",
-          "OpenClaw",
-        ],
-        worksFor: {
-          "@type": "Organization",
-          name: "Pomerium",
-          url: "https://pomerium.com",
-        },
-      })}
-    />
+    <JsonLd data={profile} />
   </Fragment>
   <div class="home space-y-12 wrap-anywhere lg:space-y-16">
     <section class="@container space-y-6">

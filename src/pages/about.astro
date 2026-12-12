@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { profile } from "@/data/author";
 import Portrait from "../components/Portrait.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import MainLayout from "../layouts/MainLayout.astro";
@@ -7,10 +9,18 @@ import { speakingHighlights } from "../data/site";
 ---
 
 <MainLayout
-  title="About"
-  metaDesc="About Nick Taylor, a Montréal-based software engineer, developer advocate and open source contributor who builds in public through talks, writing and livestreams."
+  title="About Nick Taylor (@nickytonline)"
+  metaDesc="Meet Nick Taylor, a Montréal software engineer, developer advocate at Pomerium and GitHub Star. Explore his open source work, talks and livestreams."
   socialImage="/assets/images/page-og/about.jpg"
 >
+  <Fragment slot="head">
+    <JsonLd data={{
+      "@type": "ProfilePage",
+      name: "About Nick Taylor",
+      url: profile.url,
+      mainEntity: profile,
+    }} />
+  </Fragment>
   <article class="space-y-12">
     <header>
       <SectionHeader title="About" headingLevel={1} />

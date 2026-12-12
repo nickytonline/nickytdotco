@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+
 interface BreadcrumbItem {
   label: string;
   href?: string;
@@ -11,7 +13,6 @@ interface Props {
 const { items } = Astro.props;
 
 const jsonLd = {
-  "@context": "https://schema.org",
   "@type": "BreadcrumbList",
   itemListElement: items.map((item, index) => ({
     "@type": "ListItem",
@@ -49,4 +50,4 @@ const jsonLd = {
     }
   </ol>
 </nav>
-<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+<JsonLd data={jsonLd} />

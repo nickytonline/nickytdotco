@@ -1,4 +1,7 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { author } from "@/data/author";
+import site from "@/data/site";
 import Layout from "../layouts/MainLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import ProjectCard from "../components/ProjectCard.astro";
@@ -17,15 +20,32 @@ export const prerender = false;
 ---
 
 <Layout
-  title="Projects | Nick Taylor"
-  metaDesc="Open-source projects from Nick Taylor — developer tooling, web utilities, and more. See what I'm currently building and maintaining on GitHub."
+  title="Open source projects and web experiments"
+  metaDesc="Explore Nick Taylor’s MCP server templates, developer tools and web experiments, including Furniture Lab and Pomerium Quest."
   socialImage="/assets/images/page-og/projects.jpg"
 >
+  <Fragment slot="head">
+    <JsonLd data={{
+      "@type": "CollectionPage",
+      name: "Projects",
+      url: new URL("/projects/", site.url).href,
+      author,
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: projects.map((project, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: project.name,
+          url: project.url,
+        })),
+      },
+    }} />
+  </Fragment>
   <div class="mb-12">
     <SectionHeader title="Projects" headingLevel={1} />
     <p class="text-xl text-muted-foreground mt-6 max-w-2xl">
-      A selection of projects I've built, maintain, or contributed to. Mostly
-      open source, mostly TypeScript.
+      I build <a href="/mcp/">MCP tools</a>, developer utilities and web
+      experiments. Here are a few you can run, remix or contribute to.
     </p>
   </div>
 

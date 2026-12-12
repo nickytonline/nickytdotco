@@ -1,0 +1,15 @@
+---
+type Value = string | number | boolean | undefined | Value[] | { [key: string]: Value };
+
+interface Props {
+  data: { "@type": string; [key: string]: Value };
+}
+
+// A literal closing script tag in a title or excerpt must stay inside the JSON.
+const json = JSON.stringify({
+  "@context": "https://schema.org",
+  ...Astro.props.data,
+}).replaceAll("<", "\\u003c");
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

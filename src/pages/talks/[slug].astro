@@ -1,4 +1,6 @@
 ---
+import JsonLd from "@/components/JsonLd.astro";
+import { author } from "@/data/author";
 import { getEntry, getCollection, render } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
@@ -170,16 +172,13 @@ const eventLocation = isVirtualVenue
     };
 
 const eventJsonLd = {
-  "@context": "https://schema.org",
   "@type": "Event",
   "@id": `${pageUrl}#event`,
   name: title,
   description: talkDescription,
   startDate: date.toISOString(),
   ...(endDate && { endDate: endDate.toISOString() }),
-  eventStatus: isUpcoming
-    ? "https://schema.org/EventScheduled"
-    : "https://schema.org/EventCompleted",
+  ...(isUpcoming && { eventStatus: "https://schema.org/EventScheduled" }),
   ...(isVirtualVenue && {
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
   }),
@@ -188,11 +187,7 @@ const eventJsonLd = {
     image: new URL(thumbnailUrl, site.url).toString(),
   }),
   url: pageUrl,
-  performer: {
-    "@type": "Person",
-    name: site.authorName,
-    url: site.url,
-  },
+  performer: author,
   organizer: {
     "@type": "Organization",
     name: venue.name,
@@ -207,11 +202,7 @@ const eventJsonLd = {
   socialImage={thumbnailUrl ?? "/assets/images/page-og/talks.jpg"}
 >
   <Fragment slot="head">
-    <script
-      type="application/ld+json"
-      is:inline
-      set:html={JSON.stringify(eventJsonLd)}
-    />
+    <JsonLd data={eventJsonLd} />
   </Fragment>
   <Breadcrumb
     items={[
