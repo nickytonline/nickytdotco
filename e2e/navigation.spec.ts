@@ -135,12 +135,14 @@ test.describe("primary navigation", () => {
 
   test("skip link moves focus to main content", async ({ page }) => {
     await page.goto("/");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    await expect(skip).not.toBeInViewport();
     await page.keyboard.press("Tab");
-    await expect(
-      page.getByRole("link", { name: "Skip to main content" })
-    ).toBeFocused();
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main$/);
+    await expect(page.getByRole("main")).toBeFocused();
   });
 });
 

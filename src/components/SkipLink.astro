@@ -8,7 +8,17 @@ const { id } = Astro.props;
 
 <a
   href={`#${id}`}
-  class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-full bg-background text-foreground border-2 border-brand p-2 rounded-md focus:top-12 focus:z-50"
+  class="cta fixed top-4 left-1/2 z-50 inline-flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-[calc(100%+2rem)] bg-brand-solid text-brand-foreground focus:translate-y-0"
 >
   Skip to main content
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 16 16"
+    class="size-4 shrink-0"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+  >
+    <path d="M8 1v10m-5-5 5 5 5-5M2 15h12" />
+  </svg>
 </a>
