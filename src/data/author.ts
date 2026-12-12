@@ -12,7 +12,7 @@ export const author = {
 export const profile = {
   ...author,
   alternateName: site.twitterHandle,
-  image: `${site.url}/assets/images/colour-headshot-500x500.jpg`,
+  image: `${site.url}/assets/images/nick-taylor-retro-lab.png`,
   jobTitle: "Software Engineer & Developer Advocate",
   homeLocation: { "@type": "City", name: "Montréal" },
   worksFor: {
