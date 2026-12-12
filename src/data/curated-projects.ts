@@ -17,6 +17,9 @@ export interface CuratedProjectBase {
   fallbackImage?: string;
 }
 
+export const mcpTutorialSlug =
+  "build-your-first-or-next-mcp-server-with-the-typescript-mcp-template";
+
 export const furnitureLabDemoUrl = "https://notikea.netlify.app";
 
 export const pomeriumQuestUrl =
@@ -33,11 +36,22 @@ export const curatedProjects: CuratedProjectBase[] = [
     myRole: "Author & maintainer",
     links: [
       {
-        label: "Blog post",
-        url: "/blog/build-your-first-or-next-mcp-server-with-the-typescript-mcp-template/",
+        label: "Build an MCP server in TypeScript",
+        url: "/blog/" + mcpTutorialSlug + "/",
       },
     ],
     fallbackStats: { stargazerCount: 55, forkCount: 12 },
+  },
+  {
+    owner: "nickytonline",
+    name: "furniture-lab",
+    description:
+      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
+    url: "https://github.com/nickytonline/furniture-lab",
+    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
+    myRole: "Author & maintainer",
+    links: [{ label: "Live demo", url: furnitureLabDemoUrl }],
+    fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
   {
     owner: "nickytonline",
@@ -78,17 +92,6 @@ export const curatedProjects: CuratedProjectBase[] = [
     url: "https://github.com/nickytonline/ptun",
     primaryLanguage: { name: "Go", color: "var(--go)" },
     myRole: "Author & maintainer",
-    fallbackStats: { stargazerCount: 1, forkCount: 0 },
-  },
-  {
-    owner: "nickytonline",
-    name: "furniture-lab",
-    description:
-      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
-    url: "https://github.com/nickytonline/furniture-lab",
-    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
-    myRole: "Author & maintainer",
-    links: [{ label: "Live demo", url: furnitureLabDemoUrl }],
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
 ];

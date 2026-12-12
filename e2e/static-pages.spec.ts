@@ -124,7 +124,13 @@ test.describe("MCP topic hub", () => {
         'section[aria-label="Build"] a[href="https://github.com/pomerium/mcp-app-typescript-template"]'
       )
     ).toBeVisible();
-    await expect(page.getByText("Writing", { exact: true })).toHaveCount(3);
+    await expect(
+      page.getByRole("link", { name: "Build an MCP server in TypeScript" })
+    ).toHaveAttribute(
+      "href",
+      "/blog/build-your-first-or-next-mcp-server-with-the-typescript-mcp-template/"
+    );
+    await expect(page.getByText("Writing", { exact: true })).toHaveCount(2);
     await expect(page.getByText("Course", { exact: true })).toHaveCount(1);
     await expect(
       page.locator(
@@ -135,7 +141,7 @@ test.describe("MCP topic hub", () => {
     await expect(
       learnSection.locator("article").first().locator('a[href*="iximiuz.com"]')
     ).toBeVisible();
-    await expect(learnSection.locator("img")).toHaveCount(4);
+    await expect(learnSection.locator("img")).toHaveCount(3);
     await expect(learnSection.locator('img[src*="iximiuz.com"]')).toHaveCount(
       1
     );
@@ -235,12 +241,15 @@ test.describe("socials page", () => {
     );
   });
 });
-test("missing content returns the custom 404 page", async ({ request }) => {
-  for (const section of ["blog", "tags", "videos", "guests"]) {
+
+for (const section of ["blog", "tags", "videos", "guests"]) {
+  test(`missing ${section} content returns the custom 404 page`, async ({
+    request,
+  }) => {
     const response = await request.get(
       `/${section}/missing-page-for-e2e-test/`
     );
     expect(response.status()).toBe(404);
     expect(await response.text()).toContain("404 - not found");
-  }
-});
+  });
+}

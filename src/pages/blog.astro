@@ -6,6 +6,7 @@ import BlogArchiveHeader from "../components/BlogArchiveHeader.astro";
 import BlogArchiveYear from "../components/BlogArchiveYear.astro";
 import BlogPostCard from "../components/BlogPostCard.astro";
 import { dateFilter } from "../utils/filters";
+import { mcpTutorialSlug } from "../data/curated-projects";
 import { getBlogListing } from "../emdash/blog";
 import {
   cacheRenderedContent,
@@ -50,7 +51,7 @@ const startHereSlugs = [
   "astro-server-islands-how-they-work-and-when-to-use-them",
   "what-makes-goose-different-from-other-ai-coding-agents",
   "stop-shipping-broken-env-config",
-  "build-your-first-or-next-mcp-server-with-the-typescript-mcp-template",
+  mcpTutorialSlug,
 ];
 
 const curatedStartHerePosts = startHereSlugs.flatMap((slug) => {
@@ -75,7 +76,7 @@ const blogPostsByYear = years.map((year) => ({
 ---
 
 <MainLayout
-  title="Blog Posts - Archive"
+  title="Blog on web development, AI and developer tools"
   metaDesc="Writing by Nick Taylor on web development, open source, developer tooling, homelabs, AI and whatever else he's learning while building."
   socialImage="/assets/images/page-og/blog.jpg"
 >

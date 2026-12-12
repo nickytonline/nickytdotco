@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import site from "../data/site";
+import { mcpTutorialSlug } from "../data/curated-projects";
 import { getBlogListing } from "../emdash/blog";
 import BlogPostCard from "../components/BlogPostCard.astro";
 import GuideCard from "../components/GuideCard.astro";
@@ -54,8 +55,9 @@ const mcpGuides = await getCollection("guides", ({ data }) =>
 const iximiuzCourseImage =
   "https://labs.iximiuz.com/content/files/courses/securing-mcp-servers-and-mcp-apps-with-pomerium-2d28fcaa/__static__/cover-v4.png";
 
+const hasStarterPost = allPosts.some((post) => post.id === mcpTutorialSlug);
+
 const featuredPostSlugs = [
-  "build-your-first-or-next-mcp-server-with-the-typescript-mcp-template",
   "securing-mcp-servers-and-mcp-apps-with-pomerium",
   "quick-fix-my-mcp-tools-were-showing-as-write-tools-in-chatgpt-dev-mode",
   "introducing-the-devto-mcp-server",
@@ -161,24 +163,29 @@ const projects = [
 ---
 
 <Layout
-  title="MCP: Security, Tutorials, Apps & Tools | Nick Taylor"
-  metaDesc="Nick Taylor's practical guide to Model Context Protocol (MCP), including server development, MCP Apps, OAuth, fine-grained authorization for tool calls, Zero Trust access policies, talks, and open-source projects."
+  title="Model Context Protocol (MCP) tutorials, servers and apps"
+  metaDesc="Learn how to build an MCP server in TypeScript, create MCP Apps and control access to individual tools with Nick Taylor’s tutorials, demos and open source templates."
   socialImage={new URL("/assets/images/page-og/mcp.png", site.url).href}
 >
   <div class="space-y-6">
     <SectionHeader title="Model Context Protocol (MCP)" headingLevel={1} />
     <p class="text-xl leading-relaxed text-muted-foreground">
-      Practical notes, talks, projects, and hands-on guides for using MCP to
-      connect AI applications to tools and data, build servers and apps, and
-      secure access with OAuth, fine-grained authorization, and policies for
-      individual tool calls.
+      The Model Context Protocol (MCP) lets AI applications discover and
+      use tools and data from a server. For example, a coding agent can call
+      a tool to open a GitHub pull request. The server can check whether
+      that agent has permission to merge it.
     </p>
     <div class="flex flex-wrap gap-3">
+      {hasStarterPost && (
+        <a href={"/blog/" + mcpTutorialSlug + "/"} class="cta inline-flex bg-brand-solid text-brand-foreground">
+          Build an MCP server in TypeScript
+        </a>
+      )}
       <a
         href="https://modelcontextprotocol.io/"
         target="_blank"
         rel="noopener noreferrer"
-        class="cta inline-flex bg-brand-solid text-brand-foreground"
+        class="cta inline-flex border border-border text-foreground"
       >
         Read the MCP specification<span aria-hidden="true">↗</span>
       </a>

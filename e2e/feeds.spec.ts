@@ -133,6 +133,11 @@ test.describe("machine-readable endpoints", () => {
     const response = await request.get("/llms.txt");
     expect(response.ok()).toBeTruthy();
     const body = await response.text();
-    expect(body.length).toBeGreaterThan(0);
+    expect(body).toContain("Nick Taylor (@nickytonline)");
+    expect(body).toContain("[Projects](https://www.nickyt.co/projects/)");
+    expect(body).toContain("[Speaking](https://www.nickyt.co/speaking/)");
+    expect(body).toContain(
+      "[Livestream archive](https://www.nickyt.co/videos/)"
+    );
   });
 });

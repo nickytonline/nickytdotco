@@ -1,7 +1,7 @@
 import { getCollection, getLiveCollection } from "astro:content";
 import type { APIContext } from "astro";
-import { speakingHighlights } from "../data/site";
-import { extractYouTubeVideoId } from "../utils/video-utils";
+import { site, speakingHighlights } from "../data/site";
+import { isTalkUpcoming } from "../utils/cdn-cache";
 import { getBlogListing } from "../emdash/blog";
 import {
   cacheRenderedContent,
@@ -21,7 +21,10 @@ export async function GET(context: APIContext) {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
     .slice(0, 20);
 
+  const now = Date.now();
+
   const sortedTalks = talks
+    .filter((talk) => !isTalkUpcoming(talk.data, now))
     .sort((a, b) => {
       const dateA = new Date(a.data.date || 0).getTime();
       const dateB = new Date(b.data.date || 0).getTime();
@@ -30,7 +33,8 @@ export async function GET(context: APIContext) {
     })
     .slice(0, 10);
 
-  const sortedStreams = [...streams]
+  const sortedStreams = streams
+    .filter(({ data }) => data.slug && new Date(data.date).getTime() <= now)
     .sort(
       (a, b) =>
         new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
@@ -39,46 +43,26 @@ export async function GET(context: APIContext) {
 
   const header = `# Nick Taylor (@nickytonline) - Software Engineer & Developer Advocate
 
->Montréal software engineer, developer advocate and open source contributor who builds in public through talks, writing and livestreams. Writes about web development, open source, homelabs and AI. Currently especially interested in AI agents, MCP and Zero Trust security. Not the Canadian professional golfer.
+> ${site.shortDesc}
+
+Nick Taylor (@nickytonline) works in developer relations at Pomerium. He is a GitHub Star, an Agentic AI Foundation ambassador, an AWS Community Builder and a Microsoft MVP.
 
 ## About
-- Profile: https://www.nickyt.co/about
-- GitHub: https://github.com/nickytonline
-- LinkedIn: https://linkedin.com/in/nickytonline
-- DEV Community: https://dev.to/nickytonline
-- Bluesky: https://bsky.app/profile/nickyt.online
-- X (Twitter): https://x.com/nickytonline
-- Newsletter: https://onetipaweek.com
+- [About Nick Taylor](${site.url}/about/): Background, open source work and contact details.
+- [Speaking](${site.url}/speaking/): Topics, speaker bio and booking information. Nick has spoken at ${speakingHighlights}.
+- [Social profiles](${site.url}/socials/): GitHub, YouTube, LinkedIn and other profiles.
 
-## Expertise
-- Web Development
-- Zero Trust Security
-- Model Context Protocol (MCP)
-- Agentic AI
-- TypeScript
-- Developer Advocacy
-- Open Source
-- OpenClaw
+## Projects and writing
+- [Projects](${site.url}/projects/): Furniture Lab (a furniture assembly demo using HTML in canvas), Pomerium Quest (a game about access policies), TypeScript MCP templates and developer tools.
+- [Blog](${site.url}/blog/): Articles on web development, AI agents, open source and developer tools.
+- [Model Context Protocol](${site.url}/mcp/): Server tutorials, MCP Apps, demos and authorization.
+- [Zero Trust security](${site.url}/zero-trust-security/): Nick's work on identity and access at Pomerium.
+- [Newsletter](${site.url}/newsletter/): One Tip a Week and recent issues.
 
-## Key Facts
-- Currently a developer advocate at Pomerium, focused on identity-aware access for AI agents
-- GitHub Star
-- Agentic AI Foundation (AAIF) Ambassador
-- AWS Community Builder
-- Microsoft MVP
-- Built the TypeScript MCP template (widely forked)
-- Created the Pomerium MCP client
-- Creator of ClawSpace, an open-source project for viewing OpenClaw workspace files
-- Speaker at ${speakingHighlights}
-- 20+ years in tech, 10+ years of open source contributions
-
-## Featured Content
-- Blog: https://www.nickyt.co/blog
-- Conference Talks: https://www.nickyt.co/talks
-- Open Source Projects: https://www.nickyt.co/projects
-- MCP Hub: https://www.nickyt.co/mcp
-- Zero Trust Security Hub: https://www.nickyt.co/zero-trust-security
-- Live Streams: https://www.nickyt.co/watch
+## Talks and streams
+- [Conference talks](${site.url}/talks/): Presentations, slides and recordings.
+- [Watch](${site.url}/watch/): Livestream schedule and channels.
+- [Livestream archive](${site.url}/videos/): Past streams with guest details and recordings.
 
 ## License
 All blog posts, articles, and written content are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
@@ -90,37 +74,26 @@ You are free to share and adapt this content for any purpose, even commercially,
 
 ## Contact
 - Email: nick@nickyt.co
-- Socials: https://www.nickyt.co/socials`;
+- GitHub: https://github.com/nickytonline`;
 
   const recentPosts = sortedPosts.length
     ? `\n\n## Recent Blog Posts\n${sortedPosts
-        .map(
-          (post) =>
-            `- [${post.data.title}](https://www.nickyt.co/blog/${post.id}/)`
-        )
+        .map((post) => `- [${post.data.title}](${site.url}/blog/${post.id}/)`)
         .join("\n")}`
     : "";
 
   const recentTalks = sortedTalks.length
     ? `\n\n## Recent Talks\n${sortedTalks
-        .map(
-          (talk) =>
-            `- [${talk.data.title}](https://www.nickyt.co/talks/${talk.id}/)`
-        )
+        .map((talk) => `- [${talk.data.title}](${site.url}/talks/${talk.id}/)`)
         .join("\n")}`
     : "";
 
   const recentStreams = sortedStreams.length
     ? `\n\n## Recent Streams\n${sortedStreams
-        .map((stream) => {
-          const videoId = extractYouTubeVideoId(stream.data.youtubeStreamLink);
-
-          const ytUrl = videoId
-            ? `https://www.youtube.com/watch?v=${videoId}`
-            : `https://www.nickyt.co/videos/${stream.data.slug}/`;
-
-          return `- [${stream.data.title}](${ytUrl})`;
-        })
+        .map(
+          (stream) =>
+            `- [${stream.data.title}](${site.url}/videos/${stream.data.slug}/)`
+        )
         .join("\n")}`
     : "";
 

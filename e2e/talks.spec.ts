@@ -124,7 +124,7 @@ test.describe("speaking page", () => {
       page.getByRole("heading", { level: 1, name: "Speaking" })
     ).toBeVisible();
     await expect(
-      page.getByRole("main").getByRole("link", { name: "Talks" })
+      page.getByRole("main").getByRole("link", { name: "Browse all talks" })
     ).toHaveAttribute("href", "/talks/");
     await expect(
       page.getByRole("link", { name: "Guest appearances" })
