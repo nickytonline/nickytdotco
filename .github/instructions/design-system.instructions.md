@@ -9,6 +9,8 @@ Use Tailwind utilities for layout, spacing, typography, responsive behavior, and
 
 Compare the [light homepage](../../docs/design/home-light.jpg), [dark archive](../../docs/design/archive-dark.jpg) and [Windows 95 homepage](../../docs/design/windows95.jpg) when reviewing shared components.
 
+Use size, weight and spacing to distinguish page titles. Reserve underlines for links and active navigation. Add visual accents or motion only when they help readers find content, understand state or see feedback. Respect reduced motion preferences.
+
 ## Type and layout
 
 The working examples are the homepage, About and a blog post. Check these together when changing the scale.
