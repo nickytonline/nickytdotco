@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const archive of ["blog", "talks"]) {
-  test(`${archive} year links navigate to the matching section and back`, async ({
+  test(`${archive} year links navigate to the matching section and Back to top returns to the page start`, async ({
     page,
   }) => {
     await page.goto(`/${archive}/`);
@@ -17,9 +17,9 @@ for (const archive of ["blog", "talks"]) {
     await expect(
       section.getByRole("heading", { name: year, exact: true })
     ).toBeInViewport();
-    await section
-      .getByRole("link", { name: /back to year picker/i })
-      .press("Enter");
-    await expect(picker).toBeInViewport();
+    const backToTop = page.getByRole("button", { name: "Back to top" });
+    await expect(backToTop).toHaveCSS("opacity", "1");
+    await backToTop.press("Enter");
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   });
 }
