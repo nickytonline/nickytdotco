@@ -136,6 +136,30 @@ test("Windows 95 keeps the maximized status bar just above the taskbar at the en
   await checkStatusBar();
 });
 
+test("Windows 95 keeps the theme menu inside the window when commands wrap", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "windows95"));
+  await page.goto("/socials/");
+  const trigger = page.getByRole("button", { name: /Color theme:/i });
+  const menu = page.getByRole("radiogroup", { name: "Color theme options" });
+  const siteWindow = page.locator("[data-site-window]");
+
+  for (const width of [320, 520, 580]) {
+    await page.setViewportSize({ width, height: 800 });
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    const frame = await siteWindow.boundingBox();
+    const options = await menu.boundingBox();
+    expect(options!.x).toBeGreaterThanOrEqual(frame!.x);
+    expect(options!.x + options!.width).toBeLessThanOrEqual(
+      frame!.x + frame!.width
+    );
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+});
+
 test("Windows 95 keeps compact caption faces with larger click targets", async ({
   page,
 }) => {

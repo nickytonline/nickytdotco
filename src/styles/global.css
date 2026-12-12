@@ -837,8 +837,7 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 .windows95 [data-site-header] > div,
 .windows95 [data-site-header] > div > div:first-child,
 .windows95 [data-site-header] > div > div:first-child > nav,
-.windows95 [data-site-header] > div > div:first-child > nav ul,
-.windows95 [data-site-header-actions] {
+.windows95 [data-site-header] > div > div:first-child > nav ul {
   display: contents;
 }
 
@@ -1031,11 +1030,10 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   display: none;
 }
 
-/* RSS, Search, and Theme sit in the menu bar with the page links. */
-.windows95 [data-site-header-actions] > a,
-.windows95 [data-site-header-actions] button[aria-label="Search site"],
-.windows95 [data-site-header-actions] .theme-switcher {
+/* Wrap the three commands together so the Theme menu has room to open leftward. */
+.windows95 [data-site-header-actions] {
   order: 4;
+  gap: 0;
 }
 
 /*
@@ -1507,9 +1505,10 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
 
 .windows95 .theme-switcher__menu {
   top: 100%;
-  left: 0;
+  right: 0;
+  left: auto;
   gap: 0;
-  min-width: 7.5rem;
+  min-width: 120px;
   padding: 2px;
   border: 0;
   background: var(--win-surface);
