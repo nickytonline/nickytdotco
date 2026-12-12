@@ -41,6 +41,7 @@ test.describe("projects page", () => {
       'main article a[href^="https://github.com/"]'
     );
     await expect(projectLinks.first()).toBeVisible();
+    await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
 
     await expect(
       page.getByRole("link", { name: "More on GitHub" })

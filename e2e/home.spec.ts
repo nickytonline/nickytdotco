@@ -30,6 +30,7 @@ test.describe("home page", () => {
     await expect(
       featured.getByRole("link", { name: /Pomerium Quest.*View on GitHub/ })
     ).toHaveAttribute("href", "https://github.com/nickytonline/pomerium-quest");
+    await expect(featured.locator('a[target="_blank"]')).toHaveCount(0);
 
     const headings = page.getByRole("main").getByRole("heading", { level: 2 });
     expect((await headings.allTextContents()).slice(0, 3)).toEqual([

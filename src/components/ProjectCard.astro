@@ -38,7 +38,7 @@ const { project } = Astro.props;
     {project.myRole && <span class="rounded-md bg-brand-soft px-2 py-1 text-xs font-semibold text-brand-soft-foreground"><span class="sr-only">Role: </span>{project.myRole}</span>}
   </div>
   <h2 class="text-card-title font-bold leading-tight text-foreground [overflow-wrap:anywhere]">
-    <a href={project.url} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0 after:rounded-xl hover:text-brand focus-visible:text-brand">{project.name}</a>
+    <a href={project.url} rel="noreferrer" class="after:absolute after:inset-0 after:rounded-xl hover:text-brand focus-visible:text-brand">{project.name}</a>
   </h2>
   <p class="my-4 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
     {
