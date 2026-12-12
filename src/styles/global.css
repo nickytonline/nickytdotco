@@ -218,12 +218,40 @@ html:not(.windows95) .prose {
 
 html:not(.windows95) .prose > :is(p, ul, ol, blockquote) {
   @apply max-w-reading;
-  overflow-wrap: anywhere;
 }
 
 /* Improve spacing and font size for Markdown content */
 .prose {
   @apply text-base leading-relaxed;
+  overflow-wrap: anywhere;
+}
+
+.prose > :is(h2, h3, h4, h5, h6) {
+  margin-block: 1.5em 0.5em;
+  line-height: 1.25;
+  scroll-margin-top: 1rem;
+}
+
+.prose > h2 {
+  font-size: 1.5em;
+}
+
+.prose > h3 {
+  font-size: 1.25em;
+}
+
+.prose > :is(img, iframe, video) {
+  max-width: 100%;
+  margin-block: 1.5em;
+}
+
+.prose iframe {
+  max-width: 100%;
+}
+
+.prose pre:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .prose p {
