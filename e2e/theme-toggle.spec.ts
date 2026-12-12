@@ -122,7 +122,7 @@ test("Windows 95 keeps compact caption faces with larger click targets", async (
         const face = getComputedStyle(el, "::before");
         return [face.width, face.height];
       })
-    ).toEqual(["16px", "14px"]);
+    ).toEqual(["22px", "18px"]);
   }
   await buttons.nth(1).click({ position: { x: 22, y: 2 } });
   await expect(page.locator("html")).toHaveAttribute(

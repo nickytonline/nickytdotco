@@ -36,6 +36,7 @@ const isCurrent = (href: string) =>
           >nickyt<span class="text-brand logo-dot">.</span>co</a
         >
       </p>
+      <!-- Caption glyphs from jdan/98.css. See licenses/98.css.txt. -->
       <div class="win-caption-buttons">
         <button
           type="button"
@@ -43,8 +44,8 @@ const isCurrent = (href: string) =>
           data-win-action="minimize"
           aria-label="Minimize"
         >
-          <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">
-            <path d="M0 6h6v2H0z" fill="currentColor"></path>
+          <svg class="win-glyph-min" aria-hidden="true" width="6" height="2" viewBox="0 0 6 2" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="6" height="2" fill="currentColor"/>
           </svg>
         </button>
         <button
@@ -54,25 +55,18 @@ const isCurrent = (href: string) =>
           aria-label="Maximize"
           aria-pressed="false"
         >
-          <svg
-            class="win-glyph-max"
-            viewBox="0 0 8 8"
-            width="8"
-            height="8"
-            aria-hidden="true"
-          >
-            <path d="M0 0h8v8H0zM1 2v5h6V2z" fill="currentColor"></path>
+          <svg class="win-glyph-max" aria-hidden="true" width="9" height="9" viewBox="0 0 9 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M9 0H0V2V8V9H1H8H9V8V2V0ZM8 2H1V8H8V2Z" fill="currentColor"/>
           </svg>
-          <svg
-            class="win-glyph-restore"
-            viewBox="0 0 8 8"
-            width="8"
-            height="8"
-            aria-hidden="true"
-          >
-            <path
-              d="M2 0h6v6H6V2H2V0zM0 2h6v6H0V2zm1 1v4h4V3H1z"
-              fill="currentColor"></path>
+          <svg class="win-glyph-restore" aria-hidden="true" width="8" height="9" viewBox="0 0 8 9" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" width="6" height="2" fill="currentColor"/>
+            <rect x="7" y="2" width="1" height="4" fill="currentColor"/>
+            <rect x="2" y="2" width="1" height="1" fill="currentColor"/>
+            <rect x="6" y="5" width="1" height="1" fill="currentColor"/>
+            <rect y="3" width="6" height="2" fill="currentColor"/>
+            <rect x="5" y="5" width="1" height="4" fill="currentColor"/>
+            <rect y="5" width="1" height="4" fill="currentColor"/>
+            <rect x="1" y="8" width="4" height="1" fill="currentColor"/>
           </svg>
         </button>
         <button
@@ -81,10 +75,8 @@ const isCurrent = (href: string) =>
           data-win-action="close"
           aria-label="Close"
         >
-          <svg viewBox="0 0 8 8" width="8" height="8" aria-hidden="true">
-            <path
-              d="M0 0h2l2 2 2-2h2v1L5 4l3 3v1H6L4 6 2 8H0V7l3-3-3-3z"
-              fill="currentColor"></path>
+          <svg class="win-glyph-close" aria-hidden="true" width="8" height="7" viewBox="0 0 8 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M0 0H1H2V1H3V2H4H5V1H6V0H7H8V1H7V2H6V3H5V4H6V5H7V6H8V7H7H6V6H5V5H4H3V6H2V7H1H0V6H1V5H2V4H3V3H2V2H1V1H0V0Z" fill="currentColor"/>
           </svg>
         </button>
       </div>

@@ -823,8 +823,8 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   -webkit-font-smoothing: none;
 }
 
-/* Keep each hit area 24px square. The visible faces use the compact
-   caption proportions, with an even 4px gap between faces. */
+/* Keep 24px hit areas. Group the first two faces and leave 2px before
+   Close and at the right edge, following the 98.css caption layout. */
 .windows95 .win-caption-buttons {
   order: 2;
   display: flex;
@@ -843,11 +843,11 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 .windows95 .win-caption-buttons button:first-child {
-  padding-left: 8px;
+  padding-left: 2px;
 }
 
-.windows95 .win-caption-buttons button:last-child {
-  padding-right: 8px;
+.windows95 .win-caption-buttons button:not(:first-child) {
+  padding-right: 2px;
 }
 
 .windows95 .win-caption-buttons button::before,
@@ -858,8 +858,8 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 
 .windows95 .win-caption-buttons button::before {
   content: "";
-  width: 16px;
-  height: 14px;
+  width: 22px;
+  height: 18px;
   background: var(--win-surface);
   box-shadow: var(--win-border-raised);
 }
@@ -867,6 +867,11 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 .windows95 .win-caption-buttons svg {
   position: relative;
   shape-rendering: crispEdges;
+}
+
+.windows95 .win-caption-buttons .win-glyph-min {
+  top: 3px;
+  left: -1px;
 }
 
 .windows95 .win-caption-buttons button:active::before {
