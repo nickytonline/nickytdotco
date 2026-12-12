@@ -27,13 +27,13 @@ const isCurrent = (href: string) =>
   <div
     class="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-between"
   >
-    <div class="flex w-full flex-col items-center gap-4 md:w-auto md:items-start md:gap-6">
+    <div class="header-content flex w-full flex-col items-center gap-4 md:w-auto md:items-start md:gap-6">
       <p
         class="site-logo font-heading md:text-6xl lg:text-8xl font-medium m-0"
         transition:name="header-logo"
       >
         <a href="/" class="text-current no-underline"
-          >nickyt<span class="text-brand">.</span>co</a
+          >nickyt<span class="text-brand logo-dot">.</span>co</a
         >
       </p>
       <div class="win-caption-buttons">
@@ -90,7 +90,7 @@ const isCurrent = (href: string) =>
       </div>
       <nav
         aria-label="main navigation"
-        class="mt-2 hidden text-xl md:block md:text-2xl lg:text-3xl"
+        class="desktop-nav mt-2 hidden text-xl md:block md:text-2xl lg:text-3xl"
       >
         <ul class="list-none flex gap-6 place-content-center flex-wrap">
           {navItems.map((item) => (
@@ -229,3 +229,63 @@ const isCurrent = (href: string) =>
 
   document.addEventListener("astro:page-load", initMobileMenu);
 </script>
+
+<style>
+  :global(html:not(.windows95)) [data-site-header] {
+    position: relative;
+    padding-bottom: 0;
+  }
+
+  :global(html:not(.windows95)) .site-logo {
+    font-size: clamp(2rem, 6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    align-self: flex-start;
+  }
+
+  :global(html:not(.windows95)) .logo-dot {
+    color: var(--spark);
+  }
+
+  :global(html:not(.windows95)) [data-site-header-actions] {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    gap: 0.75rem;
+  }
+
+  :global(html:not(.windows95)) .header-content {
+    width: 100%;
+  }
+
+  :global(html:not(.windows95)) .desktop-nav {
+    width: 100%;
+    margin-top: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  :global(html:not(.windows95)) .desktop-nav ul {
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    :global(html:not(.windows95)) .desktop-nav {
+      font-size: min(1.25rem, var(--page-type));
+    }
+
+    :global(html:not(.windows95)) [data-site-header-actions] {
+      top: 2.25rem;
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 23rem) {
+    :global(html:not(.windows95)) .site-logo {
+      font-size: 1.65rem;
+    }
+  }
+</style>

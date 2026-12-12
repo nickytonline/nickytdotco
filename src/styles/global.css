@@ -4,6 +4,7 @@
 @import "@fontsource/inter/400.css";
 @import "@fontsource/inter/500.css";
 @import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 @import "@fontsource/space-grotesk/400.css";
 @import "@fontsource/space-grotesk/500.css";
 @import "@fontsource/space-grotesk/600.css";
@@ -40,18 +41,38 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant windows95 (&:is(.windows95 *));
 
+/* Keep the header and main column on the same Inter measure. */
+:root {
+  --page-width: 65ch;
+  --page-type: 1rem;
+  --reading-width: 56ch;
+}
+
+@media (min-width: 64rem) {
+  :root:not(.windows95) {
+    --page-width: 70ch;
+    --page-type: clamp(1.125rem, 0.75rem + 0.5vw, 1.375rem);
+  }
+}
+
+html:not(.windows95) :is([data-site-header], main) {
+  font-size: var(--page-type);
+  max-width: var(--page-width);
+}
+
 /* CSS Custom Properties */
 :root {
   --color-theme-feature-text: #fedb8b;
-  --brand: oklch(0.592 0.249 0.584);
-  --brand-hover: oklch(0.525 0.223 3.958);
+  --spark: #d90069;
+  --brand: #006b62;
+  --brand-hover: #00534d;
   --brand-solid: var(--brand);
   --brand-solid-hover: var(--brand-hover);
   --brand-foreground: oklch(1 0 0);
   --focus-ring: var(--brand);
-  --brand-soft: oklch(0.969 0.015 12.422);
-  --brand-soft-foreground: oklch(0.459 0.187 3.815);
-  --brand-border: oklch(0.592 0.249 0.584 / 50%);
+  --brand-soft: #ddf5ec;
+  --brand-soft-foreground: #064f49;
+  --brand-border: #00877966;
   --warning: oklch(0.828 0.189 84.429);
   --warning-foreground: oklch(0.473 0.137 46.201);
   --warning-soft: oklch(0.987 0.022 95.277);
@@ -67,8 +88,8 @@
   --typescript: #3178c6;
   --flow-space: 1.5rem;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #fbfaf6;
+  --foreground: #13282c;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
@@ -78,11 +99,11 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: #506166;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: #d5ded9;
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -185,6 +206,16 @@ h6:hover .heading-anchor {
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep article text narrower than code samples and media. */
+html:not(.windows95) .prose {
+  @apply text-copy;
+}
+
+html:not(.windows95) .prose > :is(p, ul, ol, blockquote) {
+  @apply max-w-reading;
+  overflow-wrap: anywhere;
+}
+
 /* Improve spacing and font size for Markdown content */
 .prose {
   @apply text-base leading-relaxed;
@@ -206,8 +237,8 @@ h6:hover .heading-anchor {
 
 body {
   @apply font-normal;
-  @apply text-sm;
-  @apply lg:text-xl;
+  @apply text-base;
+  @apply lg:text-lg;
   @apply bg-background;
   @apply text-foreground;
   @apply transition-colors;
@@ -216,6 +247,39 @@ body {
 
 html {
   scrollbar-gutter: stable;
+}
+
+/* Shared calls to action. The offset edge echoes the portrait. */
+.cta {
+  @apply min-h-11 items-center justify-center gap-2 rounded-md px-5 py-2.5 text-action leading-6 font-semibold;
+}
+
+html:not(.windows95) .cta {
+  box-shadow: 3px 3px 0 var(--brand-border);
+}
+
+html:not(.windows95) .cta.border-border {
+  background-color: var(--background);
+  border-color: color-mix(in oklab, var(--foreground) 40%, var(--background));
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+html:not(.windows95) .cta.bg-brand-solid:is(:hover, :focus-visible) {
+  background-color: var(--brand-hover);
+}
+
+html:not(.windows95) .cta.border-border:is(:hover, :focus-visible) {
+  background-color: var(--brand-soft);
+  border-color: var(--brand);
+}
+
+html:not(.windows95) :is(.cta, main a, [data-site-header] a):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+html:not(.windows95) .cta:is(.border-border, .bg-brand-solid):active {
+  box-shadow: none;
 }
 
 a:not([class]) {
@@ -258,6 +322,15 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 @theme inline {
+  --text-action: clamp(1rem, calc(var(--page-type) * 0.9), 1.125rem);
+  --text-card-title: max(1.25rem, calc(var(--page-type) * 1.125));
+  --text-section: max(1.875rem, calc(var(--page-type) * 1.65));
+  --text-copy: var(--page-type);
+  --text-copy--line-height: 1.6;
+  --container-reading: var(--reading-width);
+  --font-sans:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
   --font-heading:
     "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
@@ -299,6 +372,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-spark: var(--spark);
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-solid: var(--brand-solid);
@@ -339,22 +413,22 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
+  --background: #101b20;
+  --foreground: #f5f7f2;
+  --card: #17262c;
   --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
+  --popover: #17262c;
   --popover-foreground: oklch(0.985 0 0);
   --primary: oklch(0.922 0 0);
   --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
+  --secondary: #22353c;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted: #22353c;
+  --muted-foreground: #afc1c2;
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: #32464b;
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.488 0.243 264.376);
@@ -371,15 +445,16 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
   --color-theme-feature-text: #ffc857;
-  --brand: oklch(0.718 0.202 349.761);
-  --brand-hover: oklch(0.823 0.12 346.018);
-  --brand-solid: oklch(0.656 0.241 354.308);
-  --brand-solid-hover: oklch(0.592 0.249 0.584);
-  --brand-foreground: oklch(0.145 0 0);
+  --spark: #ff75b9;
+  --brand: #66e6c2;
+  --brand-hover: #98f5d9;
+  --brand-solid: var(--brand);
+  --brand-solid-hover: var(--brand-hover);
+  --brand-foreground: var(--background);
   --focus-ring: var(--brand);
-  --brand-soft: oklch(0.408 0.153 2.432 / 30%);
+  --brand-soft: #153b36;
   --brand-soft-foreground: var(--brand);
-  --brand-border: oklch(0.718 0.202 349.761 / 50%);
+  --brand-border: #66e6c266;
   --warning: oklch(0.769 0.188 70.08);
   --warning-foreground: oklch(0.924 0.12 95.746);
   --warning-soft: oklch(0.473 0.137 46.201 / 30%);
@@ -468,6 +543,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --sidebar-border: var(--win-shadow);
   --sidebar-ring: var(--win-navy);
   /* Navy on silver ≈ 8.6:1. Link blue is for anchors, not brand fills. */
+  --spark: var(--win-navy);
   --brand: var(--win-navy);
   --brand-hover: var(--win-navy);
   --brand-solid: var(--win-navy);
@@ -1424,7 +1500,7 @@ nav[aria-label="main navigation"] .nav-link[aria-current="page"]:focus-visible {
     z-index: -1;
     background-image: radial-gradient(
       circle,
-      oklch(0.65 0.25 350 / 0.25) 1.2px,
+      color-mix(in srgb, var(--brand) 22%, transparent) 1.2px,
       transparent 1.2px
     );
     background-size: 16px 16px;
@@ -1443,7 +1519,7 @@ nav[aria-label="main navigation"] .nav-link[aria-current="page"]:focus-visible {
   :is(.dark) body::after {
     background-image: radial-gradient(
       circle,
-      oklch(0.65 0.25 350 / 0.4) 1.2px,
+      color-mix(in srgb, var(--brand) 22%, transparent) 1.2px,
       transparent 1.2px
     );
   }
