@@ -8,7 +8,7 @@ test.describe("home page", () => {
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: "Developer advocate at the intersection of AI, security, and software.",
+        name: "I'm a builder who works in public.",
       })
     ).toBeVisible();
 
@@ -41,7 +41,7 @@ test.describe("home page", () => {
     });
     await expect(subheadings.first()).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Explore the MCP hub" })
+      page.getByRole("main").getByRole("link", { name: "MCP", exact: true })
     ).toHaveAttribute("href", "/mcp/");
   });
 
