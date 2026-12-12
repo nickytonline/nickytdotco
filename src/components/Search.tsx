@@ -9,6 +9,7 @@ import {
 } from "../lib/search/constants";
 import { getSearchDialogLayout } from "../lib/search/searchDialogLayout";
 import { registerSearchSiteTool } from "../lib/webmcp/searchSiteTool";
+import { registerSiteTools } from "../lib/webmcp/siteTools";
 import { isNumber, isObject } from "../utils/type-guards";
 
 const SEARCH_PLACEHOLDER = "Search posts, talks, projects...";
@@ -232,6 +233,10 @@ const Search = () => {
         console.error("WebMCP search tool registration failed", error);
       }
     );
+
+    void registerSiteTools({ signal: registration.signal }).catch((error) => {
+      console.error("WebMCP site tools registration failed", error);
+    });
 
     return () => {
       registration.abort();
