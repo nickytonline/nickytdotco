@@ -366,7 +366,7 @@ const Search = () => {
         aria-label="Search site"
         aria-keyshortcuts={SEARCH_ARIA_KEYSHORTCUTS}
       >
-        <SearchIcon className="w-4.5 h-4.5 lg:w-5 lg:h-5" strokeWidth={3} />
+        <SearchIcon strokeWidth={3} />
         <span className="win-menu-label" aria-hidden="true">
           Search
         </span>

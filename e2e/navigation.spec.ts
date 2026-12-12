@@ -75,7 +75,7 @@ test.describe("primary navigation", () => {
   });
 
   for (const theme of ["light", "dark"]) {
-    test(`RSS, search and theme share a keyboard focus outline in ${theme} mode`, async ({
+    test(`RSS, search and theme share icon sizes and keyboard focus in ${theme} mode`, async ({
       page,
     }) => {
       await page.addInitScript(
@@ -86,6 +86,20 @@ test.describe("primary navigation", () => {
       const rss = page.getByRole("link", { name: "Subscribe via RSS Feed" });
       const search = page.getByRole("button", { name: "Search site" });
       const picker = page.getByRole("button", { name: /Color theme:/i });
+
+      for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const control of [rss, search, picker]) {
+          await expect(control).toHaveCSS("width", "36px");
+          await expect(control).toHaveCSS("height", "36px");
+          await expect(control.locator("svg:visible")).toHaveCSS(
+            "width",
+            "20px"
+          );
+        }
+        await expect(picker).toHaveCSS("border-width", "0px");
+        await expect(picker).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      }
 
       await search.focus();
       await page.keyboard.press("Shift+Tab");

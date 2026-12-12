@@ -318,6 +318,10 @@ html {
     @apply inline-flex size-9 items-center justify-center text-foreground hover:text-brand focus-visible:text-brand;
   }
 
+  .header-action > svg {
+    @apply size-5;
+  }
+
   .card-thumbnail {
     @apply relative shrink-0 overflow-hidden rounded-xs border border-foreground bg-muted;
   }
