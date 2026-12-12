@@ -1,18 +1,12 @@
 ---
+import { blogThumbnail } from "../utils/blog-thumbnail";
+import ArchiveYear from "./ArchiveYear.astro";
 import { Image } from "astro:assets";
 
 const { year, posts } = Astro.props;
 ---
 
-<div>
-  <!-- Year Header -->
-  <div
-    class="mb-6 py-3 border-l-4 border-brand dark:border-brand pl-6 bg-linear-to-r from-brand-soft dark:from-brand-soft to-transparent flex items-center"
-  >
-    <h2 class="text-4xl font-bold text-foreground leading-none">{year}</h2>
-  </div>
-
-  <!-- Posts List -->
+<ArchiveYear year={year} count={posts.length} noun="post">
   <div class="space-y-1">
     {
       posts.map(
@@ -23,7 +17,7 @@ const { year, posts } = Astro.props;
           readTime: string;
           coverImage: string | null;
         }) => (
-          <div class="py-5 px-6">
+          <div class="py-5">
             <div class="flex items-center gap-5">
               <a
                 href={post.url}
@@ -33,7 +27,7 @@ const { year, posts } = Astro.props;
               >
                 {post.coverImage ? (
                   <Image
-                    src={post.coverImage}
+                    src={blogThumbnail(post.coverImage)}
                     alt=""
                     width={160}
                     height={90}
@@ -60,7 +54,7 @@ const { year, posts } = Astro.props;
                 )}
               </a>
               <div class="flex-1">
-                <h3 class="text-xl font-bold">
+                <h3 class="text-card-title font-bold leading-snug">
                   <a
                     href={post.url}
                     class="text-foreground hover:text-brand hover:underline focus:text-brand focus:underline dark:hover:text-brand dark:focus:text-brand"
@@ -84,4 +78,4 @@ const { year, posts } = Astro.props;
       )
     }
   </div>
-</div>
+</ArchiveYear>

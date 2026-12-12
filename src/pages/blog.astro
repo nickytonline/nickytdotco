@@ -1,5 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
+import ArchiveNav from "../components/ArchiveNav.astro";
+import Tag from "../components/Tag.astro";
 import BlogArchiveHeader from "../components/BlogArchiveHeader.astro";
 import BlogArchiveYear from "../components/BlogArchiveYear.astro";
 import BlogPostCard from "../components/BlogPostCard.astro";
@@ -82,21 +84,12 @@ const blogPostsByYear = years.map((year) => ({
     <div>
       <h2 id="start-here-heading" class="text-3xl font-bold">Start here</h2>
     </div>
-    <div class="flex flex-wrap gap-2" aria-label="Blog topics">
-      {[
-        ["AI & MCP", "/tags/mcp/blog/"],
-        ["Security", "/tags/security/blog/"],
-        ["Developer tooling", "/tags/developertools/blog/"],
-        ["Open source", "/tags/opensource/blog/"],
-      ].map(([label, href]) => (
-        <a
-          href={href}
-          class="rounded-full border border-brand-border bg-brand-soft px-3 py-1.5 text-sm font-semibold text-brand-soft-foreground transition-colors hover:border-brand-solid hover:bg-brand-solid hover:text-brand-foreground focus-visible:border-brand-solid focus-visible:bg-brand-solid focus-visible:text-brand-foreground"
-        >
-          {label}
-        </a>
-      ))}
-    </div>
+    <nav class="flex flex-wrap gap-2 sm:gap-3" aria-label="Blog topics">
+      <Tag featured tag="mcp" label="AI & MCP" />
+      <Tag featured tag="security" label="Security" />
+      <Tag featured tag="developertools" label="Developer tooling" />
+      <Tag featured tag="opensource" label="Open source" />
+    </nav>
     <div class="grid gap-6 xl:gap-8">
       {curatedStartHerePosts.map((post) => (
         <BlogPostCard
@@ -110,12 +103,7 @@ const blogPostsByYear = years.map((year) => ({
   </section>
   <section class="mb-6">
     <h2 class="text-3xl font-bold text-foreground">Blog Posts Archive</h2>
-    <a
-      href="/tags/blog/"
-      class="mt-4 inline-flex items-center text-lg font-semibold text-foreground hover:text-brand focus:text-brand"
-    >
-      Browse by tag
-    </a>
+    <ArchiveNav kind="blog" years={years} />
   </section>
   <div class="space-y-12">
     {

@@ -1,0 +1,37 @@
+---
+import PixelSparkles from "./PixelSparkles.astro";
+
+interface Props {
+  year: string | number;
+  count: number;
+  noun: "post" | "talk";
+}
+
+const { year, count, noun } = Astro.props;
+---
+
+<section aria-labelledby={`year-${year}`}>
+  <header class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <PixelSparkles class="w-6 h-auto shrink-0" />
+    <h2
+      id={`year-${year}`}
+      tabindex="-1"
+      class="scroll-mt-6 text-section font-bold leading-tight tabular-nums"
+    >{year}</h2>
+    <span class="text-sm font-medium text-muted-foreground">
+      {count} {noun}{count === 1 ? "" : "s"}
+    </span>
+    <span class="h-px flex-1 bg-border" aria-hidden="true"></span>
+    <a
+      href="#archive-years"
+      aria-label="Years, back to year picker"
+      class="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline underline-offset-4"
+    >
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M2 2h12M3 10l5-5 5 5M8 5v10" />
+      </svg>
+      Years
+    </a>
+  </header>
+  <slot />
+</section>
