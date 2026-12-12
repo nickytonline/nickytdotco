@@ -280,24 +280,51 @@ export const prerender = false;
       featuredTalks.length > 0 ||
       featuredGuides.length > 0 ||
       featuredPosts.length > 0 ? (
-        <section class="space-y-10">
+        <section class="space-y-6">
           <SectionHeader title="Start here" headingLevel={2} />
-          <p class="max-w-2xl text-lg text-muted-foreground">
+          <p class="max-w-reading text-pretty text-copy text-muted-foreground">
             A few selected talks, tutorials, and practical notes on AI, Zero
             Trust security, and developer infrastructure.
           </p>
-          <div class="flex flex-col flex-wrap gap-3 pt-2 md:flex-row">
+          <div class="flex flex-wrap gap-x-6 gap-y-2">
             <a
               href="/mcp/"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-5 py-2.5 text-base font-semibold text-foreground transition-colors hover:bg-secondary focus:bg-secondary md:w-auto md:justify-start"
+              class="hub-link inline-flex items-center gap-2 border border-border rounded-lg px-5 py-2.5 text-action font-semibold"
             >
-              Explore the MCP hub
+              <svg
+                aria-hidden="true"
+                class="size-6 shrink-0 text-brand windows95:hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 3h4v4H5zM15 17h4v4h-4zM7 7v7a3 3 0 0 0 3 3h1M17 17v-7a3 3 0 0 0-3-3h-1" />
+                <path class="text-spark" d="M10 12h4m-2-2v4" />
+              </svg>
+              <span>Explore the MCP hub</span>
             </a>
             <a
               href="/zero-trust-security/"
-              class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-5 py-2.5 text-base font-semibold text-foreground transition-colors hover:bg-secondary focus:bg-secondary md:w-auto md:justify-start"
+              class="hub-link inline-flex items-center gap-2 border border-border rounded-lg px-5 py-2.5 text-action font-semibold"
             >
-              Explore the Zero Trust security hub
+              <svg
+                aria-hidden="true"
+                class="size-6 shrink-0 text-brand windows95:hidden"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 2c2.5 2 5.5 3 8 3.5v6c0 5-4 8.5-8 10.5-4-2-8-5.5-8-10.5v-6C6.5 5 9.5 4 12 2Z" />
+                <circle class="text-spark" cx="12" cy="10.5" r="1.75" />
+                <path class="text-spark" d="M12 12.25V15" />
+              </svg>
+              <span>Explore the Zero Trust security hub</span>
             </a>
           </div>
 
@@ -369,7 +396,7 @@ export const prerender = false;
 
     {
       hasUpcomingEvents ? (
-        <section class="space-y-10">
+        <section class="space-y-6">
           <SectionHeader title="Upcoming Events" headingLevel={2} />
 
           <div class="grid gap-6 xl:gap-8">
@@ -398,7 +425,7 @@ export const prerender = false;
           {errorMessage && <p class="text-destructive">{errorMessage}</p>}
         </section>
       ) : (
-        <section class="space-y-10">
+        <section class="space-y-6">
           <SectionHeader title="Latest" headingLevel={2} />
 
           {latestContent.length > 0 && (
@@ -444,21 +471,57 @@ export const prerender = false;
     }
 
     <section
-      class="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between"
+      class="@container border-t border-border pt-8"
       aria-labelledby="newsletter-heading"
     >
       <h2 id="newsletter-heading" class="sr-only">Newsletter</h2>
-      <p class="text-lg text-muted-foreground">
-        Developer tools, AI workflows, Git, productivity, and other things I
-        actually use. One developer tip a week. Short &amp; valuable. That's it!
-      </p>
-      <a
-        href="https://OneTipAWeek.com?utm_source=nickytco&utm_medium=homepage"
-        target="_blank"
-        class="inline-flex w-fit items-center rounded-lg bg-brand-solid px-5 py-2.5 text-base font-semibold text-brand-foreground transition-colors hover:bg-brand-solid-hover focus:bg-brand-solid-hover dark:bg-brand-solid dark:hover:bg-brand-solid"
-      >
-        Subscribe
-      </a>
+      <div class="flex flex-col gap-4 @2xl:flex-row @2xl:items-center @2xl:gap-10">
+        <p class="flex-1 text-balance text-base leading-relaxed text-muted-foreground @2xl:text-lg">
+          Developer tools, AI workflows, Git, productivity, and other things I
+          actually use. One developer tip a week. Short &amp; valuable. That's it!
+        </p>
+        <a
+          href="https://OneTipAWeek.com?utm_source=nickytco&utm_medium=homepage"
+          target="_blank"
+          class="cta inline-flex shrink-0 bg-brand-solid text-brand-foreground w-fit"
+        >
+          Subscribe
+        </a>
+      </div>
     </section>
   </div>
 </Layout>
+
+<style>
+  @media (forced-colors: none) {
+    :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only)) {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only))::after {
+      content: "";
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(to right, var(--brand-border), transparent);
+    }
+  }
+
+  :global(html:not(.windows95)) .hub-link {
+    min-height: 2.75rem;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  :global(html:not(.windows95)) .hub-link span {
+    text-decoration: underline;
+    text-decoration-color: var(--brand);
+    text-underline-offset: 0.3em;
+  }
+
+  .hub-link:hover span {
+    text-decoration-thickness: 2px;
+  }
+</style>
