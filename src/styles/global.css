@@ -359,6 +359,13 @@ html:not(.windows95)
   outline-offset: 4px;
 }
 
+/* The skip button appears only on focus, so its frame is the focus cue. */
+@media (forced-colors: none) {
+  html:not(.windows95) .cta.skip-link:focus-visible {
+    outline: none;
+  }
+}
+
 html:not(.windows95) .cta:is(.border-border, .bg-brand-solid):active {
   box-shadow: none;
 }
