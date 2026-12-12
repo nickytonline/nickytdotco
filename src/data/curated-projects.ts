@@ -24,18 +24,6 @@ export interface CuratedProjectBase {
 export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
-    name: "pomerium-quest",
-    description:
-      "A top-down pixel-art action RPG that teaches how Pomerium works, running behind a real Pomerium instance.",
-    url: "https://github.com/nickytonline/pomerium-quest",
-    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
-    myRole: "Author & maintainer",
-    fallbackStats: { stargazerCount: 1, forkCount: 0 },
-    fallbackImage:
-      "https://repository-images.githubusercontent.com/1432883457/ba866c8c-7793-4788-9c4c-fcf1d59a7399",
-  },
-  {
-    owner: "nickytonline",
     name: "mcp-typescript-template",
     description:
       "Production-ready starter for building MCP servers in TypeScript. No build step needed during development, Vite for production, Vitest for testing, Pino logging, and Docker support out of the box.",
@@ -51,6 +39,18 @@ export const curatedProjects: CuratedProjectBase[] = [
     fallbackStats: { stargazerCount: 55, forkCount: 12 },
   },
   {
+    owner: "nickytonline",
+    name: "pomerium-quest",
+    description:
+      "A top-down pixel-art action RPG that teaches how Pomerium works, running behind a real Pomerium instance.",
+    url: "https://github.com/nickytonline/pomerium-quest",
+    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
+    myRole: "Author & maintainer",
+    fallbackStats: { stargazerCount: 1, forkCount: 0 },
+    fallbackImage:
+      "https://repository-images.githubusercontent.com/1432883457/ba866c8c-7793-4788-9c4c-fcf1d59a7399",
+  },
+  {
     owner: "pomerium",
     name: "mcp-app-typescript-template",
     description:
@@ -61,63 +61,34 @@ export const curatedProjects: CuratedProjectBase[] = [
     fallbackStats: { stargazerCount: 19, forkCount: 7 },
   },
   {
-    owner: "openclaw",
-    name: "openclaw",
+    owner: "nickytonline",
+    name: "marp-kit",
     description:
-      "Open-source personal AI assistant you run on your own devices, supporting 20+ messaging channels. I contributed the Trusted Proxy authentication mode — hardening access to the control plane UI and SSH.",
-    url: "https://github.com/openclaw/openclaw",
+      "Starter kit for Marp decks: local preview, HTML, PDF, and PPTX builds, and Netlify deploy.",
+    url: "https://github.com/nickytonline/marp-kit",
     primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
-    myRole: "Contributor",
-    links: [
-      { label: "Setup guide", url: "https://usepom.link/claw-guide" },
-      {
-        label: "AI Engineer Europe 2026 talk",
-        url: "/talks/claws-out-securing-and-building-with-openclaw-ai-engineer-europe-2026/",
-      },
-    ],
-    fallbackStats: { stargazerCount: 381855, forkCount: 80092 },
+    myRole: "Author & maintainer",
+    fallbackStats: { stargazerCount: 3, forkCount: 0 },
   },
   {
     owner: "nickytonline",
-    name: "beads-mcp",
-    description:
-      "A remote TypeScript MCP for Steve Yegge's Beads. Agents share an engineering backlog through eleven tools — ready, claim, handoff, and more — with JWT auth, agent skill discovery, and a containerized embedded Dolt store.",
-    url: "https://github.com/nickytonline/beads-mcp",
-    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
+    name: "ptun",
+    description: "Ephemeral Pomerium tunnels: a CLI and a tunnel broker.",
+    url: "https://github.com/nickytonline/ptun",
+    primaryLanguage: { name: "Go", color: "var(--go)" },
     myRole: "Author & maintainer",
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
   {
     owner: "nickytonline",
-    name: "dev-to-mcp",
+    name: "furniture-lab",
     description:
-      "A remote MCP server for the dev.to public API — no authentication required. Browse articles, search content, fetch user profiles, and pull comments from dev.to via any MCP-compatible client.",
-    url: "https://github.com/nickytonline/dev-to-mcp",
-    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
+      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
+    url: "https://github.com/nickytonline/furniture-lab",
+    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",
-    links: [
-      {
-        label: "Blog post",
-        url: "/blog/introducing-the-devto-mcp-server/",
-      },
-    ],
-    fallbackStats: { stargazerCount: 44, forkCount: 15 },
-  },
-  {
-    owner: "nickytonline",
-    name: "clawspace",
-    description:
-      "Browser-based file explorer and editor for OpenClaw workspaces. Monaco editor (the same engine powering VS Code), file browsing, editing, saving, and reverting — faster than reaching for a terminal for quick workspace edits.",
-    url: "https://github.com/nickytonline/clawspace",
-    primaryLanguage: { name: "Astro", color: "#FF5D01" },
-    myRole: "Author & maintainer",
-    links: [
-      {
-        label: "Blog post",
-        url: "/blog/clawspace-a-browser-based-file-explorer-for-openclaw/",
-      },
-    ],
-    fallbackStats: { stargazerCount: 11, forkCount: 0 },
+    links: [{ label: "Live demo", url: "https://notikea.netlify.app" }],
+    fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
 ];
 

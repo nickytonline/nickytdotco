@@ -86,6 +86,8 @@ html:not(.windows95) :is([data-site-header], main) {
   --bluesky: #1185fe;
   --mastodon: #6364ff;
   --typescript: #3178c6;
+  --javascript: #f1e05a;
+  --go: #00add8;
   --flow-space: 1.5rem;
   --radius: 0.625rem;
   --background: #fbfaf6;
@@ -437,6 +439,8 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   --color-bluesky: var(--bluesky);
   --color-mastodon: var(--mastodon);
   --color-typescript: var(--typescript);
+  --color-javascript: var(--javascript);
+  --color-go: var(--go);
   /* 98.css palette. Values live on .windows95; utilities inherit them. */
   --color-win-surface: var(--win-surface);
   --color-win-highlight: var(--win-highlight);

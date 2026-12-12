@@ -56,13 +56,13 @@ const nowMs = now.getTime();
 
 // Featured talks: selected, recorded talks (not upcoming)
 const featuredTalks = allTalks
-  .filter((t) => t.data.featured === true && !isTalkUpcoming(t.data, nowMs))
+  .filter((t) => t.data.startHere === true && !isTalkUpcoming(t.data, nowMs))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 2);
 
-// Exclude every featured talk from Latest, not only the Start here cap
+// Exclude every Start here talk from Latest, not only the Start here cap
 const allFeaturedTalkIds = new Set(
-  allTalks.filter((t) => t.data.featured === true).map((t) => t.id),
+  allTalks.filter((t) => t.data.startHere === true).map((t) => t.id),
 );
 
 // Upcoming talks: all future events, not a capped subset.
@@ -86,7 +86,7 @@ const sortedGuides = allGuides.sort(
 
 const featuredGuides = sortedGuides
   .filter((g) => g.data.featured === true)
-  .slice(0, 2);
+  .slice(0, 1);
 
 const featuredProjectBase = curatedProjects.find(
   (project) =>
@@ -175,8 +175,8 @@ export const prerender = false;
 ---
 
 <Layout
-  title="Nick Taylor — Developer advocate at the intersection of AI, security, and software"
-  metaDesc="Nick Taylor is a software engineer and developer advocate focused on MCP, agentic AI, Zero Trust security, developer tooling, and open source."
+  title="Nick Taylor (@nickytonline) — Software Engineer & Developer Advocate"
+  metaDesc="Nick Taylor is a Montréal software engineer, developer advocate and open source contributor. He writes about web development, open source, homelabs and AI, gives talks and streams."
 >
   <Fragment slot="head">
     <script
@@ -186,7 +186,7 @@ export const prerender = false;
         "@type": "Person",
         name: "Nick Taylor",
         alternateName: "@nickytonline",
-        jobTitle: "Developer Advocate at Pomerium",
+        jobTitle: "Software Engineer & Developer Advocate",
         url: "https://www.nickyt.co",
         sameAs: [
           "https://github.com/nickytonline",
@@ -198,6 +198,8 @@ export const prerender = false;
           "https://twitch.tv/nickytonline",
         ],
         knowsAbout: [
+          "Web Development",
+          "Open Source",
           "Zero Trust Security",
           "Model Context Protocol (MCP)",
           "Agentic AI",
@@ -218,7 +220,7 @@ export const prerender = false;
       <div class="flex flex-col items-center gap-6 md:flex-row md:gap-8">
         <Portrait loading="eager" />
         <h1 class="max-md:text-3xl! md:max-lg:text-4xl! leading-tight! lg:text-[2.6667em]! lg:leading-[1.08]!">
-          Developer advocate at the intersection of AI, security, and software<span
+          I'm a builder who works in public<span
             class="text-spark">.</span
           >
         </h1>
@@ -227,50 +229,32 @@ export const prerender = false;
         <p class="text-pretty text-copy text-muted-foreground">
           <strong class="text-foreground"><em>Hi!</em> I'm Nick Taylor</strong> (<a
             href="/socials/">@nickytonline</a
-          >), a software engineer and developer advocate focused on MCP,
-          agentic AI, Zero Trust security, developer tooling, and open source.
-          I'm currently in developer relations at
+          >), a Montréal software engineer, developer advocate and open
+          source contributor. I give talks, write posts and stream when
+          I can, mostly about what I'm building. Some weeks that's a web development trick I wish I'd
+          known years ago. Other weeks it's whatever I've managed to break in
+          my homelab.
+        </p>
+        <p class="text-pretty text-copy text-muted-foreground">
+          These days I'm especially interested in AI agents, MCP and Zero Trust
+          security. I work in developer relations at
           <a href="https://pomerium.com">Pomerium</a>.
         </p>
-        <div class="@container">
-          <ul
-            aria-label="Community recognition"
-            class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm font-medium text-muted-foreground @xl:flex @xl:flex-wrap @xl:gap-x-6"
-          >
-            {[
-              ["GitHub Star", "https://stars.github.com/profiles/nickytonline"],
-              ["AAIF Ambassador", "https://aaif.io/ambassadors"],
-              ["AWS Community Builder", "https://builder.aws.com/community/@nickytonline"],
-              ["Microsoft MVP", "https://mvp.microsoft.com/en-US/MVP/profile/fd054fe2-2236-4724-ba9b-bdc87f733780"],
-            ].map(([name, href]) => (
-              <li>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="inline-flex min-h-8 items-center text-balance underline decoration-brand-border underline-offset-4 hover:text-brand hover:decoration-brand focus-visible:text-brand"
-                >
-                  {name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
       <div class="flex flex-col gap-4 md:flex-row md:flex-wrap">
-        <a
-          href="/speaking/"
-          class="cta inline-flex bg-brand-solid text-brand-foreground w-full md:w-auto"
-        >
-          Speaking &amp; guest appearances
-        </a>
         <a
           href="https://OneTipAWeek.com?utm_source=nickytco&utm_medium=homepage-hero"
           target="_blank"
           rel="noopener noreferrer"
-          class="cta inline-flex border border-border text-foreground w-full md:w-auto"
+          class="cta inline-flex bg-brand-solid text-brand-foreground w-full md:w-auto"
         >
           Get one dev tip a week
+        </a>
+        <a
+          href="/speaking/"
+          class="cta inline-flex border border-border text-foreground w-full md:w-auto"
+        >
+          Speaking &amp; guest appearances
         </a>
       </div>
     </section>
@@ -283,50 +267,32 @@ export const prerender = false;
         <section class="space-y-6">
           <SectionHeader title="Start here" headingLevel={2} />
           <p class="max-w-reading text-pretty text-copy text-muted-foreground">
-            A few selected talks, tutorials, and practical notes on AI, Zero
-            Trust security, and developer infrastructure.
+            A few favourites: talks, tutorials and posts on web development,
+            open source, AI and security.
           </p>
-          <div class="flex flex-wrap gap-x-6 gap-y-2">
-            <a
-              href="/mcp/"
-              class="hub-link inline-flex items-center gap-2 border border-border rounded-lg px-5 py-2.5 text-action font-semibold"
-            >
-              <svg
-                aria-hidden="true"
-                class="size-6 shrink-0 text-brand windows95:hidden"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M5 3h4v4H5zM15 17h4v4h-4zM7 7v7a3 3 0 0 0 3 3h1M17 17v-7a3 3 0 0 0-3-3h-1" />
-                <path class="text-spark" d="M10 12h4m-2-2v4" />
-              </svg>
-              <span>Explore the MCP hub</span>
-            </a>
-            <a
-              href="/zero-trust-security/"
-              class="hub-link inline-flex items-center gap-2 border border-border rounded-lg px-5 py-2.5 text-action font-semibold"
-            >
-              <svg
-                aria-hidden="true"
-                class="size-6 shrink-0 text-brand windows95:hidden"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 2c2.5 2 5.5 3 8 3.5v6c0 5-4 8.5-8 10.5-4-2-8-5.5-8-10.5v-6C6.5 5 9.5 4 12 2Z" />
-                <circle class="text-spark" cx="12" cy="10.5" r="1.75" />
-                <path class="text-spark" d="M12 12.25V15" />
-              </svg>
-              <span>Explore the Zero Trust security hub</span>
-            </a>
-          </div>
+          <nav aria-label="Topics" class="space-y-2">
+            <h3 class="text-sm font-semibold text-muted-foreground">
+              Explore by topic
+            </h3>
+            <ul class="flex flex-wrap gap-x-6 gap-y-1 text-action font-semibold">
+              {[
+                ["Web development", "/tags/webdevelopment/"],
+                ["Open source", "/tags/opensource/"],
+                ["AI", "/tags/ai/"],
+                ["MCP", "/mcp/"],
+                ["Zero Trust security", "/zero-trust-security/"],
+              ].map(([name, href]) => (
+                <li>
+                  <a
+                    href={href}
+                    class="inline-flex min-h-8 items-center underline decoration-brand-border underline-offset-4 hover:text-brand hover:decoration-brand focus-visible:text-brand"
+                  >
+                    {name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           {featuredTalks.length > 0 && (
             <div class="space-y-4">

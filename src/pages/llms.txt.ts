@@ -36,9 +36,9 @@ export async function GET(context: APIContext) {
     )
     .slice(0, 10);
 
-  const header = `# Nick Taylor (@nickytonline) - Developer advocate at the intersection of AI, security, and software.
+  const header = `# Nick Taylor (@nickytonline) - Software Engineer & Developer Advocate
 
->Developer advocate at the intersection of AI, security, and software, building and teaching practical approaches to MCP, AI agents, Zero Trust, and developer infrastructure. Not the Canadian professional golfer.
+>Montréal software engineer, developer advocate and open source contributor who builds in public through talks, writing and livestreams. Writes about web development, open source, homelabs and AI. Currently especially interested in AI agents, MCP and Zero Trust security. Not the Canadian professional golfer.
 
 ## About
 - Profile: https://www.nickyt.co/about
@@ -50,6 +50,7 @@ export async function GET(context: APIContext) {
 - Newsletter: https://onetipaweek.com
 
 ## Expertise
+- Web Development
 - Zero Trust Security
 - Model Context Protocol (MCP)
 - Agentic AI
@@ -59,7 +60,7 @@ export async function GET(context: APIContext) {
 - OpenClaw
 
 ## Key Facts
-- Developer Advocate at Pomerium, helping developers understand identity-aware access for AI agents
+- Currently a developer advocate at Pomerium, focused on identity-aware access for AI agents
 - GitHub Star
 - Agentic AI Foundation (AAIF) Ambassador
 - AWS Community Builder
@@ -75,6 +76,7 @@ export async function GET(context: APIContext) {
 - Conference Talks: https://www.nickyt.co/talks
 - Open Source Projects: https://www.nickyt.co/projects
 - MCP Hub: https://www.nickyt.co/mcp
+- Zero Trust Security Hub: https://www.nickyt.co/zero-trust-security
 - Live Streams: https://www.nickyt.co/watch
 
 ## License

@@ -20,6 +20,7 @@ export const curatedTagLabels = {
   security: "Security",
   testing: "Testing",
   typescript: "TypeScript",
+  webdevelopment: "Web development",
   zerotrust: "Zero Trust",
 } satisfies Record<string, string>;
 
