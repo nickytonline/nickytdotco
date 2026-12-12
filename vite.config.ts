@@ -282,7 +282,7 @@ export default defineConfig({
   staged: {
     "*.{js,ts,jsx,tsx,astro,mjs,cjs}": [
       "vp fmt --no-error-on-unmatched-pattern",
-      "vp lint --fix",
+      "vp lint --fix --no-error-on-unmatched-pattern",
     ],
     "*.{json,md,css,html,yml,yaml}": ["vp fmt --no-error-on-unmatched-pattern"],
   },
