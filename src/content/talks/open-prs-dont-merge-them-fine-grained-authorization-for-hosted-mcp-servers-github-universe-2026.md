@@ -11,6 +11,7 @@ video:
   type: "youtube"
   url: "https://www.youtube.com/watch?v=mxd-ZdSD0ak"
 featured: true
+startHere: true
 tags: ["mcp", "security", "zero trust", "agentic ai", "oauth", "pomerium", "github"]
 ---
 

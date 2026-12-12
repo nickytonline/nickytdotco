@@ -126,6 +126,8 @@ const talksCollection = defineCollection({
       sessionUrl: urlOrRelative.optional(),
       registrationUrl: urlOrRelative.optional(),
       featured: z.boolean().optional(),
+      /** Shown in the homepage "Start here" section. */
+      startHere: z.boolean().optional(),
       promo: z.string().optional(),
       // Optional meetup photos. Any talk can set this; the page renders a gallery.
       photos: z
