@@ -53,6 +53,37 @@ test.describe("home page", () => {
       .locator("xpath=ancestor::section");
 
     // Caps match the homepage slices: two talks, two tutorials, one post.
+    await expect(
+      startHere.getByRole("heading", {
+        level: 3,
+        name: "Open PRs, don't merge them: Fine-grained authorization for hosted MCP servers",
+      })
+    ).toBeVisible();
+    await expect(
+      startHere.getByRole("heading", {
+        level: 3,
+        name: "Your SSH Keys Are Already Stale",
+      })
+    ).toBeVisible();
+    await expect(
+      startHere.getByRole("heading", {
+        level: 3,
+        name: "Back to Basics: Why HTML Forms Still Rule the Web",
+      })
+    ).toHaveCount(0);
+    await expect(
+      startHere.getByRole("heading", {
+        level: 3,
+        name: "Harden Access to OpenClaw with Pomerium",
+      })
+    ).toBeVisible();
+    await expect(
+      startHere.getByRole("heading", {
+        level: 3,
+        name: "Securing MCP Servers and MCP Apps with Pomerium",
+      })
+    ).toBeVisible();
+
     const groups = [
       { name: "Talks", href: /^\/talks\//, max: 2 },
       { name: "Hands-On Tutorials", href: /^https:\/\//, max: 2 },

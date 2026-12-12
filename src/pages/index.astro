@@ -56,13 +56,13 @@ const nowMs = now.getTime();
 
 // Featured talks: selected, recorded talks (not upcoming)
 const featuredTalks = allTalks
-  .filter((t) => t.data.startHere === true && !isTalkUpcoming(t.data, nowMs))
+  .filter((t) => t.data.featured === true && !isTalkUpcoming(t.data, nowMs))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 2);
 
-// Exclude every Start here talk from Latest, not only the Start here cap
+// Exclude every featured talk from Latest, not only the Start here cap
 const allFeaturedTalkIds = new Set(
-  allTalks.filter((t) => t.data.startHere === true).map((t) => t.id),
+  allTalks.filter((t) => t.data.featured === true).map((t) => t.id),
 );
 
 // Upcoming talks: all future events, not a capped subset.
@@ -86,7 +86,7 @@ const sortedGuides = allGuides.sort(
 
 const featuredGuides = sortedGuides
   .filter((g) => g.data.featured === true)
-  .slice(0, 1);
+  .slice(0, 2);
 
 const featuredProjectBase = curatedProjects.find(
   (project) =>
