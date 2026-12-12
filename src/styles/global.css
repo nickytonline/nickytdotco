@@ -1249,6 +1249,20 @@ nav a:not([aria-current="page"]):not(.topic-link):focus {
   border-radius: 0;
 }
 
+html:not(.windows95) .search-dialog {
+  box-shadow: 5px 5px 0 var(--foreground);
+}
+
+html:not(.windows95) .search-dialog button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.search-dialog kbd {
+  @apply rounded-xs border border-border px-1.5 py-0.5 text-xs font-medium;
+  font-family: inherit;
+}
+
 /* Search dialog: silver chrome, not teal desktop background. */
 .windows95 :is(dialog, [role="dialog"]):not(.pswp) {
   background: var(--win-surface);

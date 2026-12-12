@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Loader2, Search as SearchIcon } from "lucide-react";
+import { Loader2, Search as SearchIcon, X } from "lucide-react";
 import { searchSite, type SearchResult } from "../lib/search/searchSite";
 import {
   SEARCH_ARIA_KEYSHORTCUTS,
@@ -12,7 +12,8 @@ import { registerSearchSiteTool } from "../lib/webmcp/searchSiteTool";
 import { registerSiteTools } from "../lib/webmcp/siteTools";
 import { isNumber, isObject } from "../utils/type-guards";
 
-const SEARCH_PLACEHOLDER = "Search posts, talks, projects...";
+const SEARCH_PLACEHOLDER = "Posts, talks, streams…";
+const SUGGESTED_QUERIES = ["MCP", "AI agents", "Open source", "TypeScript"];
 
 type SearchErrorKind = "rate-limit" | "unavailable";
 
@@ -120,9 +121,11 @@ const Search = () => {
         layoutHeight: window.innerHeight,
       });
 
-      dialog.style.top = `${layout.top}px`;
-      dialog.style.height = `${layout.height}px`;
-      dialog.style.maxHeight = `${layout.maxHeight}px`;
+      // Keep the input in place as the results change. Let short dialogs
+      // fit their content and cap long lists above the software keyboard.
+      const extraSpace = layout.maxHeight - layout.height;
+      dialog.style.top = `${layout.top + Math.min(64, extraSpace / 2)}px`;
+      dialog.style.maxHeight = `${layout.height}px`;
       setKeyboardOpen((prev) =>
         prev === layout.keyboardOpen ? prev : layout.keyboardOpen
       );
@@ -144,7 +147,6 @@ const Search = () => {
       );
       window.removeEventListener("resize", syncToVisualViewport);
       dialog.style.top = "";
-      dialog.style.height = "";
       dialog.style.maxHeight = "";
       setKeyboardOpen(false);
     };
@@ -284,7 +286,7 @@ const Search = () => {
     setIsSearching(false);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const normalizedInput = query.trim();
 
@@ -379,14 +381,40 @@ const Search = () => {
         onClose={closeSearch}
         onClick={handleBackdropClick}
         aria-labelledby="search-dialog-title"
-        className="fixed left-1/2 top-3 m-0 h-[min(70dvh,36rem)] max-h-[calc(100dvh-1.5rem)] w-[90vw] max-w-2xl -translate-x-1/2 open:flex open:flex-col overflow-hidden rounded-xl border border-secondary bg-popover p-0 text-popover-foreground shadow-2xl outline-none backdrop:bg-black/60 backdrop:backdrop-blur-sm"
+        className="search-dialog fixed left-1/2 top-3 bottom-auto m-0 h-fit max-h-[calc(100dvh-1.5rem)] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 open:flex open:flex-col overflow-hidden rounded-sm border-2 border-foreground bg-background p-0 text-foreground outline-none backdrop:bg-foreground/60 backdrop:backdrop-blur-sm"
       >
-        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-secondary p-4">
-          <h2 id="search-dialog-title" className="sr-only">
-            Search site
-          </h2>
-          <form className="relative min-w-0 flex-1" onSubmit={handleSubmit}>
-            <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+        <div className="shrink-0 px-4 pt-2 pb-4 sm:px-6 sm:pt-3 sm:pb-5">
+          <div className="mb-2 flex items-center gap-3 sm:gap-4">
+            <h2
+              id="search-dialog-title"
+              className="text-2xl leading-tight sm:text-3xl windows95:text-xl"
+            >
+              Search the site
+            </h2>
+            <span
+              aria-hidden="true"
+              className="h-2.5 flex-1 -skew-x-18 bg-(image:--spectrum) windows95:bg-none"
+            />
+            <button
+              type="button"
+              aria-label="Close search"
+              onClick={closeSearch}
+              className="-mr-2 inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs text-foreground hover:bg-brand-soft focus-visible:bg-brand-soft"
+            >
+              <kbd
+                aria-hidden="true"
+                className="hidden text-sm font-medium text-muted-foreground sm:inline"
+              >
+                Esc
+              </kbd>
+              <X aria-hidden="true" className="size-5" strokeWidth={2.5} />
+            </button>
+          </div>
+          <form className="relative" onSubmit={handleSubmit}>
+            <SearchIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-brand"
+            />
             <input
               ref={inputRef}
               type="search"
@@ -398,9 +426,9 @@ const Search = () => {
               aria-activedescendant={activeOptionId}
               maxLength={SEARCH_MAX_QUERY_CHARS}
               autoComplete="off"
-              aria-label="Search posts, talks, and projects"
+              aria-label="Search posts, talks, and streams"
               placeholder={SEARCH_PLACEHOLDER}
-              className="w-full pl-10 pr-4 py-3 bg-secondary rounded-md text-lg"
+              className="w-full rounded-xs border border-foreground bg-card py-2.5 pr-3 pl-10 text-base text-foreground placeholder:text-muted-foreground sm:text-lg"
               value={query}
               onChange={handleQueryChange}
               onKeyDown={handleInputKeyDown}
@@ -409,25 +437,25 @@ const Search = () => {
               Search
             </button>
           </form>
-          <button
-            type="button"
-            aria-label="Close search"
-            onClick={closeSearch}
-            className="shrink-0 rounded-md p-2 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:bg-secondary focus-visible:text-foreground"
-          >
-            <span aria-hidden="true" className="text-xl leading-none">
-              ×
-            </span>
-          </button>
         </div>
 
         <div
-          className={`min-h-0 flex-1 overflow-y-auto p-4 ${
-            keyboardOpen ? "pb-8" : ""
-          }`}
+          className={`min-h-0 overflow-y-auto overscroll-contain border-t border-border wrap-anywhere ${keyboardOpen ? "pb-8" : ""}`}
           aria-busy={showSearching}
         >
-          <div className="mb-4 h-6 px-2 text-sm text-muted-foreground">
+          <div
+            className={
+              showResults || showSearching
+                ? "flex items-center gap-2 px-4 py-3 text-sm font-medium text-muted-foreground sm:px-6"
+                : "sr-only"
+            }
+          >
+            {showSearching && (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 motion-safe:animate-spin"
+              />
+            )}
             <span
               aria-live="polite"
               aria-atomic="true"
@@ -435,121 +463,101 @@ const Search = () => {
             >
               {paneStatus}
             </span>
+            {showResults && (
+              <span
+                aria-hidden="true"
+                className="ml-auto hidden items-center gap-1.5 sm:flex"
+              >
+                <kbd>↑</kbd>
+                <kbd>↓</kbd> Navigate <kbd className="ml-2">Enter</kbd> Open
+              </span>
+            )}
           </div>
 
           <div
             role="alert"
             className={
-              searchError
-                ? `flex items-center justify-center text-center ${
-                    keyboardOpen ? "min-h-0 py-2" : "min-h-[16rem]"
-                  }`
-                : "sr-only"
+              searchError ? "px-4 py-5 text-destructive sm:px-6" : "sr-only"
             }
           >
-            {searchError ? (
-              <div className="space-y-2">
-                <p className="text-lg text-destructive">
-                  {SEARCH_ERROR_MESSAGE[searchError]}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Try searching again in a moment.
-                </p>
-              </div>
-            ) : null}
+            {searchError && SEARCH_ERROR_MESSAGE[searchError]}
           </div>
 
-          {searchError ? null : showResults ? (
-            /* Native select/option cannot host remote results, links, or
-               aria-activedescendant while focus stays in the combobox input. */
+          {showResults && (
+            /* Native options cannot host result links while the combobox
+               keeps focus via aria-activedescendant. */
             /* eslint-disable jsx-a11y/prefer-tag-over-role -- combobox listbox */
             <div
               ref={resultsRef}
               id={resultsListId}
               role="listbox"
               aria-label="Search results"
-              className="space-y-2"
+              className="border-t border-border divide-y divide-border"
             >
-              {results.map((result, index) => {
-                const isSelected = index === selectedIndex;
+              {results.map((result, index) => (
+                <a
+                  key={result.url}
+                  id={optionId(index)}
+                  href={result.url}
+                  role="option"
+                  aria-selected={index === selectedIndex}
+                  tabIndex={-1}
+                  aria-label={`${result.title} (${result.type})`}
+                  onMouseMove={() => setSelectedIndex(index)}
+                  className="group block border-l-4 border-l-transparent py-3 pr-4 pl-3 text-foreground aria-selected:border-l-brand aria-selected:bg-brand-soft sm:py-4 sm:pr-6 sm:pl-5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-base leading-snug font-bold group-aria-selected:text-brand-soft-foreground sm:text-lg">
+                      {result.title}
+                    </h3>
+                    <span className="shrink-0 font-heading text-sm font-extrabold tracking-wider text-brand uppercase">
+                      {result.type}
+                    </span>
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">
+                    {result.excerpt}
+                  </p>
+                </a>
+              ))}
+            </div>
+            /* eslint-enable jsx-a11y/prefer-tag-over-role */
+          )}
 
-                return (
-                  <a
-                    key={result.url}
-                    id={optionId(index)}
-                    href={result.url}
-                    role="option"
-                    aria-selected={isSelected}
-                    tabIndex={-1}
-                    aria-label={`${result.title} (${result.type})`}
-                    onMouseEnter={() => setSelectedIndex(index)}
-                    className={`block rounded-lg border p-4 outline-none transition-colors ${
-                      isSelected
-                        ? "border-brand/30 bg-secondary ring-1 ring-brand/20 dark:border-brand/30 dark:ring-brand/20"
-                        : "border-transparent hover:bg-secondary"
-                    }`}
+          {!showResults && !showSearching && !searchError && (
+            <div className="space-y-3 px-4 py-4 text-sm text-muted-foreground sm:px-6">
+              {hasTypedEnough ? (
+                <p>
+                  No results found for “
+                  <strong className="text-foreground">{trimmedQuery}</strong>”.
+                  Try a different term.
+                </p>
+              ) : trimmedQuery ? (
+                <p>Type one more character to search.</p>
+              ) : null}
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+                <span className="sr-only mr-1 font-medium sm:not-sr-only">
+                  Try
+                </span>
+                {SUGGESTED_QUERIES.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => {
+                      setQuery(term);
+                      inputRef.current?.focus();
+                      void performSearch(term);
+                    }}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xs border border-foreground px-2 font-heading text-base font-extrabold text-foreground hover:border-brand hover:bg-brand-soft focus-visible:bg-brand-soft sm:min-h-9 sm:px-2.5"
                   >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="min-w-0 flex-1">
-                        <h3
-                          className={`text-lg font-bold transition-colors ${
-                            isSelected ? "text-brand" : ""
-                          }`}
-                        >
-                          {result.title}
-                        </h3>
-                        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                          {result.excerpt}
-                        </p>
-                      </div>
-                      <span className="shrink-0 rounded-full border border-secondary bg-muted px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                        {result.type}
-                      </span>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-          ) : /* eslint-enable jsx-a11y/prefer-tag-over-role */
-          showSearching ? (
-            <div
-              className={`flex items-center justify-center text-muted-foreground ${
-                keyboardOpen ? "min-h-0 py-2" : "min-h-[16rem]"
-              }`}
-              aria-hidden="true"
-            >
-              <Loader2 className="h-8 w-8 animate-spin opacity-50" />
-            </div>
-          ) : hasTypedEnough &&
-            trimmedQuery === submittedQuery &&
-            results.length === 0 ? (
-            <div
-              className={`flex items-center justify-center text-center text-foreground ${
-                keyboardOpen ? "min-h-0 py-2" : "min-h-[16rem]"
-              }`}
-            >
-              <div className="space-y-2">
-                <p className="text-lg">No results found for "{query}"</p>
-                <p className="text-sm text-muted-foreground">
-                  Try searching for something else.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div
-              className={`flex flex-col items-center justify-center space-y-4 text-foreground ${
-                keyboardOpen ? "min-h-0 py-2" : "min-h-[16rem]"
-              }`}
-            >
-              <div className="rounded-full bg-secondary p-4">
-                <SearchIcon className="h-8 w-8 text-muted-foreground opacity-40" />
-              </div>
-              <div className="text-center">
-                <p className="text-lg font-medium">Search the site</p>
-                <p className="text-sm text-muted-foreground">
-                  Type at least two characters to search blog posts, talks, and
-                  livestreams.
-                </p>
+                    <span
+                      aria-hidden="true"
+                      className="mr-1 text-brand windows95:hidden"
+                    >
+                      #
+                    </span>
+                    {term}
+                  </button>
+                ))}
               </div>
             </div>
           )}

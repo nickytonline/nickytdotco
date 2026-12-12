@@ -29,7 +29,7 @@ test.describe("site search", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    const input = page.getByPlaceholder("Search posts, talks, projects...");
+    const input = dialog.getByRole("combobox");
     await input.fill("Nick Taylor");
 
     await expect(page.getByText(/\d+ results? found/)).toBeVisible({
@@ -37,6 +37,49 @@ test.describe("site search", () => {
     });
     const results = dialog.getByRole("option");
     await expect(results.first()).toBeVisible();
+  });
+
+  test("suggestions keep focus in the field and expand a compact mobile dialog", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 680 });
+    const results = Array.from({ length: 8 }, (_, i) => ({
+      url: `/talks/mcp-${i}/`,
+      title: `MCP talk ${i}`,
+      excerpt: "Building tools with MCP.",
+      type: "Talk",
+    }));
+    await page.route("**/api/search*", async (route) => {
+      const query = new URL(route.request().url()).searchParams.get("q");
+      await route.fulfill({
+        json: { query, results: query === "mcp" ? results : [] },
+      });
+    });
+
+    await page.getByRole("button", { name: "Search site" }).click();
+    const dialog = page.getByRole("dialog", { name: "Search the site" });
+    const input = dialog.getByRole("combobox");
+    const suggestion = dialog.getByRole("button", { name: "MCP" });
+    await expect(suggestion).toBeInViewport();
+    const emptyHeight = await dialog.evaluate((el) => el.clientHeight);
+    expect(emptyHeight).toBeLessThan(680 / 2);
+
+    await input.fill("xy");
+    await expect(dialog.getByText(/No results found/)).toBeVisible();
+    await suggestion.click();
+    await expect(input).toHaveValue("MCP");
+    await expect(input).toBeFocused();
+    const options = dialog.getByRole("option");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    expect(await dialog.evaluate((el) => el.clientHeight)).toBeGreaterThan(
+      emptyHeight
+    );
+    for (let i = 1; i < results.length; i++) {
+      await input.press("ArrowDown");
+    }
+    await expect(options.last()).toHaveAttribute("aria-selected", "true");
+    await expect(options.last()).toBeInViewport();
+    await expect(input).toBeInViewport();
   });
 
   test("opens with the / keyboard shortcut", async ({ page }) => {
@@ -61,10 +104,10 @@ test.describe("site search", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "Search site" }).click();
-    const input = page.getByPlaceholder("Search posts, talks, projects...");
+    const dialog = page.getByRole("dialog");
+    const input = dialog.getByRole("combobox");
     await input.fill("Nick Taylor");
 
-    const dialog = page.getByRole("dialog");
     const results = dialog.getByRole("option");
     await expect(results.first()).toBeVisible({ timeout: 15000 });
 
@@ -82,7 +125,7 @@ test.describe("site search", () => {
   }) => {
     await page.getByRole("button", { name: "Search site" }).click();
     const input = page.getByRole("combobox", {
-      name: "Search posts, talks, and projects",
+      name: "Search posts, talks, and streams",
     });
     await expect(input).toHaveAttribute("aria-expanded", "false");
 
@@ -135,7 +178,7 @@ test.describe("site search", () => {
   }) => {
     await page.getByRole("button", { name: "Search site" }).click();
     const dialog = page.getByRole("dialog");
-    const input = page.getByPlaceholder("Search posts, talks, projects...");
+    const input = dialog.getByRole("combobox");
     await input.fill("Nick Taylor");
     await expect(dialog.getByRole("option").first()).toBeVisible({
       timeout: 15000,
@@ -158,7 +201,7 @@ test.describe("site search", () => {
 
     await page.getByRole("button", { name: "Search site" }).click();
     const dialog = page.getByRole("dialog");
-    await page.getByPlaceholder("Search posts, talks, projects...").fill("ab");
+    await dialog.getByRole("combobox").fill("ab");
 
     const alert = dialog.getByRole("alert");
     await expect(alert).toContainText("Search is temporarily unavailable", {
@@ -182,7 +225,7 @@ test.describe("site search", () => {
 
     await page.getByRole("button", { name: "Search site" }).click();
     const dialog = page.getByRole("dialog");
-    await page.getByPlaceholder("Search posts, talks, projects...").fill("ab");
+    await dialog.getByRole("combobox").fill("ab");
 
     const alert = dialog.getByRole("alert");
     await expect(alert).toContainText("Too many searches", {
@@ -225,7 +268,7 @@ test.describe("site search", () => {
 
     await page.getByRole("button", { name: "Search site" }).click();
     const dialog = page.getByRole("dialog");
-    const input = page.getByPlaceholder("Search posts, talks, projects...");
+    const input = dialog.getByRole("combobox");
     await input.fill("Nick Taylor");
 
     const results = dialog.getByRole("option");
