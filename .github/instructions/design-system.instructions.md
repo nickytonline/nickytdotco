@@ -9,6 +9,8 @@ Use Tailwind utilities for layout, spacing, typography, responsive behavior, and
 
 Compare the [light homepage](../../docs/design/home-light.jpg), [dark archive](../../docs/design/archive-dark.jpg) and [Windows 95 homepage](../../docs/design/windows95.jpg) when reviewing shared components.
 
+Check mobile layouts across all three themes on [Projects](../../docs/design/projects-themes.jpg), [Newsletter](../../docs/design/newsletter-themes.jpg) and [Socials](../../docs/design/socials-themes.jpg).
+
 ## Decoration and motion
 
 Start with typography, spacing and alignment. Before adding a visual accent or animation, ask what readers would lose without it.
