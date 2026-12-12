@@ -7,6 +7,8 @@ description: "Use when authoring UI, Tailwind classes, CSS, colors, dark mode st
 
 Use Tailwind utilities for layout, spacing, typography, responsive behavior, and state. Route color decisions through the project tokens in `src/styles/global.css`.
 
+Compare the [light homepage](../../docs/design/home-light.jpg), [dark archive](../../docs/design/archive-dark.jpg) and [Windows 95 homepage](../../docs/design/windows95.jpg) when reviewing shared components.
+
 ## Type and layout
 
 The working examples are the homepage, About and a blog post. Check these together when changing the scale.
