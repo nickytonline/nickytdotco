@@ -195,10 +195,10 @@ export const prerender = false;
       })}
     />
   </Fragment>
-  <div class="home space-y-12 lg:space-y-16">
-    <section class="space-y-6">
-      <div class="grid grid-cols-[auto_1fr] items-center gap-6 md:gap-x-10 md:gap-y-2">
-        <div class="md:row-span-2">
+  <div class="home space-y-12 wrap-anywhere lg:space-y-16">
+    <section class="@container space-y-6">
+      <div class="grid grid-cols-1 items-center gap-6 @min-[15rem]:grid-cols-[auto_1fr] md:gap-x-10 md:gap-y-2">
+        <div class="justify-self-start md:row-span-2">
           <Portrait loading="eager" />
         </div>
         <p class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-base leading-snug tracking-tight min-[23rem]:text-lg md:self-end lg:text-xl">
@@ -208,9 +208,9 @@ export const prerender = false;
             class="font-medium text-brand underline decoration-brand-border underline-offset-4 hover:decoration-brand focus-visible:decoration-brand"
           >@nickytonline</a>
         </p>
-        <h1 class="max-md:col-span-2 md:self-start text-[clamp(2.25rem,10vw,3.5rem)]! leading-[0.98]! text-wrap! md:text-[2.8em]! lg:text-[3.35em]! windows95:text-[2em]! windows95:md:text-[2.35em]! windows95:lg:text-[2.6667em]! windows95:leading-[1.06]!">
+        <h1 class="max-md:col-span-full md:self-start text-[clamp(2.25rem,10vw,3.5rem)]! leading-[0.98]! text-wrap! md:text-[2.8em]! lg:text-[3.35em]! windows95:text-[2em]! windows95:md:text-[2.35em]! windows95:lg:text-[2.6667em]! windows95:leading-[1.06]!">
           <span class="block">I build things.</span>
-          Sometimes they have <span class="whitespace-nowrap text-brand">four legs<span class="text-spark">.</span></span>
+          Sometimes they have <span class="@min-[10rem]:whitespace-nowrap text-brand">four legs<span class="text-spark">.</span></span>
         </h1>
       </div>
 

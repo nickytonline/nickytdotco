@@ -29,7 +29,7 @@ const isCurrent = (href: string) =>
   >
     <div class="header-content flex w-full flex-col items-center gap-4 md:w-auto md:items-start md:gap-6">
       <p
-        class="site-logo font-heading md:text-6xl lg:text-8xl font-medium m-0"
+        class="site-logo m-0"
         transition:name="header-logo"
       >
         <a href="/" class="text-current no-underline"
@@ -86,7 +86,7 @@ const isCurrent = (href: string) =>
       >
         <ul class="list-none flex gap-6 place-content-center flex-wrap">
           {navItems.map((item) => (
-            <li>
+            <li style={`--letters: ${item.label.length}`}>
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? "page" : undefined}
@@ -99,13 +99,13 @@ const isCurrent = (href: string) =>
         </ul>
       </nav>
       <details
-        class="group relative w-full md:hidden"
+        class="group w-full md:hidden"
         data-mobile-menu
       >
         <summary
-          class="relative z-10 flex cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-lg font-semibold text-foreground hover:bg-secondary focus-visible:bg-secondary [&::-webkit-details-marker]:hidden"
+          class="flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 text-xl text-foreground hover:bg-brand-soft focus-visible:bg-brand-soft [&::-webkit-details-marker]:hidden"
         >
-          Menu
+          <span class="w-12 text-center">Menu</span>
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="24"
@@ -116,7 +116,7 @@ const isCurrent = (href: string) =>
             stroke-width="2.5"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="h-5 w-5 shrink-0 text-brand transition-transform duration-200 group-open:rotate-180"
+            class="h-5 w-5 shrink-0 text-brand motion-safe:transition-transform motion-safe:duration-200 group-open:rotate-180"
             aria-hidden="true"
           >
             <polyline points="6 9 12 15 18 9"></polyline>
@@ -124,15 +124,15 @@ const isCurrent = (href: string) =>
         </summary>
         <nav
           aria-label="main navigation"
-          class="absolute left-0 right-0 top-full z-50 mt-2 rounded-lg border border-border bg-background p-4 text-lg shadow-lg"
+          class="@container border-b-2 border-foreground py-2 text-xl"
         >
-          <ul class="flex list-none flex-col gap-1">
+          <ul class="grid list-none grid-cols-1 gap-1 @min-[13em]:grid-cols-2">
             {navItems.map((item) => (
               <li class="w-full">
                 <a
                   href={item.href}
                   aria-current={isCurrent(item.href) ? "page" : undefined}
-                  class="nav-link block w-full rounded-lg px-4 py-2 text-center hover:bg-secondary focus-visible:bg-secondary"
+                  class="nav-link flex min-h-11 w-full items-center justify-center px-1 py-2"
                 >
                   {item.label}
                 </a>
@@ -224,15 +224,46 @@ const isCurrent = (href: string) =>
 
 <style>
   :global(html:not(.windows95)) [data-site-header] {
-    position: relative;
+    container-type: inline-size;
     padding-bottom: 0;
   }
 
+  :global(html:not(.windows95)) [data-site-header] > div {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 1rem 2rem;
+  }
+
+  :global(html:not(.windows95)) .header-content {
+    display: contents;
+  }
+
   :global(html:not(.windows95)) .site-logo {
-    font-size: clamp(2rem, 6vw, 4rem);
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    gap: 0.32em;
+    font-family: "Russo One", "Arial Black", sans-serif;
+    font-size: clamp(2rem, 6.5vw, 4.5rem);
     line-height: 1;
-    letter-spacing: -0.05em;
-    align-self: flex-start;
+    letter-spacing: -0.025em;
+  }
+
+  :global(html:not(.windows95)) .site-logo a {
+    display: inline-block;
+    flex: none;
+    width: 4.32em;
+    transform: skewX(-10deg);
+    transform-origin: bottom left;
+  }
+
+  /* The three bands connect the wordmark to the header controls. */
+  :global(html:not(.windows95)) .site-logo::after {
+    content: "";
+    flex: 1;
+    height: 0.42em;
+    transform: skewX(-18deg);
+    background: var(--spectrum);
   }
 
   :global(html:not(.windows95)) .logo-dot {
@@ -240,44 +271,95 @@ const isCurrent = (href: string) =>
   }
 
   :global(html:not(.windows95)) [data-site-header-actions] {
-    position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
+    /* Reserve the RSS, search and theme slots even while Astro streams the header. */
+    width: 6rem;
+    min-height: 2.25rem;
+    flex: none;
     gap: 0.75rem;
   }
 
-  :global(html:not(.windows95)) .header-content {
-    width: 100%;
+  :global(html:not(.windows95)) .desktop-nav,
+  :global(html:not(.windows95)) [data-mobile-menu] summary {
+    border-block: 2px solid var(--foreground);
+  }
+
+  :global(html:not(.windows95)) .desktop-nav,
+  :global(html:not(.windows95)) [data-mobile-menu] {
+    order: 1;
+    font-family: var(--display-face);
+    font-weight: 800;
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+
+  :global(html:not(.windows95)) [data-mobile-menu] summary {
+    padding-block: 0.375rem;
+  }
+
+  :global(html:not(.windows95)) [data-mobile-menu] summary:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+  }
+
+  :global(html:not(.windows95)) [data-mobile-menu] nav .nav-link {
+    text-decoration: none;
+  }
+
+  :global(html:not(.windows95)) [data-mobile-menu] nav .nav-link[aria-current] {
+    background: var(--brand-soft);
+    color: var(--brand-soft-foreground);
+    box-shadow: inset 4px 0 var(--brand);
+  }
+
+  :global(html:not(.windows95)) [data-mobile-menu] nav .nav-link:is(:hover, :focus-visible, :active) {
+    background: var(--foreground);
+    color: var(--background);
+    outline-offset: -4px;
+    outline-color: var(--background);
   }
 
   :global(html:not(.windows95)) .desktop-nav {
     width: 100%;
     margin-top: 0;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.125rem;
   }
 
   :global(html:not(.windows95)) .desktop-nav ul {
     justify-content: space-between;
-    gap: 0.75rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--border);
+    gap: 0.25rem;
+    padding-block: 0.45rem;
+  }
+
+  :global(html:not(.windows95)) .desktop-nav .nav-link {
+    display: block;
+    line-height: 1.25;
+  }
+
+  /* Size each slot independently of font decoding, including before first paint. */
+  :global(html:not(.windows95)) .desktop-nav li {
+    flex: none;
+    width: calc(var(--letters) * 0.55em);
+    text-align: center;
   }
 
   @media (min-width: 64rem) {
     :global(html:not(.windows95)) .desktop-nav {
-      font-size: min(1.25rem, var(--page-type));
+      font-size: 1.125em;
     }
 
     :global(html:not(.windows95)) [data-site-header-actions] {
-      top: 2.25rem;
+      width: 6.75rem;
       gap: 1rem;
     }
   }
 
-  @media (max-width: 23rem) {
+  @container (width < 20rem) {
+    :global(html:not(.windows95)) [data-site-header] > div {
+      column-gap: 1rem;
+    }
+
     :global(html:not(.windows95)) .site-logo {
-      font-size: 1.65rem;
+      font-size: min(1.6rem, 21cqi);
     }
   }
 </style>

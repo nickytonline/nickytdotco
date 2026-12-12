@@ -12,15 +12,13 @@ const { title, description, href, action } = Astro.props;
 <article class="@container">
   <a
     href={href}
-    class="group flex h-full gap-3 rounded-lg @xs:gap-4"
+    class="group flex h-full flex-col gap-3 rounded-lg @min-[15rem]:flex-row @xs:gap-4"
   >
     <div class="w-16 shrink-0 self-center @xs:w-20 @min-[22rem]:w-27" aria-hidden="true">
       <slot />
     </div>
     <div class="flex flex-col justify-center">
-      <h2 class="text-[1.625rem] leading-none windows95:text-card-title windows95:leading-tight">
-        {title}
-      </h2>
+      <h2 class="text-[1.625rem] leading-none windows95:text-card-title windows95:leading-tight">{title}</h2>
       <p class="mt-1 grow text-pretty text-base leading-snug text-muted-foreground">
         {description}
       </p>

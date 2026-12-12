@@ -15,7 +15,7 @@ Check mobile layouts across all three themes on [Projects](../../docs/design/pro
 
 Start with typography, spacing and alignment. Before adding a visual accent or animation, ask what readers would lose without it.
 
-- An underline identifies the current page in navigation. A page title already stands out through size and weight, so skip the extra bar.
+- Desktop navigation underlines the current page. The mobile menu marks it with a soft fill and a leading stripe. Hover, press and keyboard focus invert the whole link.
 - A pressed button confirms input. When readers prefer reduced motion, show the pressed state without animating the transition.
 - The paired sparkles help readers scan for year headings in a long archive. Keep individual entries quiet so those markers stand out.
 
@@ -42,6 +42,7 @@ Use viewport breakpoints for page layout, navigation and the overall type scale.
 
 - Talk, guide and post cards set `@container` on the article. At `@xl` (36rem) there is room for a 10rem thumbnail, a 1.5rem gap and at least 24.5rem of text. At `@3xl` (48rem) the gap grows to 2rem.
 - Homepage project links pair a pixel illustration with the title, description and action. The illustration scales with the width of the article, from 4rem to 6.75rem.
+- The mobile menu uses two columns when the navigation has at least 13em of space at the menu font size. Below that, use one column to keep long labels readable.
 - Talk and guide metadata use the nearest container, the text column. At `@md` (28rem) the source and date share a row. Below that they stack without a separator.
 - Check a narrow card in a desktop window as well as on mobile. Keep the default stacked layout usable without queries.
 
@@ -74,4 +75,4 @@ Prefer these semantic utilities in UI code:
 - In `.windows95`, teal `--background` (`--win-desktop`) is the desktop. Header, main, and footer share one silver window (`[data-site-window]`, `min(100% - 1rem, 80rem)`) so the client area matches the title bar instead of staying on the standard page frame. `.prose` stays at 75ch. Do not apply window chrome to in-page `<header>`/`<footer>` blocks (e.g. tag footers). Chrome colors and bevels are the 98.css tokens (`--win-surface`, `--win-highlight`, `--win-light`, `--win-shadow`, `--win-frame`, `--win-navy`, `--win-navy-light`, `--win-link`, `--win-border-raised`, `--win-border-sunken`, `--win-border-window`, `--win-border-field`). The solid navy title bar uses a pixel-font caption and 22×18px minimize, maximize, and close buttons inside 24px square hit areas. Use the 98.css caption glyphs and keep a 2px gap before Close and at the right edge (no Windows logo). RSS, Search, and Theme are menu commands, not caption buttons. The current page is a sunken menu item; hover and focus use the navy highlight. The footer is a status bar; `[data-win-taskbar]` is a Start button with that four-square glyph, the nickyt.co task button, and a clock. Interactive controls (`button`, `summary`, and CTA anchors with `bg-brand-solid` / `bg-secondary` / bordered `inline-flex`) use the raised bevel and a sunken active state — exclude `lite-youtube`'s `.lyt-playbtn` / `.lty-playbtn` so the silver fill does not hide the poster. Navy/black on silver meets AA; do not place `text-brand` or `text-muted-foreground` on teal.
 - Use raw CSS color values only inside `global.css` token definitions or third-party integration overrides.
 - For hover and focus states, verify contrast in light, dark, and windows95. Prefer inverse token pairs such as `bg-brand-solid text-brand-foreground` and `hover:bg-background hover:text-brand`.
-- Keyboard focus uses a visible `--focus-ring` outline on main and header links, calls to action and form fields. Keep the active navigation underline and its foreground change on focus. Avoid duplicating outlines on controls that already have a ring. Windows 95 retains its dotted focus treatment.
+- Keyboard focus uses a visible `--focus-ring` outline on main and header links, calls to action and form fields. Keep the current page underline on desktop and use an inset contrasting outline on mobile menu links. Avoid duplicating outlines on controls that already have a ring. Windows 95 retains its dotted focus treatment.

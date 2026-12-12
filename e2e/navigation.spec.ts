@@ -116,7 +116,7 @@ test.describe("mobile navigation", () => {
     ).toBeVisible();
   });
 
-  test("menu links are clickable across the full row width", async ({
+  test("menu links are clickable across the full tile width", async ({
     page,
   }) => {
     await page.goto("/");
@@ -134,6 +134,58 @@ test.describe("mobile navigation", () => {
     await expect(
       page.getByRole("main").getByRole("heading", { level: 1 })
     ).toBeVisible();
+  });
+
+  for (const theme of ["light", "dark"]) {
+    test(`menu highlights the whole link on hover and keyboard focus in ${theme} mode`, async ({
+      page,
+    }) => {
+      await page.addInitScript(
+        (value) => localStorage.setItem("theme", value),
+        theme
+      );
+      await page.goto("/");
+      const menu = page.locator("[data-mobile-menu]");
+      await menu.locator("summary").press("Enter");
+      const home = menu.getByRole("link", { name: "Home" });
+      const watch = menu.getByRole("link", { name: "Watch" });
+      const ink = await page
+        .locator("body")
+        .evaluate((el) => getComputedStyle(el).color);
+
+      await expect(home).toHaveAttribute("aria-current", "page");
+      await expect(home).toHaveCSS("text-decoration-line", "none");
+      await page.keyboard.press("Tab");
+      await expect(home).toBeFocused();
+      await expect(home).toHaveCSS("background-color", ink);
+      await expect(home).toHaveCSS("outline-style", "solid");
+      await expect(home).toHaveCSS("text-decoration-line", "none");
+      await watch.hover();
+      await expect(watch).toHaveCSS("background-color", ink);
+      await expect(watch).toHaveCSS("text-decoration-line", "none");
+    });
+  }
+
+  test("menu uses two columns until enlarged text needs a single column", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const menu = page.locator("[data-mobile-menu]");
+    await menu.locator("summary").click();
+    const newsletter = menu.getByRole("link", { name: "Newsletter" });
+    const projects = menu.getByRole("link", { name: "Projects" });
+    const before = await newsletter.boundingBox();
+    expect(before!.height).toBeGreaterThanOrEqual(44);
+    expect((await projects.boundingBox())!.y).toBe(before!.y);
+
+    await page.locator("html").evaluate((el) => {
+      el.style.fontSize = "150%";
+    });
+    const after = await newsletter.boundingBox();
+    expect((await projects.boundingBox())!.y).toBeGreaterThanOrEqual(
+      after!.y + after!.height
+    );
+    expect(after!.width).toBeGreaterThan(before!.width);
   });
 
   test("menu closes when clicking outside it", async ({ page }) => {
