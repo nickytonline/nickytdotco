@@ -32,7 +32,7 @@ Use viewport breakpoints for page layout, navigation and the overall type scale.
 
 ## Topic links
 
-Use `Tag.astro` for topic links. The stepped label edge and punched hole distinguish tags from raised actions. The standard treatment uses `--brand-soft` and `--brand-soft-foreground`, with counts separated by a rule. The blog’s four featured labels use `--topic-ink` on `--topic-mcp`, `--topic-security`, `--topic-developertools` and `--topic-opensource`. The colors stay with their topics when reordered. Keep link names visible and focus outlines outside the cut edge. Forced colors use a plain outline and Windows 95 uses its native bevel.
+Use `Tag.astro` for topic links. Keep the rounded pill silhouette, a small decorative hash and a thin `border-border` outline. Reserve `border-brand-border` for hover. Use Space Grotesk on featured topics and Inter with separated counts in dense tag lists. Keep the surface clear until hover or focus. Windows 95 retains its native bevel.
 
 ## Color Tokens
 

@@ -12,68 +12,15 @@ const slug = tag.toLowerCase().replace(/\s+/g, "");
 
 <a
   href={`/tags/${slug}/${featured ? "blog/" : ""}`}
-  data-topic={featured ? slug : undefined}
   class:list={[
-    "tag-pill relative isolate inline-flex max-w-full items-center gap-2 pr-3 pl-4 hover:underline focus-visible:underline underline-offset-4",
-    featured ? "min-h-10 font-heading text-base font-bold" : "min-h-9 text-sm font-semibold",
+    "tag-pill inline-flex max-w-full items-center gap-2 min-h-9 rounded-full border border-border px-3.5 font-medium text-foreground hover:border-brand-border hover:bg-brand-soft focus-visible:bg-brand-soft",
+    featured ? "font-heading text-base" : "text-sm",
   ]}
 >
-  <span class="wrap-anywhere">{label}</span>
+  <span class="wrap-anywhere"><span aria-hidden="true" class="mr-1 text-brand font-medium windows95:hidden">#</span>{label}</span>
   {count != null && (
-    <span class="border-l border-brand-border pl-2 text-xs tabular-nums">
+    <span class="border-l border-brand-border pl-2 text-xs tabular-nums text-muted-foreground">
       {count}
     </span>
   )}
 </a>
-
-<style>
-  @media (forced-colors: none) {
-    :global(html:not(.windows95)) .tag-pill {
-      color: var(--brand-soft-foreground);
-    }
-
-    :global(html:not(.windows95)) .tag-pill[data-topic] {
-      color: var(--topic-ink);
-    }
-
-    .tag-pill[data-topic="mcp"] { --paper: var(--topic-mcp); }
-    .tag-pill[data-topic="security"] { --paper: var(--topic-security); }
-    .tag-pill[data-topic="developertools"] { --paper: var(--topic-developertools); }
-    .tag-pill[data-topic="opensource"] { --paper: var(--topic-opensource); }
-
-    /* Shape only the paper so the focus ring and hit area stay rectangular. */
-    :global(html:not(.windows95)) .tag-pill::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      background: var(--paper, var(--brand-soft));
-      clip-path: polygon(
-        12px 0, 100% 0, 100% 100%, 12px 100%,
-        12px calc(100% - 4px), 8px calc(100% - 4px),
-        8px calc(100% - 8px), 4px calc(100% - 8px),
-        4px calc(100% - 12px), 0 calc(100% - 12px),
-        0 12px, 4px 12px, 4px 8px, 8px 8px, 8px 4px, 12px 4px
-      );
-    }
-
-    :global(html:not(.windows95)) .tag-pill::after {
-      content: "";
-      order: -1;
-      flex: none;
-      width: 0.625rem;
-      height: 0.625rem;
-      border: 2px solid currentColor;
-      border-radius: 50%;
-      background: var(--background);
-    }
-
-    :global(html:not(.windows95)) .tag-pill:is(:hover, :focus-visible)::after {
-      background: currentColor;
-    }
-  }
-
-  @media (forced-colors: active) {
-    .tag-pill { border: 1px solid LinkText; }
-  }
-</style>

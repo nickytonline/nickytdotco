@@ -64,11 +64,6 @@ html:not(.windows95) :is([data-site-header], main) {
 :root {
   --color-theme-feature-text: #fedb8b;
   --spark: #d90069;
-  --topic-ink: #13282c;
-  --topic-mcp: #76e6ca;
-  --topic-security: #ff91bf;
-  --topic-developertools: #ffda76;
-  --topic-opensource: #95caff;
   --brand: #006b62;
   --brand-hover: #00534d;
   --brand-solid: var(--brand);
