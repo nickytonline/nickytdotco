@@ -49,7 +49,7 @@ Use viewport breakpoints for page layout, navigation and the overall type scale.
 
 ## Topic links
 
-Use `Tag.astro` for topic links. Keep the rounded pill silhouette, a small decorative hash and a thin `border-border` outline. Reserve `border-brand-border` for hover. Use Barlow Condensed on featured topics and system UI with separated counts in dense tag lists. Keep the surface clear until hover or focus. Windows 95 retains its native bevel.
+Use `Tag.astro` for topic links. Match the `rounded-xs` corners of the thumbnails and keep a small decorative hash. Use Barlow Condensed and `border-foreground` for featured topics. Dense lists use system UI, a quieter `border-border` outline and separated counts. Keep the surface clear until hover or focus, then use `border-brand` and `bg-brand-soft`. Windows 95 retains its native bevel.
 
 ## Color Tokens
 

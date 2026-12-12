@@ -374,7 +374,7 @@ a:not([class]) {
   @apply underline-offset-4;
 }
 
-nav a[aria-current="page"]:not(.tag-pill),
+nav a[aria-current="page"]:not(.topic-link),
 a:not([class]):hover,
 a:not([class]):focus {
   @apply decoration-brand;
@@ -387,8 +387,8 @@ nav a:not([aria-current="page"]) {
   @apply no-underline;
 }
 
-nav a:not([aria-current="page"]):not(.tag-pill):hover,
-nav a:not([aria-current="page"]):not(.tag-pill):focus {
+nav a:not([aria-current="page"]):not(.topic-link):hover,
+nav a:not([aria-current="page"]):not(.topic-link):focus {
   @apply underline decoration-brand dark:decoration-brand decoration-4;
 }
 
@@ -776,7 +776,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   margin-left: auto;
 }
 
-.windows95 .tag-pill {
+.windows95 .topic-link {
   border-radius: 0;
   border: none;
   box-shadow: var(--win-border-status);
@@ -784,13 +784,13 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
   color: var(--foreground);
 }
 
-.windows95 .tag-pill:hover,
-.windows95 .tag-pill:focus-visible {
+.windows95 .topic-link:hover,
+.windows95 .topic-link:focus-visible {
   background: var(--win-navy);
   color: #ffffff;
 }
 
-.windows95 .tag-pill span:not(:first-child) {
+.windows95 .topic-link span:not(:first-child) {
   border-radius: 0;
   background: var(--win-light);
   color: var(--foreground);
@@ -1147,7 +1147,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
 /*
   Classic Win95 raised buttons.
   Cover <button>/<summary> and CTA-looking anchors (brand / secondary /
-  bordered inline-flex). Skip tag pills, the theme switcher, and
+  bordered inline-flex). Skip topic links, the theme switcher, and
   lite-youtube's full-bleed .lyt-playbtn (silver background would hide
   the poster thumbnail until click activates the iframe). Skip
   PhotoSwipe controls; they sit on the lightbox overlay.
@@ -1163,7 +1163,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     a.inline-flex.border-border,
     a.inline-flex.border-brand
   ):not(
-    .tag-pill,
+    .topic-link,
     .theme-switcher__trigger,
     .theme-switcher__option,
     .lyt-playbtn,
@@ -1189,7 +1189,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     a.inline-flex.border-border,
     a.inline-flex.border-brand
   ):not(
-    .tag-pill,
+    .topic-link,
     .theme-switcher__trigger,
     .theme-switcher__option,
     .lyt-playbtn,
@@ -1211,7 +1211,7 @@ nav a:not([aria-current="page"]):not(.tag-pill):focus {
     a.inline-flex.border-border,
     a.inline-flex.border-brand
   ):not(
-    .tag-pill,
+    .topic-link,
     .theme-switcher__trigger,
     .theme-switcher__option,
     .lyt-playbtn,

@@ -13,11 +13,13 @@ const slug = tag.toLowerCase().replace(/\s+/g, "");
 <a
   href={`/tags/${slug}/${featured ? "blog/" : ""}`}
   class:list={[
-    "tag-pill inline-flex max-w-full items-center gap-2 min-h-9 rounded-full border border-border px-3.5 font-medium text-foreground hover:border-brand-border hover:bg-brand-soft focus-visible:bg-brand-soft",
-    featured ? "font-heading text-base" : "text-sm",
+    "topic-link inline-flex min-h-9 max-w-full items-center gap-2 rounded-xs border px-2.5 text-foreground hover:border-brand hover:bg-brand-soft focus-visible:border-brand focus-visible:bg-brand-soft",
+    featured
+      ? "border-foreground font-heading text-base font-extrabold"
+      : "border-border text-sm font-medium",
   ]}
 >
-  <span class="wrap-anywhere"><span aria-hidden="true" class="mr-1 text-brand font-medium windows95:hidden">#</span>{label}</span>
+  <span class="wrap-anywhere"><span aria-hidden="true" class="mr-1 text-brand windows95:hidden">#</span>{label}</span>
   {count != null && (
     <span class="border-l border-brand-border pl-2 text-xs tabular-nums text-muted-foreground">
       {count}
