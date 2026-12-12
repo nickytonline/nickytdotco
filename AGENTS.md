@@ -66,6 +66,9 @@
 
 ## Design System & Styling
 
+- Before changing the UI, read the [design guide](.github/instructions/design-system.instructions.md). Establish hierarchy with typography, spacing and alignment first.
+- Add decoration or animation only when it serves a clear purpose. Ask what readers would lose if you removed it. If you cannot name a benefit, leave it out.
+- Respect `prefers-reduced-motion` and make sure feedback remains clear without motion.
 - Tailwind v4 theme tokens live in `src/styles/global.css` under `:root`, `.dark`, and `@theme inline`.
 - Prefer semantic color utilities: `bg-background`, `text-foreground`, `text-muted-foreground`, `bg-card`, `text-card-foreground`, `bg-secondary`, `text-secondary-foreground`, `bg-popover`, `text-popover-foreground`, `border-border`, `text-brand`, `bg-brand-solid`, `bg-brand-solid-hover`, `bg-brand-soft`, `border-brand`, `border-brand-border`, `text-destructive`, `text-warning-foreground`, and `bg-warning-soft`.
 - Full token-to-utility mapping (surfaces, text, borders/focus, brand, status, third-party) is kept in sync in `.github/instructions/design-system.instructions.md` — update both files together when tokens change.
