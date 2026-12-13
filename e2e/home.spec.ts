@@ -84,15 +84,15 @@ test.describe("home page", () => {
     await expect(
       startHere.getByRole("heading", {
         level: 3,
-        name: "Bring Your Stream Overlays to Life with Web Tech",
+        name: "Authorization After OAuth: Controlling Tools on Hosted MCP Servers You Don't Own",
       })
     ).toBeVisible();
     await expect(
       startHere.getByRole("heading", {
         level: 3,
-        name: /HTML Data Attributes/i,
+        name: "Bring Your Stream Overlays to Life with Web Tech",
       })
-    ).toBeVisible();
+    ).toHaveCount(0);
     await expect(
       startHere.getByRole("heading", {
         level: 3,
