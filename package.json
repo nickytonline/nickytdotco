@@ -36,7 +36,7 @@
     "@netlify/functions": "^6.2.0",
     "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
+    "@astrojs/sitemap": "^3.7.7",
     "@expressive-code/plugin-line-numbers": "^0.44.3",
     "@floating-ui/react": "^0.27.19",
     "@fontsource/barlow-condensed": "^5.3.1",
