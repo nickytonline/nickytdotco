@@ -35,14 +35,10 @@ const sortedPosts = allPosts.sort((a, b) => {
   return b.data.date.getTime() - a.data.date.getTime();
 });
 
-// Pick for variety here. Speaking has its own conference highlights.
-const webPost = sortedPosts.find(
-  (post) => post.id === "html-data-attributes-one-of-the-original-state-management-libraries",
-);
-
-const featuredPosts = webPost
-  ? [webPost]
-  : sortedPosts.filter((post) => post.data.featured).slice(0, 1);
+// Newest post flagged featured in EmDash.
+const featuredPosts = sortedPosts
+  .filter((post) => post.data.featured === true)
+  .slice(0, 1);
 
 const featuredPostIds = new Set(featuredPosts.map((p) => p.id));
 
@@ -57,7 +53,7 @@ const nowMs = now.getTime();
 
 const featuredTalks = [
   "open-prs-dont-merge-them-fine-grained-authorization-for-hosted-mcp-servers-github-universe-2026",
-  "bring-your-stream-overlays-to-life-with-web-tech-pixelpalooza-2025",
+  "authorization-after-oauth-controlling-tools-on-hosted-mcp-servers-you-dont-own-aaif-toronto-2026",
 ].flatMap((slug) => {
   const talk = allTalks.find((entry) => entry.id === slug);
 
