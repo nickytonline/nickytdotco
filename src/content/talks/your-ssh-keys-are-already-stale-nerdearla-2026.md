@@ -8,6 +8,7 @@ venue:
   location: "Ciudad Cultural Konex, Buenos Aires, Argentina"
 video:
   { "url": "https://www.youtube.com/watch?v=Rard1glAXVA", "type": "youtube" }
+slideDeck: "https://nerd2026.netlify.app/"
 tags: ["ssh", "security", "devops", "sre", "identity", "infrastructure"]
 featured: true
 ---
