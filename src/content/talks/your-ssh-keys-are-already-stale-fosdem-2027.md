@@ -30,4 +30,4 @@ We'll cover:
 
 Examples use Pomerium (Apache 2.0) as the identity-aware proxy.
 
-This one is on Saturday 30 January 2027, 16:30 to 16:50 CET (10:30 to 10:50 AM ET). FOSDEM is free and open to everyone. The session is on the [FOSDEM schedule](https://fosdem.org/2027/schedule/event/fosdem-2027-12842-your-ssh-keys-are-already-stale/).
+FOSDEM is free and open to everyone. The session is on the [FOSDEM schedule](https://fosdem.org/2027/schedule/event/fosdem-2027-12842-your-ssh-keys-are-already-stale/).
