@@ -1,3 +1,5 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <rect width="512" height="512" rx="64" ry="64" fill="#FF69B4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 3" shape-rendering="crispEdges">
+  <rect width="3" height="1" fill="#ffb529"/>
+  <rect y="1" width="3" height="1" fill="#ee3872"/>
+  <rect y="2" width="3" height="1" fill="#00aa9d"/>
 </svg>
