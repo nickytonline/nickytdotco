@@ -1,5 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 3" shape-rendering="crispEdges">
-  <rect width="3" height="1" fill="#ffb529"/>
-  <rect y="1" width="3" height="1" fill="#ee3872"/>
-  <rect y="2" width="3" height="1" fill="#00aa9d"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <rect width="96" height="32" fill="#ffb529" shape-rendering="crispEdges"/>
+  <rect y="32" width="96" height="32" fill="#ee3872" shape-rendering="crispEdges"/>
+  <rect y="64" width="96" height="32" fill="#00aa9d" shape-rendering="crispEdges"/>
+  <path fill="#211e39" d="M76 78H60L36 45V78H20V18H36L60 51V18H76Z"/>
 </svg>
