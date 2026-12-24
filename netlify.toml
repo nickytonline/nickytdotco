@@ -1298,6 +1298,12 @@ to = "/sitemap-index.xml"
 status = 301
 force = true
 
+[[redirects]]
+from = "/sitemap-talks.xml"
+to = "/talks-sitemap.xml"
+status = 301
+force = true
+
 # feed redirect
 [[redirects]]
 from = "/feed"
