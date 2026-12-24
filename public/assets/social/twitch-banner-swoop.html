@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Twitch banner, swoop</title>
+    <style>
+      /* 1200 x 480, exported at 2x. Background only: Twitch lays a card and the player over the middle. */
+      /* Colours copied from src/styles/global.css. */
+      :root {
+        --background: #fffaee;
+        --stripe-gold: #ffb529;
+        --stripe-pink: #ee3872;
+        --stripe-teal: #00aa9d;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      svg {
+        display: block;
+        background: var(--background);
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="1200"
+      height="480"
+      viewBox="0 0 1200 480"
+    >
+      <path
+        d="M -20 390 H 900 A 200 200 0 0 0 1100 190 V -20"
+        fill="none"
+        stroke="var(--stripe-gold)"
+        stroke-width="30.5"
+      />
+      <path
+        d="M -20 360 H 900 A 170 170 0 0 0 1070 190 V -20"
+        fill="none"
+        stroke="var(--stripe-pink)"
+        stroke-width="30.5"
+      />
+      <path
+        d="M -20 330 H 900 A 140 140 0 0 0 1040 190 V -20"
+        fill="none"
+        stroke="var(--stripe-teal)"
+        stroke-width="30.5"
+      />
+    </svg>
+  </body>
+</html>

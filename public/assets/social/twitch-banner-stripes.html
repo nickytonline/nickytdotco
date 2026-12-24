@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Twitch banner, stripes</title>
+    <style>
+      /* 1200 x 480, exported at 2x. Background only: Twitch lays a card and the player over the middle. */
+      /* Colours copied from src/styles/global.css. */
+      :root {
+        --background: #fffaee;
+        --stripe-gold: #ffb529;
+        --stripe-pink: #ee3872;
+        --stripe-teal: #00aa9d;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      .banner {
+        position: relative;
+        width: 1200px;
+        height: 480px;
+        overflow: hidden;
+        background: var(--background);
+      }
+      .stripes {
+        position: absolute;
+        top: 0;
+        height: 100%;
+        transform: skewX(-18deg);
+        background: linear-gradient(
+          to right,
+          var(--stripe-gold) 0 33.33%,
+          var(--stripe-pink) 33.33% 66.67%,
+          var(--stripe-teal) 66.67%
+        );
+      }
+      .left {
+        left: 45px;
+        width: 108px;
+      }
+      .right {
+        left: 915px;
+        width: 228px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="banner">
+      <div class="stripes left"></div>
+      <div class="stripes right"></div>
+    </div>
+  </body>
+</html>
