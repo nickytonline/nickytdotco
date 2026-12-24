@@ -13,6 +13,7 @@ import { getCollection } from "astro:content";
 import Tag from "@/components/Tag.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import { PortableText } from "astro-portabletext";
+import { emdashComponents } from "emdash/ui";
 import EmbedBlock from "../components/EmbedBlock.astro";
 import PortableTextCode from "../components/PortableTextCode.astro";
 import PortableTextImage from "../components/PortableTextImage.astro";
@@ -144,6 +145,7 @@ const postSocialImage =
             embed: EmbedBlock,
             image: PortableTextImage,
             code: PortableTextCode,
+            table: emdashComponents.type.table,
           },
         }}
       />

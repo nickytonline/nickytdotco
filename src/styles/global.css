@@ -1665,3 +1665,10 @@ nav[aria-label="main navigation"] .nav-link[aria-current]:focus-visible {
 [data-embed] {
   @apply my-4;
 }
+
+/* EmDash's Table.astro falls back to light grays. Point it at theme tokens. */
+.emdash-table-wrapper {
+  --color-border: var(--border);
+  --color-surface: var(--secondary);
+  --color-bg-subtle: var(--card);
+}

@@ -142,6 +142,27 @@ const astroConfig = {
         external: ["/pagefind/pagefind.js"],
       },
     },
+    ssr: {
+      // emdash/ui loads sanitize-html, a CommonJS package that require()s the
+      // ESM-only htmlparser2. AWS Lambda (Netlify Functions) runs Node with
+      // --no-experimental-require-module, so that throws ERR_REQUIRE_ESM and
+      // every blog post returns a 500. `astro dev` does not reproduce it.
+      // Bundle sanitize-html with all its transitive dependencies: Netlify's
+      // file tracing misses any that stay external, so they would not ship.
+      noExternal: [
+        "sanitize-html",
+        "htmlparser2",
+        "escape-string-regexp",
+        "is-plain-object",
+        "parse-srcset",
+        "postcss",
+        "nanoid",
+        "picocolors",
+        "source-map-js",
+        "launder",
+        "dayjs",
+      ],
+    },
   },
   server: {
     port: ENV.PORT,
