@@ -6,7 +6,7 @@ async function fixture() {
   const db = createClient({ url: ":memory:" });
   await db.execute(`CREATE TABLE ec_posts (
     slug TEXT, title TEXT, content TEXT, excerpt TEXT, description TEXT,
-    status TEXT, deleted_at TEXT, draft INTEGER, draft_revision_id TEXT
+    status TEXT, deleted_at TEXT, draft_revision_id TEXT
   )`);
 
   return db;
@@ -18,16 +18,18 @@ describe("loadSearchBlogPosts", () => {
 
     try {
       const content = [{ _type: "block", children: [{ text: "Live prose" }] }];
+      const expectedSlugs = Array.from({ length: 105 }, (_, i) => `post-${i}`);
 
-      for (let i = 0; i < 105; i++) {
+      for (const [i, slug] of expectedSlugs.entries()) {
         await db.execute({
-          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, 0, 'pending-draft')",
+          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, ?)",
           args: [
-            `post-${i}`,
+            slug,
             `Post ${i}`,
             JSON.stringify(content),
             "Excerpt",
             "Description",
+            i === 0 ? "pending-draft" : null,
           ],
         });
       }
@@ -42,12 +44,13 @@ describe("loadSearchBlogPosts", () => {
       await db.execute(
         "INSERT INTO ec_posts (slug, title, status, deleted_at) VALUES ('deleted', 'Deleted', 'published', '2026-10-18')"
       );
-      await db.execute(
-        "INSERT INTO ec_posts (slug, title, status, draft) VALUES ('hidden', 'Hidden', 'published', 1)"
-      );
+
       const posts = await loadSearchBlogPosts(db);
-      expect(posts).toHaveLength(105);
-      expect(posts[0]).toEqual({
+
+      expect(posts.map((post) => post.slug).sort()).toEqual(
+        expectedSlugs.sort()
+      );
+      expect(posts.find((post) => post.slug === "post-0")).toEqual({
         slug: "post-0",
         data: {
           title: "Post 0",

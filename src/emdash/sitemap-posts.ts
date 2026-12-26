@@ -25,7 +25,7 @@ export function renderBlogSitemap(
   const urls: SitemapUrl[] = [];
 
   for (const post of posts) {
-    if (post.data.draft === true || post.id.length === 0) continue;
+    if (post.id.length === 0) continue;
 
     urls.push({
       loc: blogPostCanonicalUrl(site, post.id),

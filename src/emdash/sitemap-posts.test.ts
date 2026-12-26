@@ -25,11 +25,10 @@ function post(
 }
 
 describe("renderBlogSitemap", () => {
-  it("lists every published post and skips drafts and blank slugs", () => {
+  it("lists every post from the blog listing except blank slugs", () => {
     const xml = renderBlogSitemap(
       [
         post("alpha", "2024-01-02T00:00:00.000Z"),
-        post("draft-post", "2024-03-01T00:00:00.000Z", { draft: true }),
         post("", "2024-04-01T00:00:00.000Z"),
         post("beta", "2025-06-07T08:09:10.000Z"),
       ],

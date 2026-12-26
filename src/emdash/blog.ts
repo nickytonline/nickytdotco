@@ -31,7 +31,6 @@ export interface BlogPostData {
   canonical_url?: string;
   /** Public DEV article URL. The Boost on DEV button renders only when this is set. */
   dev_to_url?: string;
-  draft?: boolean;
   reading_time_minutes?: number;
   series?: BlogSeries;
   featured?: boolean;
@@ -109,7 +108,6 @@ function mapData(data: EmDashPost, slug: string): BlogPostData {
       data.cover_image === null ? null : (asString(data.cover_image) ?? null),
     canonical_url: asString(data.canonical_url),
     dev_to_url: asString(data.dev_to_url),
-    draft: data.draft === true,
     reading_time_minutes: isNumber(data.reading_time_minutes)
       ? data.reading_time_minutes
       : undefined,
@@ -153,8 +151,8 @@ function mergeCacheHint(
   return merged;
 }
 
-/** Published posts from EmDash. Public queries omit drafts. */
-async function loadPosts(): Promise<{
+/** EmDash defaults public queries to published posts and handles previews. */
+export async function getBlogListing(): Promise<{
   posts: BlogPost[];
   cacheHint: BlogCacheHint;
 }> {
@@ -188,21 +186,6 @@ async function loadPosts(): Promise<{
   }
 
   throw new Error("Blog post query exceeded 2000 rows");
-}
-
-function visiblePosts(posts: BlogPost[]): BlogPost[] {
-  return import.meta.env.PROD
-    ? posts.filter((post) => post.data.draft !== true)
-    : posts;
-}
-
-export async function getBlogListing(): Promise<{
-  posts: BlogPost[];
-  cacheHint: BlogCacheHint;
-}> {
-  const loaded = await loadPosts();
-
-  return { posts: visiblePosts(loaded.posts), cacheHint: loaded.cacheHint };
 }
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
