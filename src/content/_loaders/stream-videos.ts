@@ -17,7 +17,7 @@ export interface StreamVideoInfo extends Record<string, unknown> {
 function getClient() {
   return createClient({
     url: ENV.EMDASH_TURSO_DATABASE_URL,
-    authToken: ENV.TURSO_AUTH_TOKEN,
+    authToken: ENV.EMDASH_TURSO_AUTH_TOKEN || ENV.TURSO_AUTH_TOKEN,
   });
 }
 
