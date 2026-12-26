@@ -22,6 +22,9 @@ import { embedPlugin } from "./src/emdash/embed-plugin.ts";
 const onNetlify = process.env.NETLIFY === "true";
 
 const emdashConfig = {
+  // Astro runs EmDash middleware during prerendering. Only the migration CLI
+  // should change the schema, never a build or a request to a preview.
+  migrations: { runtime: "check", dev: "check" },
   storage: blobs(),
   plugins: [embedPlugin()],
   siteUrl: resolveEmDashSiteUrl({
@@ -32,10 +35,21 @@ const emdashConfig = {
 };
 
 if (ENV.EMDASH_TURSO_DATABASE_URL) {
+  if (
+    process.env.CONTEXT === "deploy-preview" &&
+    !ENV.EMDASH_TURSO_AUTH_TOKEN
+  ) {
+    throw new Error(
+      "Deploy previews require a staging EMDASH_TURSO_AUTH_TOKEN"
+    );
+  }
+
   emdashConfig.database = libsql({
     url: ENV.EMDASH_TURSO_DATABASE_URL,
-    authToken: ENV.TURSO_AUTH_TOKEN,
-    migrationAuthTokenEnv: "TURSO_AUTH_TOKEN",
+    authToken: ENV.EMDASH_TURSO_AUTH_TOKEN || ENV.TURSO_AUTH_TOKEN,
+    migrationAuthTokenEnv: ENV.EMDASH_TURSO_AUTH_TOKEN
+      ? "EMDASH_TURSO_AUTH_TOKEN"
+      : "TURSO_AUTH_TOKEN",
   });
 }
 

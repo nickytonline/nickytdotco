@@ -48,6 +48,23 @@ vp run build
 vp run preview
 ```
 
+### EmDash databases and upgrades
+
+Netlify deploy previews share a staging copy of the EmDash database. Set
+`EMDASH_TURSO_DATABASE_URL` and a database-specific `EMDASH_TURSO_AUTH_TOKEN`
+for the `deploy-preview` context in both builds and functions. Keep
+`TURSO_AUTH_TOKEN` for the stream schedule. Production and local development
+use it for EmDash too unless an EmDash token is configured.
+
+The app checks for pending migrations at startup, including during Astro
+prerendering. Before upgrading a database, follow the
+[EmDash backup guide](https://docs.emdashcms.com/guides/backups/) and the
+release instructions in `.emdash/UPGRADE.md`. Test staging first. For each
+target, generate the manifest with `vp run astro sync`, inspect it with
+`npx varlock run -- emdash migrate --status`, and confirm the database before
+running `npx varlock run -- emdash migrate`. Verify the result with
+`npx varlock run -- emdash migrate --check` before deploying.
+
 ## Styling
 
 - Tailwind v4 is configured in `tailwind.config.cjs` and `postcss.config.cjs`.
