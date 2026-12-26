@@ -18,29 +18,25 @@ export async function loadSearchBlogPosts(
   // EmDash stores the live field values on ec_posts, including when a published
   // post has a pending draft revision. Match its public loader's status and
   // soft-delete filters; never read the draft revision snapshot.
-  const result = await db.execute(
-    "SELECT * FROM ec_posts WHERE status = 'published' AND deleted_at IS NULL"
-  );
+  const result = await db.execute(`
+    SELECT slug, title, excerpt, description, content
+    FROM ec_posts
+    WHERE status = 'published' AND deleted_at IS NULL
+  `);
 
-  return result.rows.flatMap((row) => {
-    if (row.draft === 1) return [];
-
+  return result.rows.map((row) => {
     if (!isString(row.slug) || !isString(row.title)) {
       throw new Error("Published EmDash post is missing its slug or title.");
     }
 
-    return [
-      {
-        slug: row.slug,
-        data: {
-          title: row.title,
-          excerpt: isString(row.excerpt) ? row.excerpt : undefined,
-          description: isString(row.description) ? row.description : undefined,
-          content: isString(row.content)
-            ? JSON.parse(row.content)
-            : row.content,
-        },
+    return {
+      slug: row.slug,
+      data: {
+        title: row.title,
+        excerpt: isString(row.excerpt) ? row.excerpt : undefined,
+        description: isString(row.description) ? row.description : undefined,
+        content: isString(row.content) ? JSON.parse(row.content) : row.content,
       },
-    ];
+    };
   });
 }

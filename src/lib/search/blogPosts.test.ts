@@ -2,11 +2,12 @@ import { createClient } from "@libsql/client";
 import { describe, expect, it } from "vitest";
 import { loadSearchBlogPosts } from "./blogPosts.ts";
 
-async function fixture() {
+async function fixture(withLegacyDraft = false) {
   const db = createClient({ url: ":memory:" });
   await db.execute(`CREATE TABLE ec_posts (
     slug TEXT, title TEXT, content TEXT, excerpt TEXT, description TEXT,
-    status TEXT, deleted_at TEXT, draft INTEGER, draft_revision_id TEXT
+    status TEXT, deleted_at TEXT, draft_revision_id TEXT
+    ${withLegacyDraft ? ", draft INTEGER" : ""}
   )`);
 
   return db;
@@ -21,7 +22,7 @@ describe("loadSearchBlogPosts", () => {
 
       for (let i = 0; i < 105; i++) {
         await db.execute({
-          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, 0, 'pending-draft')",
+          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, 'pending-draft')",
           args: [
             `post-${i}`,
             `Post ${i}`,
@@ -42,9 +43,6 @@ describe("loadSearchBlogPosts", () => {
       await db.execute(
         "INSERT INTO ec_posts (slug, title, status, deleted_at) VALUES ('deleted', 'Deleted', 'published', '2026-10-18')"
       );
-      await db.execute(
-        "INSERT INTO ec_posts (slug, title, status, draft) VALUES ('hidden', 'Hidden', 'published', 1)"
-      );
       const posts = await loadSearchBlogPosts(db);
       expect(posts).toHaveLength(105);
       expect(posts[0]).toEqual({
@@ -56,6 +54,24 @@ describe("loadSearchBlogPosts", () => {
           description: "Description",
         },
       });
+    } finally {
+      db.close();
+    }
+  });
+
+  it("uses native status when the legacy draft flag disagrees", async () => {
+    const db = await fixture(true);
+
+    try {
+      await db.execute(`
+        INSERT INTO ec_posts (slug, title, status, draft) VALUES
+          ('live', 'Live', 'published', 1),
+          ('unpublished', 'Unpublished', 'draft', 0)
+      `);
+
+      const posts = await loadSearchBlogPosts(db);
+
+      expect(posts.map((post) => post.slug)).toEqual(["live"]);
     } finally {
       db.close();
     }

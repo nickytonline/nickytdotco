@@ -11,7 +11,7 @@ import {
 const slug = Astro.params.slug ?? "";
 const result = slug ? await getBlogPostResult(slug) : undefined;
 
-if (!result?.post || (import.meta.env.PROD && result.post.data.draft)) {
+if (!result?.post) {
   return new Response(null, { status: 404 });
 }
 
