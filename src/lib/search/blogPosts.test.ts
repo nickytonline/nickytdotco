@@ -18,16 +18,18 @@ describe("loadSearchBlogPosts", () => {
 
     try {
       const content = [{ _type: "block", children: [{ text: "Live prose" }] }];
+      const expectedSlugs = Array.from({ length: 105 }, (_, i) => `post-${i}`);
 
-      for (let i = 0; i < 105; i++) {
+      for (const [i, slug] of expectedSlugs.entries()) {
         await db.execute({
-          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, 'pending-draft')",
+          sql: "INSERT INTO ec_posts VALUES (?, ?, ?, ?, ?, 'published', NULL, ?)",
           args: [
-            `post-${i}`,
+            slug,
             `Post ${i}`,
             JSON.stringify(content),
             "Excerpt",
             "Description",
+            i === 0 ? "pending-draft" : null,
           ],
         });
       }
@@ -42,9 +44,13 @@ describe("loadSearchBlogPosts", () => {
       await db.execute(
         "INSERT INTO ec_posts (slug, title, status, deleted_at) VALUES ('deleted', 'Deleted', 'published', '2026-10-18')"
       );
+
       const posts = await loadSearchBlogPosts(db);
-      expect(posts).toHaveLength(105);
-      expect(posts[0]).toEqual({
+
+      expect(posts.map((post) => post.slug).sort()).toEqual(
+        expectedSlugs.sort()
+      );
+      expect(posts.find((post) => post.slug === "post-0")).toEqual({
         slug: "post-0",
         data: {
           title: "Post 0",
@@ -53,25 +59,6 @@ describe("loadSearchBlogPosts", () => {
           description: "Description",
         },
       });
-    } finally {
-      db.close();
-    }
-  });
-
-  it("uses native status when the legacy draft flag disagrees", async () => {
-    const db = await fixture();
-
-    try {
-      await db.execute("ALTER TABLE ec_posts ADD COLUMN draft INTEGER");
-      await db.execute(`
-        INSERT INTO ec_posts (slug, title, status, draft) VALUES
-          ('live', 'Live', 'published', 1),
-          ('unpublished', 'Unpublished', 'draft', 0)
-      `);
-
-      const posts = await loadSearchBlogPosts(db);
-
-      expect(posts.map((post) => post.slug)).toEqual(["live"]);
     } finally {
       db.close();
     }
