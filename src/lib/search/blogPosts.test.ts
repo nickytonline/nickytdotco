@@ -2,12 +2,11 @@ import { createClient } from "@libsql/client";
 import { describe, expect, it } from "vitest";
 import { loadSearchBlogPosts } from "./blogPosts.ts";
 
-async function fixture(withLegacyDraft = false) {
+async function fixture() {
   const db = createClient({ url: ":memory:" });
   await db.execute(`CREATE TABLE ec_posts (
     slug TEXT, title TEXT, content TEXT, excerpt TEXT, description TEXT,
     status TEXT, deleted_at TEXT, draft_revision_id TEXT
-    ${withLegacyDraft ? ", draft INTEGER" : ""}
   )`);
 
   return db;
@@ -60,9 +59,10 @@ describe("loadSearchBlogPosts", () => {
   });
 
   it("uses native status when the legacy draft flag disagrees", async () => {
-    const db = await fixture(true);
+    const db = await fixture();
 
     try {
+      await db.execute("ALTER TABLE ec_posts ADD COLUMN draft INTEGER");
       await db.execute(`
         INSERT INTO ec_posts (slug, title, status, draft) VALUES
           ('live', 'Live', 'published', 1),
