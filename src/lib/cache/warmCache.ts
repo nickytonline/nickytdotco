@@ -21,8 +21,10 @@ const FEATURE_PATHS = ["/", "/blog/", "/watch/", "/speaking/", "/mcp/"];
 /** Lists every post and video with the date it was published. */
 const FEED_PATH = "/feed.xml";
 
-/** Lists every talk with the date it was given. */
-const TALKS_SITEMAP_PATH = "/sitemap-talks.xml";
+/** Lists every talk, newest first. */
+const TALKS_PATH = "/talks/";
+
+const RECENT_TALKS = 10;
 
 const RECENT_MONTHS = 6;
 
@@ -65,18 +67,25 @@ export function featuredPaths(html: string): string[] {
   );
 }
 
-/** Pages in an RSS feed or sitemap dated on or after `since`. */
-export function recentPaths(xml: string, since: Date): string[] {
-  return [...xml.matchAll(/<(item|url)>([\s\S]*?)<\/\1>/g)].flatMap(
-    ([, , entry]) => {
-      const link = entry.match(/<(?:link|loc)>([^<]+)</)?.[1];
-      const date = entry.match(/<(?:pubDate|lastmod)>([^<]+)</)?.[1];
-
-      return link && date && new Date(date) >= since
-        ? [new URL(link).pathname]
-        : [];
-    }
+/** The newest talks linked from the talks page. */
+export function newestTalkPaths(html: string): string[] {
+  const talks = featuredPaths(html).filter((path) =>
+    /^\/talks\/[^/]+\/$/.test(path)
   );
+
+  return [...new Set(talks)].slice(0, RECENT_TALKS);
+}
+
+/** Pages in an RSS feed published on or after `since`. */
+export function recentPaths(xml: string, since: Date): string[] {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].flatMap(([, entry]) => {
+    const link = entry.match(/<link>([^<]+)</)?.[1];
+    const date = entry.match(/<pubDate>([^<]+)</)?.[1];
+
+    return link && date && new Date(date) >= since
+      ? [new URL(link).pathname]
+      : [];
+  });
 }
 
 function recentSince(now: Date): Date {
@@ -87,8 +96,8 @@ function recentSince(now: Date): Date {
 }
 
 /**
- * Main pages first, then the content they feature, then anything else from
- * the last six months. Reading the live pages keeps the list in step with
+ * Main pages first, then the content they feature, then posts and videos from
+ * the last six months and the newest talks. Reading the live pages keeps the list in step with
  * what the site features and publishes.
  */
 export async function collectWarmPaths(
@@ -114,12 +123,11 @@ export async function collectWarmPaths(
   };
 
   const since = recentSince(now);
-  const recent = (xml: string) => recentPaths(xml, since);
 
   const found = await Promise.all([
     ...FEATURE_PATHS.map((path) => read(path, featuredPaths)),
-    read(FEED_PATH, recent),
-    read(TALKS_SITEMAP_PATH, recent),
+    read(FEED_PATH, (xml) => recentPaths(xml, since)),
+    read(TALKS_PATH, newestTalkPaths),
   ]);
 
   return [...new Set([...KEY_PATHS, ...found.flat()])];

@@ -66,6 +66,24 @@ if (ENV.EMDASH_TURSO_DATABASE_URL) {
   });
 }
 
+/**
+ * EmDash only writes trailing slashes in its sitemaps when the Astro config
+ * says "always". Setting that for the whole site makes API routes without a
+ * slash return 404, including the ones EmDash's admin calls, so only EmDash
+ * sees it. Pages get their slash from netlify/edge-functions/trailing-slash.ts.
+ */
+function withTrailingSlashUrls(integration) {
+  const setup = integration.hooks["astro:config:setup"];
+
+  integration.hooks["astro:config:setup"] = (options) =>
+    setup({
+      ...options,
+      config: { ...options.config, trailingSlash: "always" },
+    });
+
+  return integration;
+}
+
 // https://astro.build/config
 const astroConfig = {
   output: "static",
@@ -122,9 +140,6 @@ const astroConfig = {
         const path = String(page).split("?")[0].replace(/\/$/, "");
 
         return (
-          !path.endsWith("/sitemap-posts.xml") &&
-          !path.endsWith("/sitemap-talks.xml") &&
-          !path.endsWith("/videos-sitemap.xml") &&
           !path.endsWith("/tags-sitemap.xml") &&
           !path.endsWith("/sitemap.xml") &&
           // /cms/ is a legacy redirect to /blog/
@@ -132,13 +147,15 @@ const astroConfig = {
         );
       },
       customSitemaps: [
+        // EmDash serves these for collections with SEO turned on.
         "https://www.nickyt.co/sitemap-posts.xml",
         "https://www.nickyt.co/sitemap-talks.xml",
-        "https://www.nickyt.co/videos-sitemap.xml",
+        "https://www.nickyt.co/sitemap-guests.xml",
+        "https://www.nickyt.co/sitemap-livestreams.xml",
         "https://www.nickyt.co/tags-sitemap.xml",
       ],
     }),
-    emdash(emdashConfig),
+    withTrailingSlashUrls(emdash(emdashConfig)),
   ],
   markdown: {
     processor: unified({

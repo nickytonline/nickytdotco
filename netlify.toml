@@ -1309,6 +1309,13 @@ to = "/sitemap-talks.xml"
 status = 301
 force = true
 
+# EmDash names each sitemap after its collection.
+[[redirects]]
+from = "/videos-sitemap.xml"
+to = "/sitemap-livestreams.xml"
+status = 301
+force = true
+
 # feed redirect
 [[redirects]]
 from = "/feed"
