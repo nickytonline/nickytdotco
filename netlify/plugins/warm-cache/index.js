@@ -10,7 +10,7 @@ const DEPLOY_WARM_BUDGET_MS = 45_000;
 
 /**
  * A deploy empties Netlify's cache. Once the deploy is live, request the
- * main pages and featured content so visitors don't wait on a cold function.
+ * main pages, featured and recent content so visitors don't wait on a cold function.
  */
 export async function onSuccess() {
   const origin = resolveEmDashSiteUrl({

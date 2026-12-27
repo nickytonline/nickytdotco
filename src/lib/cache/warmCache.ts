@@ -16,6 +16,14 @@ export const KEY_PATHS = [
 /** Main pages that link to featured and recent content. */
 const FEATURE_PATHS = ["/", "/blog/", "/watch/", "/speaking/", "/mcp/"];
 
+/** Lists every post and video with the date it was published. */
+const FEED_PATH = "/feed.xml";
+
+/** Lists every talk with the date it was given. */
+const TALKS_SITEMAP_PATH = "/talks-sitemap.xml";
+
+const RECENT_MONTHS = 6;
+
 /** Marks where a page stops featuring content and starts listing all of it. */
 const ARCHIVE_MARKER = "data-full-archive";
 
@@ -55,21 +63,47 @@ export function featuredPaths(html: string): string[] {
   );
 }
 
+/** Pages in an RSS feed or sitemap dated on or after `since`. */
+export function recentPaths(xml: string, since: Date): string[] {
+  return [...xml.matchAll(/<(item|url)>([\s\S]*?)<\/\1>/g)].flatMap(
+    ([, , entry]) => {
+      const link = entry.match(/<(?:link|loc)>([^<]+)</)?.[1];
+      const date = entry.match(/<(?:pubDate|lastmod)>([^<]+)</)?.[1];
+
+      return link && date && new Date(date) >= since
+        ? [new URL(link).pathname]
+        : [];
+    }
+  );
+}
+
+function recentSince(now: Date): Date {
+  const since = new Date(now);
+  since.setUTCMonth(since.getUTCMonth() - RECENT_MONTHS);
+
+  return since;
+}
+
 /**
- * Main pages first, then the content they feature. Reading the live pages
- * keeps the list in step with what the site features.
+ * Main pages first, then the content they feature, then anything else from
+ * the last six months. Reading the live pages keeps the list in step with
+ * what the site features and publishes.
  */
 export async function collectWarmPaths(
   origin: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  now: Date = new Date()
 ): Promise<string[]> {
-  const read = async (path: string): Promise<string[]> => {
+  const read = async (
+    path: string,
+    toPaths: (body: string) => string[]
+  ): Promise<string[]> => {
     try {
       const response = await fetchImpl(new URL(path, origin), {
         headers: { "user-agent": USER_AGENT },
       });
 
-      return response.ok ? featuredPaths(await response.text()) : [];
+      return response.ok ? toPaths(await response.text()) : [];
     } catch (error) {
       console.error(`[warm-cache] Could not read ${path}:`, error);
 
@@ -77,9 +111,16 @@ export async function collectWarmPaths(
     }
   };
 
-  const linked = await Promise.all(FEATURE_PATHS.map(read));
+  const since = recentSince(now);
+  const recent = (xml: string) => recentPaths(xml, since);
 
-  return [...new Set([...KEY_PATHS, ...linked.flat()])];
+  const found = await Promise.all([
+    ...FEATURE_PATHS.map((path) => read(path, featuredPaths)),
+    read(FEED_PATH, recent),
+    read(TALKS_SITEMAP_PATH, recent),
+  ]);
+
+  return [...new Set([...KEY_PATHS, ...found.flat()])];
 }
 
 /**
