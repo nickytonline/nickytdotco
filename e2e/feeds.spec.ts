@@ -31,96 +31,68 @@ test.describe("machine-readable endpoints", () => {
     expect(await sitemap.text()).toContain("<urlset");
   });
 
-  test("sitemap lists every published blog post", async ({ request }) => {
-    const index = await request.get("/sitemap-index.xml");
-    expect(index.ok()).toBeTruthy();
-    expect(await index.text()).toContain(
-      "https://www.nickyt.co/sitemap-posts.xml"
-    );
+  // EmDash renders these. Its URLs only end in a slash because of
+  // withTrailingSlashUrls in astro.config.mjs, and a collection is only listed
+  // while SEO is turned on for it in the admin.
+  for (const { collection, path } of [
+    { collection: "posts", path: "blog" },
+    { collection: "talks", path: "talks" },
+    { collection: "guests", path: "guests" },
+    { collection: "livestreams", path: "videos" },
+  ]) {
+    test(`the ${collection} sitemap lists pages with a trailing slash`, async ({
+      request,
+    }) => {
+      const index = await request.get("/sitemap-index.xml");
+      expect(await index.text()).toContain(
+        `https://www.nickyt.co/sitemap-${collection}.xml`
+      );
 
-    const [blog, postsSitemap] = await Promise.all([
-      request.get("/blog"),
-      request.get("/sitemap-posts.xml"),
-    ]);
+      const sitemap = await request.get(`/sitemap-${collection}.xml`);
+      expect(sitemap.ok()).toBeTruthy();
+      expect(sitemap.headers()["content-type"]).toContain("xml");
 
-    expect(blog.ok()).toBeTruthy();
-    expect(postsSitemap.ok()).toBeTruthy();
-    expect(postsSitemap.headers()["content-type"]).toContain("xml");
+      // Deploy previews list their own host.
+      const paths = [
+        ...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+      ].map((match) => new URL(match[1]).pathname);
 
-    const linked = new Set(
-      [...(await blog.text()).matchAll(/href="\/blog\/([a-z0-9-]+)\/?"/g)].map(
-        (match) => match[1]
-      )
-    );
-    const xml = await postsSitemap.text();
-    const listed = new Set(
-      [
-        ...xml.matchAll(
-          /<loc>https:\/\/www\.nickyt\.co\/blog\/([^<]+)<\/loc>/g
+      expect(paths.length).toBeGreaterThan(0);
+      expect(
+        paths.filter(
+          (pathname) => !new RegExp(`^/${path}/[^/]+/$`).test(pathname)
+        )
+      ).toEqual([]);
+
+      // Guests have no page that lists them all.
+      if (collection === "guests") return;
+
+      const listing = await request.get(`/${path}/`);
+      expect(listing.ok()).toBeTruthy();
+
+      const linked = [
+        ...(await listing.text()).matchAll(
+          new RegExp(`href="(/${path}/[a-z0-9-]+)/?"`, "g")
         ),
-      ].map((match) => match[1].replace(/\/$/, ""))
-    );
+      ].map((match) => `${match[1]}/`);
 
-    expect(listed.size).toBeGreaterThan(0);
-    expect(listed).toEqual(linked);
-    expect(xml).toContain("<lastmod>");
-    expect(xml).toMatch(
-      /<loc>https:\/\/www\.nickyt\.co\/blog\/[a-z0-9-]+\/<\/loc>/
-    );
-  });
-
-  test("sitemap lists every talk with a trailing slash", async ({
-    request,
-  }) => {
-    const index = await request.get("/sitemap-index.xml");
-    expect(index.ok()).toBeTruthy();
-    expect(await index.text()).toContain(
-      "https://www.nickyt.co/sitemap-talks.xml"
-    );
-
-    const [talks, talksSitemap] = await Promise.all([
-      request.get("/talks"),
-      request.get("/sitemap-talks.xml"),
-    ]);
-
-    expect(talks.ok()).toBeTruthy();
-    expect(talksSitemap.ok()).toBeTruthy();
-    expect(talksSitemap.headers()["content-type"]).toContain("xml");
-
-    const linked = new Set(
-      [
-        ...(await talks.text()).matchAll(/href="\/talks\/([a-z0-9-]+)\/?"/g),
-      ].map((match) => match[1])
-    );
-    const xml = await talksSitemap.text();
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-      (match) => match[1]
-    );
-    const listed = new Set(
-      locs.map((loc) => loc.replace(/\/$/, "").split("/").pop() ?? "")
-    );
-
-    expect(listed.size).toBeGreaterThan(0);
-    expect(listed).toEqual(linked);
-    expect(xml).toContain("<lastmod>");
-    expect(locs.every((loc) => loc.endsWith("/"))).toBe(true);
-    expect(xml).toMatch(
-      /<loc>https:\/\/www\.nickyt\.co\/talks\/[a-z0-9-]+\/<\/loc>/
-    );
-    expect(xml).not.toMatch(
-      /<loc>https:\/\/www\.nickyt\.co\/talks\/[a-z0-9-]+<\/loc>/
-    );
-  });
-
-  test("the old talks sitemap redirects to the new one", async ({
-    request,
-  }) => {
-    const response = await request.get("/talks-sitemap.xml", {
-      maxRedirects: 0,
+      expect(new Set(paths)).toEqual(new Set(linked));
     });
-    expect(response.status()).toBe(301);
-    expect(response.headers()["location"]).toMatch(/\/sitemap-talks\.xml$/);
-  });
+  }
+
+  for (const { from, to } of [
+    { from: "/talks-sitemap.xml", to: "/sitemap-talks.xml" },
+    { from: "/videos-sitemap.xml", to: "/sitemap-livestreams.xml" },
+  ]) {
+    test(`${from} redirects to ${to}`, async ({ request }) => {
+      const response = await request.get(from, { maxRedirects: 0 });
+
+      expect(response.status()).toBe(301);
+      expect(
+        new URL(response.headers()["location"], "https://x").pathname
+      ).toBe(to);
+    });
+  }
 
   test("sitemap.xml redirects to the sitemap index", async ({ request }) => {
     const response = await request.get("/sitemap.xml", { maxRedirects: 0 });

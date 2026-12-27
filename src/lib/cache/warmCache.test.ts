@@ -4,6 +4,7 @@ import {
   collectWarmPaths,
   featuredPaths,
   KEY_PATHS,
+  newestTalkPaths,
   recentPaths,
   warmPaths,
 } from "./warmCache";
@@ -53,40 +54,53 @@ describe("recentPaths", () => {
 
     expect(recentPaths(xml, since)).toEqual(["/blog/new/"]);
   });
+});
 
-  it("keeps sitemap pages since the date and skips undated ones", () => {
-    const xml = `
-      <url><loc>https://www.nickyt.co/talks/new/</loc>
-        <lastmod>2026-11-26T23:00:00.000Z</lastmod></url>
-      <url><loc>https://www.nickyt.co/talks/old/</loc>
-        <lastmod>2024-02-21T00:00:00.000Z</lastmod></url>
-      <url><loc>https://www.nickyt.co/talks/undated/</loc></url>`;
+describe("newestTalkPaths", () => {
+  it("keeps the first ten talks, once each", () => {
+    const links = Array.from(
+      { length: 12 },
+      (_, index) =>
+        `<a href="/talks/talk-${index}/"></a><a href="/talks/talk-${index}/"></a>`
+    );
 
-    expect(recentPaths(xml, since)).toEqual(["/talks/new/"]);
+    const paths = newestTalkPaths(
+      `<a href="/talks/"></a><a href="/tags/talks/"></a>${links.join("")}`
+    );
+
+    expect(paths).toEqual(
+      Array.from({ length: 10 }, (_, index) => `/talks/talk-${index}/`)
+    );
   });
 });
 
 describe("collectWarmPaths", () => {
-  it("adds content from the last six months after featured content", async () => {
-    const entry = (path: string, date: string) =>
-      `<url><loc>https://www.nickyt.co${path}</loc><lastmod>${date}</lastmod></url>`;
+  it("adds recent posts and the newest talks after featured content", async () => {
+    const item = (path: string, date: string) =>
+      `<item><link>https://www.nickyt.co${path}</link><pubDate>${date}</pubDate></item>`;
+
+    const bodies = new Map([
+      ["/", '<a href="/blog/featured/"></a>'],
+      [
+        "/feed.xml",
+        item("/blog/recent/", "Wed, 01 Jul 2026 00:00:00 GMT") +
+          item("/blog/old/", "Mon, 01 Jun 2026 00:00:00 GMT"),
+      ],
+      ["/talks/", '<a href="/talks/newest/"></a>'],
+    ]);
 
     const paths = await collectWarmPaths(
       ORIGIN,
-      fakeFetch((path) => {
-        if (path === "/") return new Response('<a href="/blog/featured/"></a>');
-
-        return new Response(
-          path === "/sitemap-talks.xml"
-            ? entry("/talks/recent/", "2026-07-01T00:00:00Z") +
-                entry("/talks/old/", "2026-06-01T00:00:00Z")
-            : ""
-        );
-      }),
+      fakeFetch((path) => new Response(bodies.get(path) ?? "")),
       new Date("2026-12-27T12:00:00Z")
     );
 
-    expect(paths).toEqual([...KEY_PATHS, "/blog/featured/", "/talks/recent/"]);
+    expect(paths).toEqual([
+      ...KEY_PATHS,
+      "/blog/featured/",
+      "/blog/recent/",
+      "/talks/newest/",
+    ]);
   });
 
   it("lists main pages first, then what they feature, once each", async () => {
