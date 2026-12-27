@@ -8,6 +8,7 @@ import {
 
 interface StorageConfig {
   store?: unknown;
+  fallbackStore?: unknown;
   baseUrl?: unknown;
   localDirectory?: unknown;
 }
@@ -184,11 +185,14 @@ function metadataOf<MetadataValue>(value: MetadataValue): BlobMetadata {
 
 /**
  * EmDash storage backed by a site-wide Netlify Blobs store.
+ * Files missing from it are read from `fallbackStore` when one is set. That
+ * store is never written to, listed or deleted from.
  * Blobs has no signed upload URL, so `getSignedUploadUrl` throws
  * `NOT_SUPPORTED` and the admin uploads through the API instead.
  */
 export class NetlifyBlobsStorage implements Storage {
   private storeName: string;
+  private fallbackStoreName: string;
   private baseUrl: string;
   private openStore: (name: string) => Store;
 
@@ -197,6 +201,7 @@ export class NetlifyBlobsStorage implements Storage {
     openStore: (name: string) => Store = (name) => getStore(name)
   ) {
     this.storeName = stringConfig(config, "store", "emdash-media");
+    this.fallbackStoreName = stringConfig(config, "fallbackStore", "");
     this.baseUrl = stringConfig(
       config,
       "baseUrl",
@@ -207,6 +212,23 @@ export class NetlifyBlobsStorage implements Storage {
 
   private store(): Store {
     return this.openStore(this.storeName);
+  }
+
+  /** Stores to read from, in order. */
+  private readStores(): Store[] {
+    return this.fallbackStoreName
+      ? [this.store(), this.openStore(this.fallbackStoreName)]
+      : [this.store()];
+  }
+
+  private async readBlob(key: string) {
+    for (const store of this.readStores()) {
+      const entry = await store.getWithMetadata(key, { type: "arrayBuffer" });
+
+      if (entry?.data) return entry;
+    }
+
+    return null;
   }
 
   getPublicUrl(key: string): string {
@@ -253,9 +275,7 @@ export class NetlifyBlobsStorage implements Storage {
     options: DownloadOptions = {}
   ): Promise<DownloadResult> {
     try {
-      const entry = await this.store().getWithMetadata(key, {
-        type: "arrayBuffer",
-      });
+      const entry = await this.readBlob(key);
 
       if (!entry?.data)
         throw new StorageError(`File not found: ${key}`, "NOT_FOUND");
@@ -315,9 +335,11 @@ export class NetlifyBlobsStorage implements Storage {
 
   async exists(key: string): Promise<boolean> {
     try {
-      const metadata = await this.store().getMetadata(key);
+      for (const store of this.readStores()) {
+        if ((await store.getMetadata(key)) !== null) return true;
+      }
 
-      return metadata !== null;
+      return false;
     } catch {
       return false;
     }

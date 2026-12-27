@@ -13,6 +13,12 @@ export interface StorageDescriptor {
 export interface NetlifyBlobsStorageConfig {
   /** Netlify Blobs store name. Defaults to `emdash-media`. */
   store?: string;
+  /**
+   * Store to read files from when `store` does not have them. It is never
+   * written to or deleted from, so a preview can show production media
+   * without being able to change it.
+   */
+  fallbackStore?: string;
   /** Public URL prefix. EmDash serves bytes from this path. */
   baseUrl?: string;
   /**
@@ -44,6 +50,7 @@ export function blobs(
     entrypoint: storageEntrypoint,
     config: {
       store: config.store ?? "emdash-media",
+      fallbackStore: config.fallbackStore,
       baseUrl: config.baseUrl ?? "/_emdash/api/media/file",
       localDirectory: config.localDirectory ?? ".emdash/uploads",
     },
