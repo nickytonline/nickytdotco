@@ -20,6 +20,7 @@ import { blobs } from "./packages/emdash-netlify/src/index.ts";
 import { resolveEmDashSiteUrl } from "./packages/emdash-netlify/src/site-url.ts";
 import { embedPlugin } from "./src/emdash/embed-plugin.ts";
 import { GUEST_AVATAR_HOSTS } from "./src/emdash/guest-avatar.ts";
+import { guestAvatarPlugin } from "./src/emdash/guest-avatar-plugin.ts";
 
 const onNetlify = process.env.NETLIFY === "true";
 
@@ -34,7 +35,7 @@ const emdashConfig = {
   storage: isDeployPreview
     ? blobs({ store: "emdash-media-preview", fallbackStore: "emdash-media" })
     : blobs(),
-  plugins: [embedPlugin()],
+  plugins: [embedPlugin(), guestAvatarPlugin()],
   // Cached pages are the same for everyone, so load the edit button in the
   // browser instead of rendering it into the page for signed-in editors.
   toolbar: "client",
