@@ -69,7 +69,7 @@ const hasSocials = Boolean(
     guest.website,
 );
 
-const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
+const episodeLabel = episodes.length === 1 ? "livestream" : "livestreams";
 ---
 
 <Layout
@@ -90,9 +90,9 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
   />
 
   <article>
-    <header class="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
+    <header class="flex flex-col items-start gap-5 sm:flex-row sm:gap-6">
       <GuestAvatar src={guest.avatarUrl} />
-      <div class="min-w-0">
+      <div class="min-w-0 sm:-mt-2">
         <h1
           class="text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-tight text-balance"
         >
@@ -102,6 +102,13 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
           guest.role && (
             <p class="mt-2 text-lg text-muted-foreground text-pretty">
               {guest.role}
+            </p>
+          )
+        }
+        {
+          episodes.length > 0 && (
+            <p class="mt-2 text-base text-muted-foreground">
+              {episodes.length} {episodeLabel}
             </p>
           )
         }
@@ -126,13 +133,10 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
     <section class="mt-10" aria-labelledby="guest-episodes-heading">
       <h2
         id="guest-episodes-heading"
-        class="text-lg font-semibold text-foreground"
+        class="text-2xl font-semibold text-foreground"
       >
         Livestreams
       </h2>
-      <p class="mt-1 text-sm text-muted-foreground">
-        {episodes.length} {episodeLabel}
-      </p>
 
       {
         episodes.length === 0 ? (
@@ -151,23 +155,23 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
 
               return (
                 <li class="py-4">
-                  <div class="flex items-center gap-5">
+                  <div class="flex items-center gap-6">
                     {thumbnailUrl && (
                       <a
                         href={`/videos/${episode.slug}/`}
-                        class="hidden sm:block shrink-0 rounded-lg overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow"
+                        class="card-thumbnail hidden w-40 sm:block lg:w-48"
                         aria-hidden="true"
                         tabindex="-1"
                       >
                         <Image
                           src={thumbnailUrl}
                           alt=""
-                          width={160}
-                          height={90}
+                          width={192}
+                          height={108}
                           densities={[1, 2]}
                           loading="lazy"
                           decoding="async"
-                          class="w-40 h-22.5 object-cover"
+                          class="aspect-video w-full object-cover"
                         />
                       </a>
                     )}
