@@ -72,11 +72,7 @@ const hasSocials = Boolean(
 
 <Layout
   title={`${guest.name} | Livestream Guests`}
-  metaDesc={
-    guest.role
-      ? `${guest.name} — ${guest.role}. Livestream appearances on nickyt.live.`
-      : `${guest.name}'s livestream appearances on nickyt.live.`
-  }
+  metaDesc={`${guest.name}'s livestream appearances on nickyt.live.`}
   socialImage="/assets/images/page-og/watch.jpg"
 >
   <Breadcrumb
@@ -96,13 +92,6 @@ const hasSocials = Boolean(
         >
           {guest.name}
         </h1>
-        {
-          guest.role && (
-            <p class="mt-2 text-lg text-muted-foreground text-pretty">
-              {guest.role}
-            </p>
-          )
-        }
         {
           hasSocials && (
             <GuestSocialLinks
