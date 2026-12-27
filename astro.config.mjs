@@ -13,6 +13,7 @@ import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 
 import react from "@astrojs/react";
+import { atproto } from "@emdash-cms/auth-atproto";
 import emdash from "emdash/astro";
 import { libsql } from "emdash/db";
 import { blobs } from "./packages/emdash-netlify/src/index.ts";
@@ -36,6 +37,19 @@ const emdashConfig = {
     context: process.env.CONTEXT,
   }),
 };
+
+// Passkeys are tied to one domain and every deploy preview has its own, so
+// previews also accept AT Protocol sign-in. Production never includes it.
+if (process.env.CONTEXT === "deploy-preview") {
+  emdashConfig.authProviders = [
+    atproto({
+      // nickyt.online. The DID stays the same if the handle changes.
+      allowedDIDs: ["did:plc:vug3vkycxfjbkiwsyyrak4gh"],
+      // Admin
+      defaultRole: 50,
+    }),
+  ];
+}
 
 if (ENV.EMDASH_TURSO_DATABASE_URL) {
   if (
