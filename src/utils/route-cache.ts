@@ -25,6 +25,27 @@ export interface ContentCacheHint {
   lastModified?: Date;
 }
 
+/** One hint covering everything a page read. */
+export function combineCacheHints(
+  ...hints: Array<ContentCacheHint | undefined>
+): ContentCacheHint {
+  const tags = [...new Set(hints.flatMap((hint) => hint?.tags ?? []))];
+
+  const modified = hints.flatMap((hint) =>
+    hint?.lastModified ? [hint.lastModified.getTime()] : []
+  );
+
+  const combined: ContentCacheHint = {};
+
+  if (tags.length > 0) combined.tags = tags;
+
+  if (modified.length > 0) {
+    combined.lastModified = new Date(Math.max(...modified));
+  }
+
+  return combined;
+}
+
 export interface RouteCache {
   readonly enabled: boolean;
   set(

@@ -11,6 +11,7 @@ import { getLiveCollection } from "astro:content";
 import { getCollection } from "astro:content";
 import { dateFilter } from "../utils/filters";
 import { fetchPastGuestsWithYouTube } from "../content/_loaders/stream-schedule";
+import { STREAM_VIDEO_CACHE_TAGS } from "../content/_loaders/stream-videos";
 import TalkCard from "../components/TalkCard.astro";
 import GuideCard from "../components/GuideCard.astro";
 import FeaturedProjectCard from "../components/FeaturedProjectCard.astro";
@@ -26,6 +27,7 @@ import { scheduleSearchReindex } from "../lib/search/scheduleSearchReindex";
 import { getBlogListing } from "../emdash/blog";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   EXPIRING_CACHE_SWR_SECONDS,
 } from "../utils/route-cache";
 
@@ -112,8 +114,12 @@ const upcomingEvents = [
 
 const hasUpcomingEvents = upcomingEvents.length > 0;
 
+let streamsFailed = false;
+
 if (!hasUpcomingEvents && !errorMessage) {
-  recentStreams = await fetchPastGuestsWithYouTube();
+  const pastStreams = await fetchPastGuestsWithYouTube();
+  streamsFailed = pastStreams === null;
+  recentStreams = pastStreams ?? [];
 }
 
 const latestContent = [
@@ -136,11 +142,11 @@ const latestContent = [
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 4);
 
-if (!errorMessage) {
+if (!errorMessage && !streamsFailed) {
   cacheRenderedContent(
     Astro.response.headers,
     Astro.cache,
-    blogCacheHint,
+    combineCacheHints(blogCacheHint, { tags: STREAM_VIDEO_CACHE_TAGS }),
     SCHEDULE_CDN_CACHE_SECONDS,
     EXPIRING_CACHE_SWR_SECONDS,
   );

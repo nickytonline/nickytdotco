@@ -105,6 +105,49 @@ describe("NetlifyBlobsStorage", () => {
     expect(downloaded.size).toBe(4);
   });
 
+  it("reads production files from a preview without changing them", async () => {
+    const production = memoryStore();
+    const preview = memoryStore();
+
+    const openStore = (name: string) =>
+      // SAFETY: The in-memory stub implements the methods this test exercises.
+      (name === "live" ? production.store : preview.store) as never;
+
+    const live = new NetlifyBlobsStorage({ store: "live" }, openStore);
+
+    const storage = new NetlifyBlobsStorage(
+      { store: "preview", fallbackStore: "live" },
+      openStore
+    );
+
+    const readFirstByte = async (from: NetlifyBlobsStorage) => {
+      const { body } = await from.download("photo.png");
+
+      return new Uint8Array(await new Response(body).arrayBuffer())[0];
+    };
+
+    await live.upload({
+      key: "photo.png",
+      body: new Uint8Array([1]),
+      contentType: "image/png",
+    });
+
+    expect(await storage.exists("photo.png")).toBe(true);
+    expect(await readFirstByte(storage)).toBe(1);
+
+    await storage.delete("photo.png");
+    expect(await readFirstByte(live)).toBe(1);
+
+    await storage.upload({
+      key: "photo.png",
+      body: new Uint8Array([2]),
+      contentType: "image/png",
+    });
+
+    expect(await readFirstByte(storage)).toBe(2);
+    expect(await readFirstByte(live)).toBe(1);
+  });
+
   it("serves a byte range and refuses signed upload URLs", async () => {
     const { store } = memoryStore();
     // SAFETY: The in-memory stub implements the methods this test exercises.

@@ -7,24 +7,37 @@ import Breadcrumb from "../../components/Breadcrumb.astro";
 import { dateFilter } from "../../utils/filters";
 import { extractYouTubeVideoId } from "../../utils/video-utils";
 import {
+  cdnMaxAgeSeconds,
   isEventUpcoming,
-  setCdnCacheHeaders,
   soonestExpiryTimestamp,
 } from "../../utils/cdn-cache";
+import {
+  cacheRenderedContent,
+  EXPIRING_CACHE_SWR_SECONDS,
+} from "../../utils/route-cache";
 
 export const prerender = false;
 
 const result = await getLiveCollection("streamVideos");
 const now = Date.now();
+
+// An error page is not cached. An empty archive would be.
+if (result.error) throw result.error;
+
 const allEntries = result.entries ?? [];
 
-setCdnCacheHeaders(
+cacheRenderedContent(
   Astro.response.headers,
-  soonestExpiryTimestamp(
-    allEntries.map((entry) => new Date(entry.data.date)),
+  Astro.cache,
+  result.cacheHint,
+  cdnMaxAgeSeconds(
+    soonestExpiryTimestamp(
+      allEntries.map((entry) => new Date(entry.data.date)),
+      now,
+    ),
     now,
   ),
-  now,
+  EXPIRING_CACHE_SWR_SECONDS,
 );
 
 const entries = allEntries.filter(

@@ -4,6 +4,7 @@ import Layout from "../layouts/MainLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import { Button } from "../components/Button";
 import { dateFilter } from "../utils/filters";
+import { setFixedCdnCacheHeaders } from "../utils/cdn-cache";
 import { scheduleSearchReindex } from "../lib/search/scheduleSearchReindex";
 
 const newsletterResult = await getLiveCollection("newsletter");
@@ -23,19 +24,16 @@ const sortedPosts = [...newsletter].sort((a, b) => {
   return dateB.getTime() - dateA.getTime();
 });
 
+const NEWSLETTER_CDN_CACHE_SECONDS = 259_200;
+
 const SUBSCRIBE_URL =
   "https://OneTipAWeek.com?utm_source=nickytco&utm_medium=social";
 
 const RSS_URL = "https://onetipaweek.com/rss";
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=0, must-revalidate"
-);
-
-Astro.response.headers.set(
-  "Netlify-CDN-Cache-Control",
-  "public, max-age=259200, must-revalidate"
+setFixedCdnCacheHeaders(
+  Astro.response.headers,
+  NEWSLETTER_CDN_CACHE_SECONDS,
 );
 
 scheduleSearchReindex("/newsletter", Astro.locals.netlify.context);

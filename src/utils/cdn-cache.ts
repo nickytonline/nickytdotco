@@ -4,10 +4,7 @@ export const CDN_CACHE_MAX_SECONDS = 86_400;
 export const SCHEDULE_CDN_CACHE_SECONDS = 172_800;
 export const PROJECTS_CACHE_MAX_SECONDS = 259_200;
 
-/**
- * Long CDN TTL for responses that only change on deploy.
- * Omit `durable` so Netlify still purges on the next deploy.
- */
+/** Long CDN TTL for responses that only change on deploy. */
 export const UNTIL_DEPLOY_CDN_CACHE_SECONDS = 31_536_000;
 
 export function isUtcMidnight(date: Date): boolean {
@@ -87,6 +84,20 @@ export function cdnMaxAgeSeconds(
   );
 }
 
+/**
+ * How long an expired page can still be served while a new one renders.
+ * Short, so an "upcoming" badge does not outlive its event for long.
+ */
+const STALE_WHILE_REVALIDATE_SECONDS = 300;
+
+/**
+ * `durable` shares one copy across every edge node. Without it, each region
+ * waits for its own render.
+ */
+function cdnCacheControl(maxAgeSeconds: number): string {
+  return `public, durable, max-age=${maxAgeSeconds}, stale-while-revalidate=${STALE_WHILE_REVALIDATE_SECONDS}`;
+}
+
 export function setCdnCacheHeaders(
   headers: Headers,
   nextExpiryTimestamp: number | undefined,
@@ -94,10 +105,7 @@ export function setCdnCacheHeaders(
 ): void {
   const maxAge = cdnMaxAgeSeconds(nextExpiryTimestamp, nowMs);
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  headers.set(
-    "Netlify-CDN-Cache-Control",
-    `public, max-age=${maxAge}, must-revalidate`
-  );
+  headers.set("Netlify-CDN-Cache-Control", cdnCacheControl(maxAge));
 }
 
 export function setFixedCdnCacheHeaders(
@@ -105,8 +113,5 @@ export function setFixedCdnCacheHeaders(
   maxAgeSeconds: number
 ): void {
   headers.set("Cache-Control", "public, max-age=0, must-revalidate");
-  headers.set(
-    "Netlify-CDN-Cache-Control",
-    `public, max-age=${maxAgeSeconds}, must-revalidate`
-  );
+  headers.set("Netlify-CDN-Cache-Control", cdnCacheControl(maxAgeSeconds));
 }

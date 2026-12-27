@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   publishedCacheTags,
   purgeContentTags,
   type RouteCache,
@@ -48,6 +49,24 @@ describe("cacheRenderedContent", () => {
         lastModified: modified,
       },
     ]);
+  });
+});
+
+describe("combineCacheHints", () => {
+  it("merges tags and keeps the newest date", () => {
+    const newest = new Date("2026-12-02T00:00:00.000Z");
+
+    expect(
+      combineCacheHints(
+        { tags: ["posts"], lastModified: new Date("2026-12-01T00:00:00.000Z") },
+        undefined,
+        { tags: ["posts", "guests"], lastModified: newest }
+      )
+    ).toEqual({ tags: ["posts", "guests"], lastModified: newest });
+  });
+
+  it("stays empty when nothing was tagged", () => {
+    expect(combineCacheHints(undefined, {})).toEqual({});
   });
 });
 

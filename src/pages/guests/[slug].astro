@@ -8,9 +8,9 @@ import { dateFilter } from "../../utils/filters";
 import { extractYouTubeVideoId } from "../../utils/video-utils";
 import { getGuestPage } from "../../emdash/guests";
 import {
-  setFixedCdnCacheHeaders,
-  UNTIL_DEPLOY_CDN_CACHE_SECONDS,
-} from "../../utils/cdn-cache";
+  cacheRenderedContent,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+} from "../../utils/route-cache";
 
 export const prerender = false;
 
@@ -51,9 +51,11 @@ const episodes = await Promise.all(
   }),
 );
 
-setFixedCdnCacheHeaders(
+cacheRenderedContent(
   Astro.response.headers,
-  UNTIL_DEPLOY_CDN_CACHE_SECONDS,
+  Astro.cache,
+  page.cacheHint,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
 );
 
 const hasSocials = Boolean(

@@ -13,6 +13,7 @@ import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 
 import react from "@astrojs/react";
+import { atproto } from "@emdash-cms/auth-atproto";
 import emdash from "emdash/astro";
 import { libsql } from "emdash/db";
 import { blobs } from "./packages/emdash-netlify/src/index.ts";
@@ -21,12 +22,21 @@ import { embedPlugin } from "./src/emdash/embed-plugin.ts";
 
 const onNetlify = process.env.NETLIFY === "true";
 
+const isDeployPreview = process.env.CONTEXT === "deploy-preview";
+
 const emdashConfig = {
   // Astro runs EmDash middleware during prerendering. Only the migration CLI
   // should change the schema, never a build or a request to a preview.
   migrations: { runtime: "check", dev: "check" },
-  storage: blobs(),
+  // Blobs stores are shared by every deploy of the site. Previews show
+  // production media but keep their uploads and deletes to themselves.
+  storage: isDeployPreview
+    ? blobs({ store: "emdash-media-preview", fallbackStore: "emdash-media" })
+    : blobs(),
   plugins: [embedPlugin()],
+  // Cached pages are the same for everyone, so load the edit button in the
+  // browser instead of rendering it into the page for signed-in editors.
+  toolbar: "client",
   siteUrl: resolveEmDashSiteUrl({
     url: ENV.URL,
     deployPrimeUrl: ENV.DEPLOY_PRIME_URL,
@@ -34,11 +44,21 @@ const emdashConfig = {
   }),
 };
 
+// Passkeys are tied to one domain and every deploy preview has its own, so
+// previews also accept AT Protocol sign-in. Production never includes it.
+if (isDeployPreview) {
+  emdashConfig.authProviders = [
+    atproto({
+      // nickyt.online. The DID stays the same if the handle changes.
+      allowedDIDs: ["did:plc:vug3vkycxfjbkiwsyyrak4gh"],
+      // Admin
+      defaultRole: 50,
+    }),
+  ];
+}
+
 if (ENV.EMDASH_TURSO_DATABASE_URL) {
-  if (
-    process.env.CONTEXT === "deploy-preview" &&
-    !ENV.EMDASH_TURSO_AUTH_TOKEN
-  ) {
+  if (isDeployPreview && !ENV.EMDASH_TURSO_AUTH_TOKEN) {
     throw new Error(
       "Deploy previews require a staging EMDASH_TURSO_AUTH_TOKEN"
     );

@@ -1,7 +1,8 @@
 ---
 import JsonLd from "@/components/JsonLd.astro";
 import { author } from "@/data/author";
-import { getLiveCollection } from "astro:content";
+import { getLiveEntry } from "astro:content";
+import { LiveEntryNotFoundError } from "astro/content/runtime";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import { dateFilter } from "../../utils/filters";
@@ -21,11 +22,12 @@ import {
   cdnMaxAgeSeconds,
   eventExpiryTimestamp,
   isEventUpcoming,
-  setFixedCdnCacheHeaders,
-  UNTIL_DEPLOY_CDN_CACHE_SECONDS,
 } from "../../utils/cdn-cache";
 import {
   cacheRenderedContent,
+  combineCacheHints,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+  CONTENT_CACHE_SWR_SECONDS,
   EXPIRING_CACHE_SWR_SECONDS,
 } from "../../utils/route-cache";
 import { getLivestreamGuests } from "../../emdash/guests";
@@ -40,17 +42,18 @@ if (!slug) {
   return new Response(null, { status: 404 });
 }
 
-const result = await getLiveCollection("streamVideos");
+const [{ entry: stream, error, cacheHint }, livestreamGuests] =
+  await Promise.all([
+    getLiveEntry("streamVideos", { id: slug }),
+    getLivestreamGuests(slug),
+  ]);
 
-if (result.error) {
-  console.error("Error loading stream videos:", result.error);
-
+if (LiveEntryNotFoundError.is(error)) {
   return new Response(null, { status: 404 });
 }
 
-const stream = (result.entries ?? []).find(
-  (entry) => entry.data.slug === slug,
-);
+// A failed query is not a missing video.
+if (error) throw error;
 
 if (!stream) {
   return new Response(null, { status: 404 });
@@ -66,26 +69,20 @@ const {
   type,
 } = stream.data;
 
-const emdashGuests = await getLivestreamGuests(slug);
+const emdashGuests = livestreamGuests.guests;
 const hasEmDashGuests = emdashGuests.length > 0;
 const now = Date.now();
 const isUpcoming = isEventUpcoming(new Date(date), now);
 
-if (isUpcoming) {
-  cacheRenderedContent(
-    Astro.response.headers,
-    Astro.cache,
-    undefined,
-    cdnMaxAgeSeconds(eventExpiryTimestamp(new Date(date)), now),
-    EXPIRING_CACHE_SWR_SECONDS,
-  );
-} else {
-  // Past pages are stable until the next deploy (no durable → purged on deploy).
-  setFixedCdnCacheHeaders(
-    Astro.response.headers,
-    UNTIL_DEPLOY_CDN_CACHE_SECONDS,
-  );
-}
+cacheRenderedContent(
+  Astro.response.headers,
+  Astro.cache,
+  combineCacheHints(cacheHint, livestreamGuests.cacheHint),
+  isUpcoming
+    ? cdnMaxAgeSeconds(eventExpiryTimestamp(new Date(date)), now)
+    : CONTENT_CACHE_MAX_AGE_SECONDS,
+  isUpcoming ? EXPIRING_CACHE_SWR_SECONDS : CONTENT_CACHE_SWR_SECONDS,
+);
 
 const descriptionHtml = markdownFilter(description);
 

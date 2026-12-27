@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  setFixedCdnCacheHeaders,
   CDN_CACHE_MAX_SECONDS,
   SCHEDULE_CDN_CACHE_SECONDS,
   UNTIL_DEPLOY_CDN_CACHE_SECONDS,
@@ -120,5 +121,16 @@ describe("SCHEDULE_CDN_CACHE_SECONDS", () => {
 describe("UNTIL_DEPLOY_CDN_CACHE_SECONDS", () => {
   it("is a one-year TTL purged on the next deploy", () => {
     expect(UNTIL_DEPLOY_CDN_CACHE_SECONDS).toBe(31_536_000);
+  });
+});
+
+describe("setFixedCdnCacheHeaders", () => {
+  it("shares one stored copy and serves it stale while refreshing", () => {
+    const headers = new Headers();
+    setFixedCdnCacheHeaders(headers, 600);
+
+    expect(headers.get("Netlify-CDN-Cache-Control")).toBe(
+      "public, durable, max-age=600, stale-while-revalidate=300"
+    );
   });
 });

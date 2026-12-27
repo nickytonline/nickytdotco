@@ -82,7 +82,10 @@ function mapRowToSchedule(row: Row): StreamGuestInfo {
   } satisfies StreamGuestInfo;
 }
 
-export async function fetchPastGuestsWithYouTube(): Promise<StreamGuestInfo[]> {
+/** Null when the query failed, so callers can avoid caching the gap. */
+export async function fetchPastGuestsWithYouTube(): Promise<
+  StreamGuestInfo[] | null
+> {
   try {
     const client = createClient({
       url: ENV.EMDASH_TURSO_DATABASE_URL,
@@ -137,7 +140,7 @@ export async function fetchPastGuestsWithYouTube(): Promise<StreamGuestInfo[]> {
   } catch (error) {
     console.error("Error fetching past guests:", error);
 
-    return [];
+    return null;
   }
 }
 

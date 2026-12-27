@@ -104,7 +104,8 @@ const blogPostsByYear = years.map((year) => ({
       ))}
     </div>
   </section>
-  <section class="mb-6">
+  {/* Cache warming follows the links above this marker. */}
+  <section class="mb-6" data-full-archive>
     <h2 class="text-3xl font-bold text-foreground">Blog Posts Archive</h2>
     <ArchiveNav kind="blog" years={years} />
   </section>

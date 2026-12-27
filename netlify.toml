@@ -2,6 +2,10 @@
 publish = "dist"
 command = "npm run build"
 
+# Fill the cache once a deploy is live. Deploys empty it.
+[[plugins]]
+package = "./netlify/plugins/warm-cache"
+
 # Per-IP origin cap for search (Gemini embed on cache miss). Complements
 # the UI Rate Limiting ruleset on /api/search.
 [[edge_functions]]
