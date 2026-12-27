@@ -77,13 +77,13 @@ export const curatedProjects: CuratedProjectBase[] = [
   },
   {
     owner: "nickytonline",
-    name: "marp-kit",
+    name: "clawcut",
     description:
-      "Starter kit for Marp decks: local preview, HTML, PDF, and PPTX builds, and Netlify deploy.",
-    url: "https://github.com/nickytonline/marp-kit",
-    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
+      "Local-first, agentic-native desktop video editor with OpenClaw built in.",
+    url: "https://github.com/nickytonline/clawcut",
+    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",
-    fallbackStats: { stargazerCount: 3, forkCount: 0 },
+    fallbackStats: { stargazerCount: 5, forkCount: 0 },
   },
   {
     owner: "nickytonline",
