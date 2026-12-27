@@ -1,20 +1,23 @@
 import type { APIRoute } from "astro";
-import { getCollection } from "astro:content";
+import { getTalkListing } from "../../../emdash/talks";
 import { selectTalks } from "../../../lib/webmcp/siteData";
 import {
-  setFixedCdnCacheHeaders,
-  UNTIL_DEPLOY_CDN_CACHE_SECONDS,
-} from "../../../utils/cdn-cache";
+  cacheRenderedContent,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+  EXPIRING_CACHE_SWR_SECONDS,
+} from "../../../utils/route-cache";
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, cache }) => {
   const params = url.searchParams;
   const year = Number(params.get("year"));
   const limit = Number(params.get("limit"));
 
+  const { talks, cacheHint } = await getTalkListing();
+
   const result = selectTalks(
-    await getCollection("talks"),
+    talks,
     {
       topic: params.get("topic") ?? undefined,
       year: params.has("year") && Number.isInteger(year) ? year : undefined,
@@ -27,7 +30,13 @@ export const GET: APIRoute = async ({ url }) => {
     headers: { "Content-Type": "application/json" },
   });
 
-  setFixedCdnCacheHeaders(response.headers, UNTIL_DEPLOY_CDN_CACHE_SECONDS);
+  cacheRenderedContent(
+    response.headers,
+    cache,
+    cacheHint,
+    CONTENT_CACHE_MAX_AGE_SECONDS,
+    EXPIRING_CACHE_SWR_SECONDS
+  );
 
   return response;
 };

@@ -4,19 +4,13 @@ import {
   type InferCollectionData,
 } from "emdash";
 import { isNumber, isObject, isString } from "../utils/type-guards";
+import { asBlocks, asDate, asString, type PortableTextBlock } from "./fields";
 
 type EmDashPost = InferCollectionData<"posts">;
 
 export interface BlogSeries {
   name: string;
   collection_id: number;
-}
-
-export interface PortableTextBlock {
-  _type: string;
-  _key?: string;
-  style?: string;
-  children?: Array<{ text?: string }>;
 }
 
 type PortableTextBlockWithId = PortableTextBlock & { id?: string };
@@ -47,22 +41,6 @@ export interface BlogPost {
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 
-function asString<Value>(value: Value): string | undefined {
-  return isString(value) && value.length > 0 ? value : undefined;
-}
-
-function isPortableTextBlock(value: unknown): value is PortableTextBlock {
-  if (!isObject(value)) return false;
-
-  const type = Object.entries(value).find(([key]) => key === "_type")?.[1];
-
-  return isString(type);
-}
-
-function asBlocks<Value>(value: Value): PortableTextBlock[] {
-  return Array.isArray(value) ? value.filter(isPortableTextBlock) : [];
-}
-
 function asTags<Value>(value: Value): string[] | undefined {
   if (!Array.isArray(value)) return undefined;
   const tags = value.filter(isString);
@@ -81,18 +59,6 @@ function asSeries<Value>(value: Value): BlogSeries | undefined {
   if (!Number.isFinite(collectionId)) return undefined;
 
   return { name, collection_id: collectionId };
-}
-
-function asDate(value: Date | string | null | undefined): Date | undefined {
-  if (value instanceof Date) {
-    return Number.isNaN(value.getTime()) ? undefined : value;
-  }
-
-  if (!isString(value) || value.length === 0) return undefined;
-
-  const parsed = new Date(value);
-
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
 }
 
 function mapData(data: EmDashPost, slug: string): BlogPostData {

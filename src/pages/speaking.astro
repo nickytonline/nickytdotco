@@ -1,5 +1,5 @@
 ---
-import { getCollection } from "astro:content";
+import { getTalkListing } from "../emdash/talks";
 import Layout from "../layouts/MainLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import TalkCard from "../components/TalkCard.astro";
@@ -9,27 +9,36 @@ import { speakingHighlights } from "../data/site";
 import { dateFilter } from "../utils/filters";
 import { markdownFilter } from "../utils/markdown";
 import {
+  cdnMaxAgeSeconds,
   isTalkUpcoming,
-  setCdnCacheHeaders,
   soonestExpiryTimestamp,
 } from "../utils/cdn-cache";
+import {
+  cacheRenderedContent,
+  EXPIRING_CACHE_SWR_SECONDS,
+} from "../utils/route-cache";
 
 export const prerender = false;
 
 const now = Date.now();
-const allTalks = await getCollection("talks");
+const { talks: allTalks, cacheHint } = await getTalkListing();
 
 const upcomingTalks = allTalks
   .filter((talk) => isTalkUpcoming(talk.data, now))
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 
-setCdnCacheHeaders(
+cacheRenderedContent(
   Astro.response.headers,
-  soonestExpiryTimestamp(
-    upcomingTalks.map((talk) => talk.data.endDate ?? talk.data.date),
+  Astro.cache,
+  cacheHint,
+  cdnMaxAgeSeconds(
+    soonestExpiryTimestamp(
+      upcomingTalks.map((talk) => talk.data.endDate ?? talk.data.date),
+      now,
+    ),
     now,
   ),
-  now,
+  EXPIRING_CACHE_SWR_SECONDS,
 );
 
 const featuredTalks = allTalks

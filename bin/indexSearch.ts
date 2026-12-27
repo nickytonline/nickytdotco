@@ -1,9 +1,6 @@
 #!/usr/bin/env node
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { load } from "js-yaml";
 import { loadSearchBlogPosts } from "../src/lib/search/blogPosts.ts";
+import { loadSearchTalks } from "../src/lib/search/talks.ts";
 import { site } from "../src/data/site.ts";
 import {
   SEARCH_EMBED_BATCH_DELAY_MS,
@@ -14,7 +11,6 @@ import {
   excerptFromText,
   hashSearchContent,
   portableTextToSearchText,
-  stripMdxImports,
   truncateForEmbedding,
 } from "../src/lib/search/content.ts";
 import { embedDocuments } from "../src/lib/search/embeddings.ts";
@@ -30,11 +26,7 @@ import type {
   SearchDocumentType,
 } from "../src/lib/search/types.ts";
 import { createClient } from "@libsql/client/http";
-import { isObject, isString } from "../src/utils/type-guards.ts";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.join(__dirname, "..");
-const TALKS_DIR = path.join(ROOT, "src/content/talks");
+import { isString } from "../src/utils/type-guards.ts";
 
 const VIDEO_SQL = `SELECT
     livestreams.id,
@@ -61,86 +53,6 @@ const VIDEO_SQL = `SELECT
     )
   GROUP BY livestreams.id
   ORDER BY livestreams.date DESC`;
-
-interface MarkdownFile {
-  id: string;
-  data: MarkdownFrontmatter;
-  body: string;
-}
-
-interface MarkdownFrontmatter {
-  title?: string;
-  description?: string;
-  excerpt?: string;
-  venue?: string | { name?: string };
-}
-
-interface ParsedFrontmatter {
-  data: MarkdownFrontmatter;
-  body: string;
-}
-
-function parseFrontmatter(raw: string): ParsedFrontmatter {
-  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-
-  if (!match) {
-    return { data: {}, body: raw };
-  }
-
-  const parsed = load(match[1]);
-
-  if (!isObject(parsed) || Array.isArray(parsed)) {
-    return { data: {}, body: match[2] };
-  }
-
-  const fields = new Map(Object.entries(parsed));
-  const title = fields.get("title");
-  const description = fields.get("description");
-  const excerpt = fields.get("excerpt");
-  const venue = fields.get("venue");
-
-  const venueName = isObject(venue)
-    ? Object.entries(venue).find(([key]) => key === "name")?.[1]
-    : undefined;
-
-  return {
-    data: {
-      title: isString(title) ? title : undefined,
-      description: isString(description) ? description : undefined,
-      excerpt: isString(excerpt) ? excerpt : undefined,
-      venue: isString(venue)
-        ? venue
-        : isString(venueName)
-          ? { name: venueName }
-          : undefined,
-    },
-    body: match[2],
-  };
-}
-
-async function readMarkdownDir(
-  dir: string,
-  extension: string
-): Promise<MarkdownFile[]> {
-  const entries = await readdir(dir, { withFileTypes: true });
-  const files: MarkdownFile[] = [];
-
-  for (const entry of entries) {
-    if (!entry.isFile() || !entry.name.endsWith(extension)) {
-      continue;
-    }
-
-    const raw = await readFile(path.join(dir, entry.name), "utf8");
-    const { data, body } = parseFrontmatter(raw);
-    files.push({
-      id: entry.name.slice(0, -extension.length),
-      data,
-      body,
-    });
-  }
-
-  return files;
-}
 
 function siteUrl(pathname: string): string {
   return new URL(pathname, `${site.url}/`).toString();
@@ -225,33 +137,35 @@ async function collectBlogDocuments(): Promise<SearchDocumentInput[]> {
 }
 
 async function collectTalkDocuments(): Promise<SearchDocumentInput[]> {
-  const files = await readMarkdownDir(TALKS_DIR, ".md");
+  const url = process.env.EMDASH_TURSO_DATABASE_URL;
+  const authToken = process.env.TURSO_AUTH_TOKEN;
 
-  return files.flatMap((file) => {
-    const title = asString(file.data.title);
-
-    if (!title) {
-      return [];
-    }
-
-    const venue = isString(file.data.venue)
-      ? file.data.venue
-      : file.data.venue?.name;
-
-    const excerpt = excerptFromText(
-      [venue, stripMdxImports(file.body)].filter(Boolean).join(". ")
+  if (!url || !authToken) {
+    throw new Error(
+      "Talk indexing requires EMDASH_TURSO_DATABASE_URL and TURSO_AUTH_TOKEN."
     );
+  }
 
-    return [
-      buildDocument({
-        id: `talk:${file.id}`,
-        url: siteUrl(`/talks/${file.id}/`),
-        title,
-        excerpt,
-        type: "Talk",
-        body: stripMdxImports(file.body),
-      }),
-    ];
+  const db = createClient({ url, authToken });
+  let talks;
+
+  try {
+    talks = await loadSearchTalks(db);
+  } finally {
+    db.close();
+  }
+
+  return talks.map((talk) => {
+    const body = portableTextToSearchText(talk.content);
+
+    return buildDocument({
+      id: `talk:${talk.slug}`,
+      url: siteUrl(`/talks/${talk.slug}/`),
+      title: talk.title,
+      excerpt: excerptFromText([talk.venue, body].filter(Boolean).join(". ")),
+      type: "Talk",
+      body,
+    });
   });
 }
 

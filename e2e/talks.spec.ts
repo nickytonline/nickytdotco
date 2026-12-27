@@ -61,6 +61,11 @@ test.describe("talks archive", () => {
     );
   });
 
+  test("returns 404 for an unknown talk", async ({ request }) => {
+    const response = await request.get("/talks/not-a-real-talk/");
+    expect(response.status()).toBe(404);
+  });
+
   test("emits Event structured data", async ({ page }) => {
     await page.goto(
       "/talks/agentic-access-oauth-gets-you-in-zero-trust-keeps-you-safe-blackhat-usa-2025"

@@ -77,7 +77,7 @@ describe("collectWarmPaths", () => {
         if (path === "/") return new Response('<a href="/blog/featured/"></a>');
 
         return new Response(
-          path === "/talks-sitemap.xml"
+          path === "/sitemap-talks.xml"
             ? entry("/talks/recent/", "2026-07-01T00:00:00Z") +
                 entry("/talks/old/", "2026-06-01T00:00:00Z")
             : ""

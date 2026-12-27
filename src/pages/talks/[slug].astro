@@ -1,16 +1,18 @@
 ---
 import JsonLd from "@/components/JsonLd.astro";
 import { author } from "@/data/author";
-import { getEntry, getCollection, render } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
 import TagList from "../../components/TagList.astro";
 import RelatedContent from "../../components/RelatedContent.astro";
 import TalkPromo from "../../components/TalkPromo.astro";
 import { getRelatedTalks, getRelatedPostsForTalk } from "../../utils/tag-utils";
-import { getBlogListing } from "../../emdash/blog";
+import { contentWithHeadingIds, getBlogListing } from "../../emdash/blog";
+import { getTalkListing, getTalkResult } from "../../emdash/talks";
+import PortableTextBody from "../../components/PortableTextBody.astro";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   EXPIRING_CACHE_SWR_SECONDS,
 } from "../../utils/route-cache";
 import { getYouTubeId } from "../../utils/youtube-utils";
@@ -35,28 +37,25 @@ import {
 
 export const prerender = false;
 
-const { slug } = Astro.params;
+const slug = Astro.params.slug ?? "";
+const result = slug ? await getTalkResult(slug) : undefined;
 
-if (!slug) {
-  throw new Error("Talk not found");
+if (!result?.talk) {
+  return new Response(null, { status: 404 });
 }
 
-const talk = await getEntry("talks", slug);
-
-if (!talk) {
-  throw new Error("Talk not found");
-}
+const { talk, cacheHint: talkCacheHint } = result;
 
 const now = Date.now();
-const { title, date, venue, tags = [] } = talk.data;
-const { Content } = await render(talk);
+const { title, date, venue, tags } = talk.data;
+const content = contentWithHeadingIds(talk.data.content);
 
 const isUpcoming = isTalkUpcoming(talk.data, now);
 
 cacheRenderedContent(
   Astro.response.headers,
   Astro.cache,
-  undefined,
+  talkCacheHint,
   cdnMaxAgeSeconds(
     isUpcoming
       ? eventExpiryTimestamp(talk.data.endDate ?? talk.data.date)
@@ -105,20 +104,22 @@ const dateDisplay = isMultiDayEvent
 
 const talkMetaTitle = `${title} — ${venue.name} — ${dateDisplay}`;
 
-// Get all talks to find related ones (past talks only)
-const allTalks = await getCollection("talks");
+// Related talks (past talks only) and blog posts, by shared tags
+const [
+  { talks: allTalks, cacheHint: talksCacheHint },
+  { posts: allPosts, cacheHint: blogCacheHint },
+] = await Promise.all([getTalkListing(), getBlogListing()]);
 
 const relatedTalks = isUpcoming
   ? []
   : getRelatedTalks(talk, allTalks, 3);
 
-// Get related blog posts by shared tags
-const { posts: allPosts, cacheHint } = await getBlogListing();
+const { tags: cacheTags, lastModified } = combineCacheHints(
+  talksCacheHint,
+  blogCacheHint,
+);
 
-Astro.cache.set({
-  tags: cacheHint.tags,
-  lastModified: cacheHint.lastModified,
-});
+Astro.cache.set({ tags: cacheTags, lastModified });
 
 const relatedPosts = getRelatedPostsForTalk(
   talk,
@@ -313,7 +314,7 @@ const eventJsonLd = {
     }
 
     <div class="prose max-w-none">
-      <Content />
+      <PortableTextBody value={content} />
     </div>
 
     {promoHtml && <TalkPromo html={promoHtml} />}

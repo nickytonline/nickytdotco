@@ -9,7 +9,9 @@ export const KEY_PATHS = [
   "/projects/",
   "/newsletter/",
   "/tags/",
+  "/tags/talks/",
   "/mcp/",
+  "/zero-trust-security/",
   "/feed.xml",
 ];
 
@@ -20,7 +22,7 @@ const FEATURE_PATHS = ["/", "/blog/", "/watch/", "/speaking/", "/mcp/"];
 const FEED_PATH = "/feed.xml";
 
 /** Lists every talk with the date it was given. */
-const TALKS_SITEMAP_PATH = "/talks-sitemap.xml";
+const TALKS_SITEMAP_PATH = "/sitemap-talks.xml";
 
 const RECENT_MONTHS = 6;
 

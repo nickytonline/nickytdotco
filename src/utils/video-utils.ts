@@ -1,4 +1,4 @@
-import type { CollectionEntry } from "astro:content";
+import type { Talk } from "../emdash/talks";
 
 const PLACEHOLDER_IMAGE = "/assets/talks/no-video-thumb.svg";
 
@@ -14,7 +14,7 @@ export function extractYouTubeVideoId(url: string): string | undefined {
  * @param talk - The talk to get the thumbnail URL for
  * @returns The thumbnail URL
  */
-export function getThumbnailUrl(talk: CollectionEntry<"talks">) {
+export function getThumbnailUrl(talk: Talk) {
   if (talk.data.video?.image) {
     return talk.data.video.image.url;
   }

@@ -101,6 +101,7 @@ export interface Talk {
   featured?: boolean;
   promo?: string;
   content?: PortableTextBlock[];
+  photos?: unknown;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;

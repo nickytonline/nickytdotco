@@ -1,0 +1,35 @@
+---
+import { PortableText } from "astro-portabletext";
+import { emdashComponents } from "emdash/ui";
+import type { PortableTextBlock } from "../emdash/fields";
+import EmbedBlock from "./EmbedBlock.astro";
+import PortableTextCode from "./PortableTextCode.astro";
+import PortableTextHeading from "./PortableTextHeading.astro";
+import PortableTextImage from "./PortableTextImage.astro";
+
+interface Props {
+  value: PortableTextBlock[];
+}
+
+const { value } = Astro.props;
+---
+
+<PortableText
+  value={value}
+  components={{
+    block: {
+      h1: PortableTextHeading,
+      h2: PortableTextHeading,
+      h3: PortableTextHeading,
+      h4: PortableTextHeading,
+      h5: PortableTextHeading,
+      h6: PortableTextHeading,
+    },
+    type: {
+      embed: EmbedBlock,
+      image: PortableTextImage,
+      code: PortableTextCode,
+      table: emdashComponents.type.table,
+    },
+  }}
+/>
