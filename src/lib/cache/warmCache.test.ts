@@ -4,6 +4,7 @@ import {
   collectWarmPaths,
   featuredPaths,
   KEY_PATHS,
+  recentPaths,
   warmPaths,
 } from "./warmCache";
 
@@ -39,7 +40,55 @@ describe("featuredPaths", () => {
   });
 });
 
+describe("recentPaths", () => {
+  const since = new Date("2026-06-27T00:00:00Z");
+
+  it("keeps feed items published since the date", () => {
+    const xml = `
+      <channel><link>https://www.nickyt.co/</link>
+      <item><title>New</title><link>https://www.nickyt.co/blog/new/</link>
+        <pubDate>Fri, 04 Dec 2026 15:00:00 GMT</pubDate></item>
+      <item><title>Old</title><link>https://www.nickyt.co/blog/old/</link>
+        <pubDate>Sun, 12 Mar 2017 20:22:41 GMT</pubDate></item></channel>`;
+
+    expect(recentPaths(xml, since)).toEqual(["/blog/new/"]);
+  });
+
+  it("keeps sitemap pages since the date and skips undated ones", () => {
+    const xml = `
+      <url><loc>https://www.nickyt.co/talks/new/</loc>
+        <lastmod>2026-11-26T23:00:00.000Z</lastmod></url>
+      <url><loc>https://www.nickyt.co/talks/old/</loc>
+        <lastmod>2024-02-21T00:00:00.000Z</lastmod></url>
+      <url><loc>https://www.nickyt.co/talks/undated/</loc></url>`;
+
+    expect(recentPaths(xml, since)).toEqual(["/talks/new/"]);
+  });
+});
+
 describe("collectWarmPaths", () => {
+  it("adds content from the last six months after featured content", async () => {
+    const entry = (path: string, date: string) =>
+      `<url><loc>https://www.nickyt.co${path}</loc><lastmod>${date}</lastmod></url>`;
+
+    const paths = await collectWarmPaths(
+      ORIGIN,
+      fakeFetch((path) => {
+        if (path === "/") return new Response('<a href="/blog/featured/"></a>');
+
+        return new Response(
+          path === "/talks-sitemap.xml"
+            ? entry("/talks/recent/", "2026-07-01T00:00:00Z") +
+                entry("/talks/old/", "2026-06-01T00:00:00Z")
+            : ""
+        );
+      }),
+      new Date("2026-12-27T12:00:00Z")
+    );
+
+    expect(paths).toEqual([...KEY_PATHS, "/blog/featured/", "/talks/recent/"]);
+  });
+
   it("lists main pages first, then what they feature, once each", async () => {
     const paths = await collectWarmPaths(
       ORIGIN,
