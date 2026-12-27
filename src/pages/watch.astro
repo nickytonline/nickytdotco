@@ -9,8 +9,10 @@ import { getLiveCollection } from "astro:content";
 import type { StreamVideoInfo } from "@/content/_loaders/stream-videos";
 import { getYouTubeId } from "@/utils/youtube-utils";
 import {
-  isEventUpcoming,
-  SCHEDULE_CDN_CACHE_SECONDS,
+  cdnMaxAgeSeconds,
+  isStreamScheduled,
+  soonestTimestamp,
+  streamExpiryTimestamp,
 } from "@/utils/cdn-cache";
 import { scheduleSearchReindex } from "@/lib/search/scheduleSearchReindex";
 import {
@@ -33,7 +35,7 @@ if (scheduleResult.error) {
 }
 
 schedule = schedule.filter((stream) =>
-  isEventUpcoming(new Date(stream.date), now),
+  isStreamScheduled(new Date(stream.date), now),
 );
 
 let latestVideos: StreamVideoInfo[] = [];
@@ -69,7 +71,13 @@ if (!errorMessage && !streamVideosResult.error) {
     Astro.response.headers,
     Astro.cache,
     streamVideosResult.cacheHint,
-    SCHEDULE_CDN_CACHE_SECONDS,
+    cdnMaxAgeSeconds(
+      soonestTimestamp(
+        schedule.map((stream) => streamExpiryTimestamp(new Date(stream.date))),
+        now,
+      ),
+      now,
+    ),
     EXPIRING_CACHE_SWR_SECONDS,
   );
 }

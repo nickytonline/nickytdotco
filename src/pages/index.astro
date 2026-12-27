@@ -19,9 +19,12 @@ import Table from "../assets/projects/table.svg";
 import Pomeranian from "../assets/projects/pomeranian.svg";
 import { furnitureLabDemoUrl, pomeriumQuestUrl } from "../data/curated-projects";
 import {
-  isEventUpcoming,
+  cdnMaxAgeSeconds,
+  eventExpiryTimestamp,
+  isStreamScheduled,
   isTalkUpcoming,
-  SCHEDULE_CDN_CACHE_SECONDS,
+  soonestTimestamp,
+  streamExpiryTimestamp,
 } from "../utils/cdn-cache";
 import { scheduleSearchReindex } from "../lib/search/scheduleSearchReindex";
 import { getBlogListing } from "../emdash/blog";
@@ -95,7 +98,7 @@ if (scheduleResult.error) {
 } else {
   schedule = scheduleResult.entries?.map((entry) => entry.data) ?? [];
   upcomingStreams = schedule.filter((stream) =>
-    isEventUpcoming(new Date(stream.date), now.getTime()),
+    isStreamScheduled(new Date(stream.date), nowMs),
   );
 }
 
@@ -142,12 +145,24 @@ const latestContent = [
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 4);
 
+const nextExpiry = soonestTimestamp(
+  [
+    ...upcomingTalks.map((talk) =>
+      eventExpiryTimestamp(talk.data.endDate ?? talk.data.date),
+    ),
+    ...upcomingStreams.map((stream) =>
+      streamExpiryTimestamp(new Date(stream.date)),
+    ),
+  ],
+  nowMs,
+);
+
 if (!errorMessage && !streamsFailed) {
   cacheRenderedContent(
     Astro.response.headers,
     Astro.cache,
     combineCacheHints(blogCacheHint, { tags: STREAM_VIDEO_CACHE_TAGS }),
-    SCHEDULE_CDN_CACHE_SECONDS,
+    cdnMaxAgeSeconds(nextExpiry, nowMs),
     EXPIRING_CACHE_SWR_SECONDS,
   );
 }
