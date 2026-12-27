@@ -89,7 +89,7 @@ export async function fetchPastGuestsWithYouTube(): Promise<
   try {
     const client = createClient({
       url: ENV.EMDASH_TURSO_DATABASE_URL,
-      authToken: ENV.EMDASH_TURSO_AUTH_TOKEN || ENV.TURSO_AUTH_TOKEN,
+      authToken: ENV.TURSO_AUTH_TOKEN,
     });
 
     const today = new Date();

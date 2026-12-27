@@ -58,18 +58,10 @@ if (isDeployPreview) {
 }
 
 if (ENV.EMDASH_TURSO_DATABASE_URL) {
-  if (isDeployPreview && !ENV.EMDASH_TURSO_AUTH_TOKEN) {
-    throw new Error(
-      "Deploy previews require a staging EMDASH_TURSO_AUTH_TOKEN"
-    );
-  }
-
   emdashConfig.database = libsql({
     url: ENV.EMDASH_TURSO_DATABASE_URL,
-    authToken: ENV.EMDASH_TURSO_AUTH_TOKEN || ENV.TURSO_AUTH_TOKEN,
-    migrationAuthTokenEnv: ENV.EMDASH_TURSO_AUTH_TOKEN
-      ? "EMDASH_TURSO_AUTH_TOKEN"
-      : "TURSO_AUTH_TOKEN",
+    authToken: ENV.TURSO_AUTH_TOKEN,
+    migrationAuthTokenEnv: "TURSO_AUTH_TOKEN",
   });
 }
 
