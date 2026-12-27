@@ -1,0 +1,31 @@
+---
+import { Image } from "astro:assets";
+import GuestAvatarPlaceholder from "./GuestAvatarPlaceholder.astro";
+
+interface Props {
+  src?: string;
+}
+
+const { src } = Astro.props;
+---
+
+<div class="card-thumbnail size-32 sm:size-40 lg:size-48">
+  <GuestAvatarPlaceholder />
+  {
+    src && (
+      // A saved URL can stop working when a guest changes their photo. Removing
+      // the failed image shows the placeholder behind it.
+      <Image
+        src={src}
+        alt=""
+        width={192}
+        height={192}
+        densities={[1, 2]}
+        loading="eager"
+        decoding="async"
+        onerror="this.remove()"
+        class="absolute inset-0 size-full object-cover"
+      />
+    )
+  }
+</div>

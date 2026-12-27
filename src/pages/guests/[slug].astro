@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { getLiveEntry } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
+import GuestAvatar from "../../components/GuestAvatar.astro";
 import GuestSocialLinks from "../../components/GuestSocialLinks.astro";
 import { dateFilter } from "../../utils/filters";
 import { extractYouTubeVideoId } from "../../utils/video-utils";
@@ -67,17 +68,11 @@ const hasSocials = Boolean(
     guest.twitch ||
     guest.website,
 );
-
-const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
 ---
 
 <Layout
   title={`${guest.name} | Livestream Guests`}
-  metaDesc={
-    guest.role
-      ? `${guest.name} — ${guest.role}. Livestream appearances on nickyt.live.`
-      : `${guest.name}'s livestream appearances on nickyt.live.`
-  }
+  metaDesc={`${guest.name}'s livestream appearances on nickyt.live.`}
   socialImage="/assets/images/page-og/watch.jpg"
 >
   <Breadcrumb
@@ -89,46 +84,39 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
   />
 
   <article>
-    <header>
-      <h1
-        class="text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-tight text-balance"
-      >
-        {guest.name}
-      </h1>
-      {
-        guest.role && (
-          <p class="mt-2 text-lg text-muted-foreground text-pretty">
-            {guest.role}
-          </p>
-        )
-      }
-      {
-        hasSocials && (
-          <GuestSocialLinks
-            class="mt-4"
-            name={guest.name}
-            twitter={guest.twitter}
-            bluesky={guest.bluesky}
-            github={guest.github}
-            linkedin={guest.linkedin}
-            youtube={guest.youtube}
-            twitch={guest.twitch}
-            website={guest.website}
-          />
-        )
-      }
+    <header class="flex flex-col items-start gap-5 sm:flex-row sm:gap-6">
+      <GuestAvatar src={guest.avatarUrl} />
+      <div class="min-w-0 sm:-mt-2">
+        <h1
+          class="text-4xl lg:text-5xl font-extrabold tracking-tight text-foreground leading-tight text-balance"
+        >
+          {guest.name}
+        </h1>
+        {
+          hasSocials && (
+            <GuestSocialLinks
+              class="mt-4"
+              name={guest.name}
+              twitter={guest.twitter}
+              bluesky={guest.bluesky}
+              github={guest.github}
+              linkedin={guest.linkedin}
+              youtube={guest.youtube}
+              twitch={guest.twitch}
+              website={guest.website}
+            />
+          )
+        }
+      </div>
     </header>
 
     <section class="mt-10" aria-labelledby="guest-episodes-heading">
       <h2
         id="guest-episodes-heading"
-        class="text-lg font-semibold text-foreground"
+        class="text-2xl font-semibold text-foreground"
       >
         Livestreams
       </h2>
-      <p class="mt-1 text-sm text-muted-foreground">
-        {episodes.length} {episodeLabel}
-      </p>
 
       {
         episodes.length === 0 ? (
@@ -147,23 +135,23 @@ const episodeLabel = episodes.length === 1 ? "episode" : "episodes";
 
               return (
                 <li class="py-4">
-                  <div class="flex items-center gap-5">
+                  <div class="flex items-center gap-6">
                     {thumbnailUrl && (
                       <a
                         href={`/videos/${episode.slug}/`}
-                        class="hidden sm:block shrink-0 rounded-lg overflow-hidden border border-border shadow-sm hover:shadow-md transition-shadow"
+                        class="card-thumbnail hidden w-40 sm:block lg:w-48"
                         aria-hidden="true"
                         tabindex="-1"
                       >
                         <Image
                           src={thumbnailUrl}
                           alt=""
-                          width={160}
-                          height={90}
+                          width={192}
+                          height={108}
                           densities={[1, 2]}
                           loading="lazy"
                           decoding="async"
-                          class="w-40 h-22.5 object-cover"
+                          class="aspect-video w-full object-cover"
                         />
                       </a>
                     )}
