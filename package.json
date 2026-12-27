@@ -83,7 +83,7 @@
     "@types/node": "^25.0.3",
     "@typescript/native": "npm:typescript@^7.0.2",
     "dotenv": "^18.0.10",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-astro": "^3.2.3",
     "jsdom": "^31.0.1",
     "slugify": "^1.6.9",
     "tailwindcss": "^4.3.2",
