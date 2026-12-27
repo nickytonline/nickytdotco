@@ -75,12 +75,12 @@ test.describe("machine-readable endpoints", () => {
     const index = await request.get("/sitemap-index.xml");
     expect(index.ok()).toBeTruthy();
     expect(await index.text()).toContain(
-      "https://www.nickyt.co/talks-sitemap.xml"
+      "https://www.nickyt.co/sitemap-talks.xml"
     );
 
     const [talks, talksSitemap] = await Promise.all([
       request.get("/talks"),
-      request.get("/talks-sitemap.xml"),
+      request.get("/sitemap-talks.xml"),
     ]);
 
     expect(talks.ok()).toBeTruthy();
@@ -110,6 +110,16 @@ test.describe("machine-readable endpoints", () => {
     expect(xml).not.toMatch(
       /<loc>https:\/\/www\.nickyt\.co\/talks\/[a-z0-9-]+<\/loc>/
     );
+  });
+
+  test("the old talks sitemap redirects to the new one", async ({
+    request,
+  }) => {
+    const response = await request.get("/talks-sitemap.xml", {
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(301);
+    expect(response.headers()["location"]).toMatch(/\/sitemap-talks\.xml$/);
   });
 
   test("sitemap.xml redirects to the sitemap index", async ({ request }) => {

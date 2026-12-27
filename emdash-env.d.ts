@@ -100,6 +100,7 @@ export interface Talk {
   registration_url?: string;
   featured?: boolean;
   promo?: string;
+  photos?: unknown;
   content?: PortableTextBlock[];
   createdAt: Date;
   updatedAt: Date;

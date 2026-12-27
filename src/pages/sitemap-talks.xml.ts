@@ -1,16 +1,16 @@
-import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
+import { getTalkListing } from "../emdash/talks";
 import { renderTalkSitemap } from "../emdash/sitemap";
 import {
-  setFixedCdnCacheHeaders,
-  UNTIL_DEPLOY_CDN_CACHE_SECONDS,
-} from "../utils/cdn-cache";
+  cacheRenderedContent,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+} from "../utils/route-cache";
 
 export const prerender = false;
 
 export async function GET(context: APIContext) {
   const site = context.site ?? new URL("https://www.nickyt.co");
-  const talks = await getCollection("talks");
+  const { talks, cacheHint } = await getTalkListing();
   const body = renderTalkSitemap(talks, site);
 
   const response = new Response(body, {
@@ -19,7 +19,12 @@ export async function GET(context: APIContext) {
     },
   });
 
-  setFixedCdnCacheHeaders(response.headers, UNTIL_DEPLOY_CDN_CACHE_SECONDS);
+  cacheRenderedContent(
+    response.headers,
+    context.cache,
+    cacheHint,
+    CONTENT_CACHE_MAX_AGE_SECONDS
+  );
 
   return response;
 }

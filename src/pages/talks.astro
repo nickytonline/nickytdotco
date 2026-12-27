@@ -1,7 +1,7 @@
 ---
 import TalkPlaceholder from "../components/TalkPlaceholder.astro";
 import { Image } from "astro:assets";
-import { getCollection } from "astro:content";
+import { getTalkListing } from "../emdash/talks";
 import ArchiveNav from "../components/ArchiveNav.astro";
 import ArchiveYear from "../components/ArchiveYear.astro";
 import Layout from "../layouts/MainLayout.astro";
@@ -10,32 +10,37 @@ import Breadcrumb from "../components/Breadcrumb.astro";
 import { dateFilter } from "../utils/filters";
 import { getYouTubeId } from "../utils/youtube-utils";
 import {
+  cdnMaxAgeSeconds,
   isTalkUpcoming,
-  setCdnCacheHeaders,
   soonestExpiryTimestamp,
 } from "../utils/cdn-cache";
+import {
+  cacheRenderedContent,
+  EXPIRING_CACHE_SWR_SECONDS,
+} from "../utils/route-cache";
 
 export const prerender = false;
 
 const now = Date.now();
-const talks = await getCollection("talks");
+const { talks, cacheHint } = await getTalkListing();
 
-setCdnCacheHeaders(
+cacheRenderedContent(
   Astro.response.headers,
-  soonestExpiryTimestamp(
-    talks
-      .filter((talk) => isTalkUpcoming(talk.data, now))
-      .map((talk) => talk.data.endDate ?? talk.data.date),
+  Astro.cache,
+  cacheHint,
+  cdnMaxAgeSeconds(
+    soonestExpiryTimestamp(
+      talks
+        .filter((talk) => isTalkUpcoming(talk.data, now))
+        .map((talk) => talk.data.endDate ?? talk.data.date),
+      now,
+    ),
     now,
   ),
-  now,
+  EXPIRING_CACHE_SWR_SECONDS,
 );
 
-const sortedTalks = talks.sort(
-  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
-);
-
-const talksByYear = sortedTalks.reduce<Record<number, typeof sortedTalks>>(
+const talksByYear = talks.reduce<Record<number, typeof talks>>(
   (acc, talk) => {
     const year = talk.data.date.getFullYear();
 

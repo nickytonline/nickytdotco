@@ -28,6 +28,7 @@ import {
 } from "../utils/cdn-cache";
 import { scheduleSearchReindex } from "../lib/search/scheduleSearchReindex";
 import { getBlogListing } from "../emdash/blog";
+import { getTalkListing } from "../emdash/talks";
 import {
   cacheRenderedContent,
   combineCacheHints,
@@ -52,7 +53,7 @@ const recentPosts = sortedPosts
   .filter((p) => !featuredPostIds.has(p.id))
   .slice(0, 4);
 
-const allTalks = await getCollection("talks");
+const { talks: allTalks, cacheHint: talksCacheHint } = await getTalkListing();
 const now = new Date();
 const nowMs = now.getTime();
 
@@ -161,7 +162,9 @@ if (!errorMessage && !streamsFailed) {
   cacheRenderedContent(
     Astro.response.headers,
     Astro.cache,
-    combineCacheHints(blogCacheHint, { tags: STREAM_VIDEO_CACHE_TAGS }),
+    combineCacheHints(blogCacheHint, talksCacheHint, {
+      tags: STREAM_VIDEO_CACHE_TAGS,
+    }),
     cdnMaxAgeSeconds(nextExpiry, nowMs),
     EXPIRING_CACHE_SWR_SECONDS,
   );

@@ -1302,6 +1302,13 @@ to = "/sitemap-index.xml"
 status = 301
 force = true
 
+# The talks sitemap moved when talks moved to EmDash.
+[[redirects]]
+from = "/talks-sitemap.xml"
+to = "/sitemap-talks.xml"
+status = 301
+force = true
+
 # feed redirect
 [[redirects]]
 from = "/feed"

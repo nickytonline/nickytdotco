@@ -1,4 +1,4 @@
-import type { CollectionEntry } from "astro:content";
+import type { Talk } from "../emdash/talks";
 import type { BlogPost } from "../emdash/blog";
 
 interface ScoredItem<T> {
@@ -42,10 +42,10 @@ function scoreBySharedTags<
  * @returns Array of related talks sorted by relevance
  */
 export function getRelatedTalks(
-  currentTalk: CollectionEntry<"talks">,
-  allTalks: CollectionEntry<"talks">[],
+  currentTalk: Talk,
+  allTalks: Talk[],
   limit: number = 3
-): CollectionEntry<"talks">[] {
+): Talk[] {
   const currentTags = currentTalk.data.tags || [];
 
   if (!currentTags.length) return [];
@@ -70,9 +70,9 @@ export function getRelatedTalks(
  */
 export function getRelatedTalksForPost(
   currentPost: BlogPost,
-  allTalks: CollectionEntry<"talks">[],
+  allTalks: Talk[],
   limit: number = 3
-): CollectionEntry<"talks">[] {
+): Talk[] {
   const currentTags = currentPost.data.tags || [];
 
   if (!currentTags.length) return [];
@@ -96,7 +96,7 @@ export function getRelatedTalksForPost(
  * @returns Array of related posts sorted by relevance
  */
 export function getRelatedPostsForTalk(
-  currentTalk: CollectionEntry<"talks">,
+  currentTalk: Talk,
   allPosts: BlogPost[],
   limit: number = 3
 ): BlogPost[] {

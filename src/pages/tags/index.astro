@@ -1,8 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import { getBlogListing } from "../../emdash/blog";
+import { getTalkListing } from "../../emdash/talks";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   CONTENT_CACHE_MAX_AGE_SECONDS,
 } from "../../utils/route-cache";
 import Layout from "../../layouts/MainLayout.astro";
@@ -16,13 +17,15 @@ import {
 
 export const prerender = false;
 
-const talks = await getCollection("talks");
-const { posts: blogPosts, cacheHint } = await getBlogListing();
+const [
+  { talks, cacheHint: talksCacheHint },
+  { posts: blogPosts, cacheHint: blogCacheHint },
+] = await Promise.all([getTalkListing(), getBlogListing()]);
 
 cacheRenderedContent(
   Astro.response.headers,
   Astro.cache,
-  cacheHint,
+  combineCacheHints(talksCacheHint, blogCacheHint),
   CONTENT_CACHE_MAX_AGE_SECONDS,
 );
 

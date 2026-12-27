@@ -1,10 +1,10 @@
 ---
-import type { CollectionEntry } from "astro:content";
+import type { Talk } from "../emdash/talks";
 import { dateFilter } from "../utils/filters";
 import type { BlogPost } from "../emdash/blog";
 
 interface Props {
-  talks?: CollectionEntry<"talks">[];
+  talks?: Talk[];
   posts?: BlogPost[];
 }
 

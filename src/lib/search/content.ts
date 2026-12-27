@@ -23,14 +23,6 @@ export function truncateForEmbedding(text: string, maxChars: number): string {
   return text.slice(0, maxChars);
 }
 
-export function stripMdxImports(body: string): string {
-  return body
-    .split("\n")
-    .filter((line) => !/^\s*import\s/.test(line))
-    .join("\n")
-    .trim();
-}
-
 /** Plain text from an EmDash Portable Text tree, for search embeddings. */
 export function portableTextToSearchText<T>(value: T): string {
   const parts: string[] = [];

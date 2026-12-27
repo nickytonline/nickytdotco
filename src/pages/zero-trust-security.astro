@@ -8,9 +8,15 @@ import Breadcrumb from "../components/Breadcrumb.astro";
 import GuideCard from "../components/GuideCard.astro";
 import TalkCard from "../components/TalkCard.astro";
 import { dateFilter } from "../utils/filters";
+import { getTalkListing } from "../emdash/talks";
 import { isTalkUpcoming } from "../utils/cdn-cache";
+import {
+  cacheRenderedContent,
+  combineCacheHints,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+} from "../utils/route-cache";
 
-export const prerender = true;
+export const prerender = false;
 
 const now = Date.now();
 
@@ -43,7 +49,7 @@ const securityGuides = allGuides
   )
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
-const allTalks = await getCollection("talks");
+const { talks: allTalks, cacheHint: talksCacheHint } = await getTalkListing();
 
 const excludedSecurityTalks = new Set([
   "zero-trust--from-airports-to-identity-aware-proxies-sreday-san-francisco-2025-q2",
@@ -71,6 +77,18 @@ const securityTalks = allTalks
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 
 const streamResult = await getLiveCollection("streamVideos");
+
+if (streamResult.error) {
+  // Show the rest of the page, but don't cache it without its videos.
+  console.error("Error loading stream videos:", streamResult.error);
+} else {
+  cacheRenderedContent(
+    Astro.response.headers,
+    Astro.cache,
+    combineCacheHints(talksCacheHint, streamResult.cacheHint),
+    CONTENT_CACHE_MAX_AGE_SECONDS,
+  );
+}
 
 const securityStreams = (streamResult.entries ?? [])
   .filter(

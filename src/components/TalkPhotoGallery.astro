@@ -1,12 +1,7 @@
 ---
 import { getImage, Picture } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import type { TalkPhoto } from "../emdash/talk-data";
 import "photoswipe/style.css";
-
-interface TalkPhoto {
-  src: ImageMetadata;
-  alt: string;
-}
 
 interface Props {
   photos: TalkPhoto[];
@@ -18,7 +13,8 @@ const slides = await Promise.all(
   photos.map(async (photo) => {
     const full = await getImage({
       src: photo.src,
-      width: photo.src.width,
+      width: photo.width,
+      height: photo.height,
       format: "webp",
     });
 
@@ -26,8 +22,8 @@ const slides = await Promise.all(
       alt: photo.alt,
       src: photo.src,
       fullSrc: full.src,
-      width: Number(full.attributes.width ?? photo.src.width),
-      height: Number(full.attributes.height ?? photo.src.height),
+      width: photo.width,
+      height: photo.height,
     };
   }),
 );
@@ -51,6 +47,8 @@ const slides = await Promise.all(
             <Picture
               src={slide.src}
               alt={slide.alt}
+              width={slide.width}
+              height={slide.height}
               widths={[320, 480, 640]}
               sizes="(min-width: 64rem) 17rem, 45vw"
               formats={["avif", "webp"]}

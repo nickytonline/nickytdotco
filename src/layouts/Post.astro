@@ -9,21 +9,16 @@ import RelatedContent from "../components/RelatedContent.astro";
 import site from "../data/site";
 import { seriesFilter } from "../utils/filters";
 import { getRelatedTalksForPost } from "../utils/tag-utils";
-import { getCollection } from "astro:content";
 import Tag from "@/components/Tag.astro";
 import TableOfContents from "../components/TableOfContents.astro";
-import { PortableText } from "astro-portabletext";
-import { emdashComponents } from "emdash/ui";
-import EmbedBlock from "../components/EmbedBlock.astro";
-import PortableTextCode from "../components/PortableTextCode.astro";
-import PortableTextImage from "../components/PortableTextImage.astro";
-import PortableTextHeading from "../components/PortableTextHeading.astro";
+import PortableTextBody from "../components/PortableTextBody.astro";
 import {
   contentWithHeadingIds,
   getBlogListing,
   headingsFor,
   type BlogPost,
 } from "../emdash/blog";
+import { getTalkListing } from "../emdash/talks";
 
 export interface Props {
   entry: BlogPost;
@@ -62,7 +57,14 @@ if (entry.data.series) {
 }
 
 // Get related talks by shared tags
-const allTalks = await getCollection("talks");
+const { talks: allTalks, cacheHint: talksCacheHint } = await getTalkListing();
+
+// Tags accumulate, so a talk publish also refreshes this list.
+Astro.cache.set({
+  tags: talksCacheHint.tags,
+  lastModified: talksCacheHint.lastModified,
+});
+
 const relatedTalks = getRelatedTalksForPost(entry, allTalks, 3);
 
 const postUrl = new URL(currentUrl, site.url).toString();
@@ -130,25 +132,7 @@ const postSocialImage =
     {headings.length > 3 && <TableOfContents headings={headings} />}
 
     <div class="prose prose-lg max-w-none">
-      <PortableText
-        value={content}
-        components={{
-          block: {
-            h1: PortableTextHeading,
-            h2: PortableTextHeading,
-            h3: PortableTextHeading,
-            h4: PortableTextHeading,
-            h5: PortableTextHeading,
-            h6: PortableTextHeading,
-          },
-          type: {
-            embed: EmbedBlock,
-            image: PortableTextImage,
-            code: PortableTextCode,
-            table: emdashComponents.type.table,
-          },
-        }}
-      />
+      <PortableTextBody value={content} />
     </div>
 
     <aside

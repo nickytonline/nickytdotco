@@ -1,9 +1,10 @@
-import { getCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { getBlogListing } from "../emdash/blog";
+import { getTalkListing } from "../emdash/talks";
 import { renderTagSitemap } from "../emdash/sitemap";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   CONTENT_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
 import { curatedTagSlugs, normalizeTagSlug } from "../utils/tag-taxonomy";
@@ -12,13 +13,16 @@ export const prerender = false;
 
 export async function GET(context: APIContext) {
   const site = context.site ?? new URL("https://www.nickyt.co");
-  const talks = await getCollection("talks");
-  const { posts, cacheHint } = await getBlogListing();
+
+  const [talkListing, blogListing] = await Promise.all([
+    getTalkListing(),
+    getBlogListing(),
+  ]);
 
   // Only curated tags that have at least one talk or post get a sitemap entry.
   const tagsWithContent = [
-    ...talks.flatMap((talk) => talk.data.tags ?? []),
-    ...posts.flatMap((post) => post.data.tags ?? []),
+    ...talkListing.talks.flatMap((talk) => talk.data.tags),
+    ...blogListing.posts.flatMap((post) => post.data.tags ?? []),
   ].filter((tag) => curatedTagSlugs.has(normalizeTagSlug(tag)));
 
   const response = new Response(renderTagSitemap(tagsWithContent, site), {
@@ -30,7 +34,7 @@ export async function GET(context: APIContext) {
   cacheRenderedContent(
     response.headers,
     context.cache,
-    cacheHint,
+    combineCacheHints(talkListing.cacheHint, blogListing.cacheHint),
     CONTENT_CACHE_MAX_AGE_SECONDS
   );
 

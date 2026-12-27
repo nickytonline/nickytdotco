@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import site from "../data/site";
 import { mcpTutorialSlug } from "../data/curated-projects";
 import { getBlogListing } from "../emdash/blog";
+import { getTalkListing } from "../emdash/talks";
 import BlogPostCard from "../components/BlogPostCard.astro";
 import GuideCard from "../components/GuideCard.astro";
 import Layout from "../layouts/MainLayout.astro";
@@ -12,6 +13,7 @@ import { dateFilter } from "../utils/filters";
 import { isTalkUpcoming } from "../utils/cdn-cache";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   CONTENT_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
 import { normalizeTagSlug } from "../utils/tag-taxonomy";
@@ -22,20 +24,22 @@ const hasMcpTag = (tags?: string[]) =>
   tags?.some((tag) => normalizeTagSlug(tag) === "mcp") ?? false;
 
 const now = Date.now();
-const { posts: allPosts, cacheHint } = await getBlogListing();
+
+const [
+  { posts: allPosts, cacheHint: blogCacheHint },
+  { talks: allTalks, cacheHint: talksCacheHint },
+] = await Promise.all([getBlogListing(), getTalkListing()]);
 
 cacheRenderedContent(
   Astro.response.headers,
   Astro.cache,
-  cacheHint,
+  combineCacheHints(blogCacheHint, talksCacheHint),
   CONTENT_CACHE_MAX_AGE_SECONDS,
 );
 
 const mcpPosts = allPosts
   .filter((post) => hasMcpTag(post.data.tags))
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-
-const allTalks = await getCollection("talks");
 
 const excludedMcpTalks = new Set([
   "agentic-access-oauth-gets-you-in-zero-trust-keeps-you-safe-blackhat-usa-2025",

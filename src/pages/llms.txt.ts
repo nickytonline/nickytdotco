@@ -1,8 +1,9 @@
-import { getCollection, getLiveCollection } from "astro:content";
+import { getLiveCollection } from "astro:content";
 import type { APIContext } from "astro";
 import { site, speakingHighlights } from "../data/site";
 import { isTalkUpcoming } from "../utils/cdn-cache";
 import { getBlogListing } from "../emdash/blog";
+import { getTalkListing } from "../emdash/talks";
 import {
   cacheRenderedContent,
   combineCacheHints,
@@ -13,8 +14,7 @@ export const prerender = false;
 
 export async function GET(context: APIContext) {
   const { posts: blog, cacheHint } = await getBlogListing();
-
-  const talks = await getCollection("talks");
+  const { talks, cacheHint: talksCacheHint } = await getTalkListing();
   const streamsResult = await getLiveCollection("streamVideos");
   const streams = streamsResult.entries ?? [];
 
@@ -26,12 +26,6 @@ export async function GET(context: APIContext) {
 
   const sortedTalks = talks
     .filter((talk) => !isTalkUpcoming(talk.data, now))
-    .sort((a, b) => {
-      const dateA = new Date(a.data.date || 0).getTime();
-      const dateB = new Date(b.data.date || 0).getTime();
-
-      return dateB - dateA;
-    })
     .slice(0, 10);
 
   const sortedStreams = streams
@@ -117,7 +111,7 @@ You are free to share and adapt this content for any purpose, even commercially,
   cacheRenderedContent(
     response.headers,
     context.cache,
-    combineCacheHints(cacheHint, streamsResult.cacheHint),
+    combineCacheHints(cacheHint, talksCacheHint, streamsResult.cacheHint),
     MIXED_FEED_CACHE_MAX_AGE_SECONDS
   );
 

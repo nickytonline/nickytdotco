@@ -1,5 +1,9 @@
 ---
-import { getCollection } from "astro:content";
+import { getTalkListing } from "../../emdash/talks";
+import {
+  cacheRenderedContent,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+} from "../../utils/route-cache";
 import Layout from "../../layouts/MainLayout.astro";
 import SectionHeader from "../../components/SectionHeader.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
@@ -10,9 +14,16 @@ import {
   normalizeTagSlug,
 } from "../../utils/tag-taxonomy";
 
-export const prerender = true;
+export const prerender = false;
 
-const talks = await getCollection("talks");
+const { talks, cacheHint } = await getTalkListing();
+
+cacheRenderedContent(
+  Astro.response.headers,
+  Astro.cache,
+  cacheHint,
+  CONTENT_CACHE_MAX_AGE_SECONDS,
+);
 
 // Extract all unique tags and count their occurrences from talks only
 const tagCounts = new Map<string, number>();
