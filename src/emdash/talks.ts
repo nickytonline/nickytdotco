@@ -10,7 +10,7 @@ export type { Talk } from "./talk-data.ts";
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 
-/** Every published talk, newest first. Throws so a failure is never cached. */
+/** Every published talk, newest first, then by slug. Throws so a failure is never cached. */
 export async function getTalkListing(): Promise<{
   talks: Talk[];
   cacheHint: ContentCacheHint;
@@ -36,7 +36,9 @@ export async function getTalkListing(): Promise<{
     if (!result.nextCursor) {
       return {
         talks: talks.sort(
-          (a, b) => b.data.date.getTime() - a.data.date.getTime()
+          (a, b) =>
+            b.data.date.getTime() - a.data.date.getTime() ||
+            a.id.localeCompare(b.id)
         ),
         cacheHint,
       };
