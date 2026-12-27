@@ -51,10 +51,10 @@ vp run preview
 ### EmDash databases and upgrades
 
 Netlify deploy previews share a staging copy of the EmDash database. Set
-`EMDASH_TURSO_DATABASE_URL` and a database-specific `EMDASH_TURSO_AUTH_TOKEN`
-for the `deploy-preview` context in both builds and functions. Keep
-`TURSO_AUTH_TOKEN` for the stream schedule. Production and local development
-use it for EmDash too unless an EmDash token is configured.
+`EMDASH_TURSO_DATABASE_URL` to the staging database for the `deploy-preview`
+context in both builds and functions. Every environment connects with
+`TURSO_AUTH_TOKEN`, so it has to be a Turso group token that covers the stream
+schedule, production and staging databases.
 
 The app checks for pending migrations at startup, including during Astro
 prerendering. Before upgrading a database, follow the
