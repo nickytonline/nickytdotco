@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { changesPublishedContent } from "./warmAfterPublish";
-import { collectSitePaths, KEY_PATHS, warmPaths } from "./warmCache";
+import {
+  collectWarmPaths,
+  featuredPaths,
+  KEY_PATHS,
+  warmPaths,
+} from "./warmCache";
 
 const ORIGIN = "https://preview.example";
 
@@ -13,29 +18,41 @@ function fakeFetch(respond: (path: string) => Response) {
   });
 }
 
-describe("collectSitePaths", () => {
-  it("lists key pages first and moves sitemap URLs to the deploy's origin", async () => {
-    const files = new Map([
-      [
-        "/sitemap-index.xml",
-        "<sitemap><loc>https://www.nickyt.co/sitemap-posts.xml</loc></sitemap>",
-      ],
-      [
-        "/sitemap-posts.xml",
-        "<url><loc>https://www.nickyt.co/blog/</loc></url><url><loc>https://www.nickyt.co/blog/one/</loc></url><url><loc>https://www.nickyt.co/_emdash/admin/</loc></url>",
-      ],
-    ]);
+describe("featuredPaths", () => {
+  it("keeps site pages and skips files, other sites and the admin", () => {
+    const html = `
+      <a href="/blog/one/">One</a>
+      <a href="/talks/two/?ref=home#slides">Two</a>
+      <link href="/feed.xml">
+      <a href="/_emdash/admin/">Admin</a>
+      <a href="//cdn.example/three/">Three</a>
+      <a href="https://github.com/nickytonline/">GitHub</a>`;
 
-    const paths = await collectSitePaths(
+    expect(featuredPaths(html)).toEqual(["/blog/one/", "/talks/two/"]);
+  });
+
+  it("stops at a page's full archive", () => {
+    const html = `<a href="/blog/start-here/"></a>
+      <section data-full-archive><a href="/blog/from-2015/"></a></section>`;
+
+    expect(featuredPaths(html)).toEqual(["/blog/start-here/"]);
+  });
+});
+
+describe("collectWarmPaths", () => {
+  it("lists main pages first, then what they feature, once each", async () => {
+    const paths = await collectWarmPaths(
       ORIGIN,
-      fakeFetch((path) => new Response(files.get(path)))
+      fakeFetch(
+        () => new Response('<a href="/blog/"></a><a href="/blog/one/"></a>')
+      )
     );
 
     expect(paths).toEqual([...KEY_PATHS, "/blog/one/"]);
   });
 
-  it("still returns the key pages when the sitemap is down", async () => {
-    const paths = await collectSitePaths(
+  it("still returns the main pages when a page fails", async () => {
+    const paths = await collectWarmPaths(
       ORIGIN,
       fakeFetch(() => new Response(null, { status: 503 }))
     );

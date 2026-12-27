@@ -2,15 +2,15 @@ import console from "node:console";
 import process from "node:process";
 import { resolveEmDashSiteUrl } from "../../../packages/emdash-netlify/src/site-url.ts";
 import {
-  collectSitePaths,
+  collectWarmPaths,
   warmPaths,
 } from "../../../src/lib/cache/warmCache.ts";
 
-const DEPLOY_WARM_BUDGET_MS = 90_000;
+const DEPLOY_WARM_BUDGET_MS = 45_000;
 
 /**
  * A deploy empties Netlify's cache. Once the deploy is live, request the
- * site's pages so visitors don't wait on a cold function.
+ * main pages and featured content so visitors don't wait on a cold function.
  */
 export async function onSuccess() {
   const origin = resolveEmDashSiteUrl({
@@ -22,7 +22,7 @@ export async function onSuccess() {
   try {
     const result = await warmPaths({
       origin,
-      paths: await collectSitePaths(origin),
+      paths: await collectWarmPaths(origin),
       budgetMs: DEPLOY_WARM_BUDGET_MS,
     });
 

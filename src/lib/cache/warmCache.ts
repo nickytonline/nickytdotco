@@ -1,4 +1,4 @@
-/** Pages most visitors land on. Warmed first, before the sitemap. */
+/** Pages most visitors land on. Warmed first, before featured content. */
 export const KEY_PATHS = [
   "/",
   "/blog/",
@@ -13,7 +13,12 @@ export const KEY_PATHS = [
   "/feed.xml",
 ];
 
-const SITEMAP_INDEX_PATH = "/sitemap-index.xml";
+/** Main pages that link to featured and recent content. */
+const FEATURE_PATHS = ["/", "/blog/", "/watch/", "/speaking/", "/mcp/"];
+
+/** Marks where a page stops featuring content and starts listing all of it. */
+const ARCHIVE_MARKER = "data-full-archive";
+
 const WARM_CONCURRENCY = 6;
 
 /** Netlify starts refusing requests from one client at about 12 a second. */
@@ -24,7 +29,7 @@ const MAX_ATTEMPTS = 3;
 const USER_AGENT = "nickytdotco-cache-warmer";
 
 export interface WarmOptions {
-  /** Origin to request. Sitemap URLs are rewritten to it. */
+  /** Origin to request. */
   origin: string;
   paths: string[];
   /** Stop starting new requests after this long. */
@@ -41,15 +46,20 @@ export interface WarmResult {
   skipped: number;
 }
 
-/** Paths of every `<loc>` in a sitemap or sitemap index. */
-export function sitemapPaths(xml: string): string[] {
-  return [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].flatMap((match) =>
-    URL.canParse(match[1]) ? [new URL(match[1]).pathname] : []
+/** Site pages a page links to, up to its full archive if it has one. */
+export function featuredPaths(html: string): string[] {
+  const [featured] = html.split(ARCHIVE_MARKER);
+
+  return [...featured.matchAll(/href="(\/[^"?#]*)/g)].flatMap(([, path]) =>
+    path.endsWith("/") && !/^\/[/_]/.test(path) ? [path] : []
   );
 }
 
-/** Key pages first, then everything else the sitemaps list. */
-export async function collectSitePaths(
+/**
+ * Main pages first, then the content they feature. Reading the live pages
+ * keeps the list in step with what the site features.
+ */
+export async function collectWarmPaths(
   origin: string,
   fetchImpl: typeof fetch = fetch
 ): Promise<string[]> {
@@ -59,7 +69,7 @@ export async function collectSitePaths(
         headers: { "user-agent": USER_AGENT },
       });
 
-      return response.ok ? sitemapPaths(await response.text()) : [];
+      return response.ok ? featuredPaths(await response.text()) : [];
     } catch (error) {
       console.error(`[warm-cache] Could not read ${path}:`, error);
 
@@ -67,14 +77,9 @@ export async function collectSitePaths(
     }
   };
 
-  const sitemaps = await read(SITEMAP_INDEX_PATH);
-  const pages = await Promise.all(sitemaps.map(read));
+  const linked = await Promise.all(FEATURE_PATHS.map(read));
 
-  const publicPages = pages
-    .flat()
-    .filter((path) => !path.startsWith("/_emdash/"));
-
-  return [...new Set([...KEY_PATHS, ...publicPages])];
+  return [...new Set([...KEY_PATHS, ...linked.flat()])];
 }
 
 /**

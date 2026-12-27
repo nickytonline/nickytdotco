@@ -1,4 +1,4 @@
-import { KEY_PATHS, warmPaths } from "./warmCache.ts";
+import { collectWarmPaths, warmPaths } from "./warmCache.ts";
 
 /** Purges reach every edge node within seconds, so give them a moment. */
 const PURGE_SETTLE_MS = 3_000;
@@ -21,7 +21,7 @@ export function changesPublishedContent(
   return method === "DELETE" && ENTRY_PATH.test(pathname);
 }
 
-/** Render the key pages again once a purge has gone out. */
+/** Render the main pages and featured content again once a purge has gone out. */
 export function warmAfterPublish(
   origin: string,
   waitUntil: WaitUntil | undefined
@@ -35,7 +35,7 @@ export function warmAfterPublish(
 
       const result = await warmPaths({
         origin,
-        paths: KEY_PATHS,
+        paths: await collectWarmPaths(origin),
         budgetMs: PUBLISH_WARM_BUDGET_MS,
       });
 
