@@ -1,4 +1,5 @@
 ---
+import GuestAvatar from "./GuestAvatar.astro";
 import type { GuestInfo } from "../emdash/guests";
 
 interface Props {
@@ -22,9 +23,11 @@ const heading = guests.length === 1 ? "Guest" : "Guests";
       >
         {heading}
       </h2>
+      {/* Safari drops list semantics without markers unless the role is set. */}
       <ul
+        role="list"
         class:list={[
-          "mt-4 grid list-disc gap-5 pl-5",
+          "mt-4 grid list-none gap-5",
           guests.length > 1 ? "sm:grid-cols-2" : "grid-cols-1",
         ]}
       >
@@ -32,14 +35,15 @@ const heading = guests.length === 1 ? "Guest" : "Guests";
           const profileHref = `/guests/${guest.slug}/`;
           return (
             <li class="min-w-0">
-              <p class="text-base font-semibold text-foreground text-balance">
-                <a
-                  href={profileHref}
-                  class="underline underline-offset-2 hover:text-brand focus:text-brand transition-colors"
-                >
+              <a
+                href={profileHref}
+                class="flex items-center gap-3 text-base font-semibold text-foreground hover:text-brand focus:text-brand transition-colors"
+              >
+                <GuestAvatar src={guest.avatarUrl} size="sm" />
+                <span class="min-w-0 underline underline-offset-2 text-balance">
                   {guest.name}
-                </a>
-              </p>
+                </span>
+              </a>
             </li>
           );
         })}
