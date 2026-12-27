@@ -14,7 +14,13 @@ export const KEY_PATHS = [
 ];
 
 const SITEMAP_INDEX_PATH = "/sitemap-index.xml";
-const WARM_CONCURRENCY = 8;
+const WARM_CONCURRENCY = 6;
+
+/** Netlify starts refusing requests from one client at about 12 a second. */
+const REQUEST_INTERVAL_MS = 150;
+const REFUSED_WAIT_MS = 5_000;
+const MAX_ATTEMPTS = 3;
+
 const USER_AGENT = "nickytdotco-cache-warmer";
 
 export interface WarmOptions {
@@ -25,10 +31,12 @@ export interface WarmOptions {
   budgetMs: number;
   fetchImpl?: typeof fetch;
   now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export interface WarmResult {
   warmed: number;
+  /** Path and reason, e.g. `/blog/ (500)`. */
   failed: string[];
   skipped: number;
 }
@@ -62,7 +70,11 @@ export async function collectSitePaths(
   const sitemaps = await read(SITEMAP_INDEX_PATH);
   const pages = await Promise.all(sitemaps.map(read));
 
-  return [...new Set([...KEY_PATHS, ...pages.flat()])];
+  const publicPages = pages
+    .flat()
+    .filter((path) => !path.startsWith("/_emdash/"));
+
+  return [...new Set([...KEY_PATHS, ...publicPages])];
 }
 
 /**
@@ -72,29 +84,56 @@ export async function collectSitePaths(
 export async function warmPaths(options: WarmOptions): Promise<WarmResult> {
   const fetchImpl = options.fetchImpl ?? fetch;
   const now = options.now ?? Date.now;
+
+  const sleep =
+    options.sleep ??
+    ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+
   const deadline = now() + options.budgetMs;
-  const queue = [...new Set(options.paths)];
+
+  const queue = [...new Set(options.paths)].map((path) => ({
+    path,
+    attempt: 1,
+  }));
+
   const failed: string[] = [];
   let warmed = 0;
+  let nextStart = now();
+
+  /** Space out requests across all workers. */
+  const waitForTurn = async (): Promise<void> => {
+    const start = Math.max(nextStart, now());
+    nextStart = start + REQUEST_INTERVAL_MS;
+    await sleep(start - now());
+  };
 
   const worker = async (): Promise<void> => {
     while (queue.length > 0 && now() < deadline) {
-      const path = queue.shift();
+      const job = queue.shift();
 
-      if (path === undefined) return;
+      if (!job) return;
+
+      await waitForTurn();
 
       try {
-        const response = await fetchImpl(new URL(path, options.origin), {
+        const response = await fetchImpl(new URL(job.path, options.origin), {
           headers: { "user-agent": USER_AGENT },
         });
 
         // Read the whole body so the CDN has a complete response to store.
         await response.arrayBuffer();
 
-        if (response.ok) warmed += 1;
-        else failed.push(path);
-      } catch {
-        failed.push(path);
+        if (response.ok) {
+          warmed += 1;
+        } else if (response.status === 429 && job.attempt < MAX_ATTEMPTS) {
+          nextStart = Math.max(nextStart, now() + REFUSED_WAIT_MS);
+          queue.push({ path: job.path, attempt: job.attempt + 1 });
+        } else {
+          failed.push(`${job.path} (${response.status})`);
+        }
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "unknown error";
+        failed.push(`${job.path} (${reason})`);
       }
     }
   };

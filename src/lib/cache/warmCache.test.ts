@@ -22,7 +22,7 @@ describe("collectSitePaths", () => {
       ],
       [
         "/sitemap-posts.xml",
-        "<url><loc>https://www.nickyt.co/blog/</loc></url><url><loc>https://www.nickyt.co/blog/one/</loc></url>",
+        "<url><loc>https://www.nickyt.co/blog/</loc></url><url><loc>https://www.nickyt.co/blog/one/</loc></url><url><loc>https://www.nickyt.co/_emdash/admin/</loc></url>",
       ],
     ]);
 
@@ -58,7 +58,28 @@ describe("warmPaths", () => {
     });
 
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    expect(result).toEqual({ warmed: 1, failed: ["/bad/"], skipped: 0 });
+    expect(result).toEqual({ warmed: 1, failed: ["/bad/ (500)"], skipped: 0 });
+  });
+
+  it("retries a page Netlify refused to serve", async () => {
+    let refusals = 1;
+
+    const fetchImpl = fakeFetch(() => {
+      refusals -= 1;
+
+      return new Response("", { status: refusals >= 0 ? 429 : 200 });
+    });
+
+    const result = await warmPaths({
+      origin: ORIGIN,
+      paths: ["/"],
+      budgetMs: 1_000,
+      fetchImpl,
+      sleep: async () => {},
+    });
+
+    expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ warmed: 1, failed: [], skipped: 0 });
   });
 
   it("starts nothing once the time budget is spent", async () => {
