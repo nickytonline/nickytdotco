@@ -1,7 +1,8 @@
 export const CDN_CACHE_MAX_SECONDS = 86_400;
 
-/** Fixed CDN TTL for Turso-backed schedule pages (/ and /watch). */
-export const SCHEDULE_CDN_CACHE_SECONDS = 172_800;
+/** The stream schedule stores start times only, so assume a length. */
+const STREAM_LENGTH_MS = 2 * 60 * 60 * 1000;
+
 export const PROJECTS_CACHE_MAX_SECONDS = 259_200;
 
 /** Long CDN TTL for responses that only change on deploy. */
@@ -40,6 +41,20 @@ export function isEventUpcoming(
   return eventExpiryTimestamp(date) > nowMs;
 }
 
+/** When a stream leaves the schedule: after it has aired, not as it starts. */
+export function streamExpiryTimestamp(date: Date): number {
+  return isUtcMidnight(date)
+    ? eventExpiryTimestamp(date)
+    : date.getTime() + STREAM_LENGTH_MS;
+}
+
+export function isStreamScheduled(
+  date: Date,
+  nowMs: number = Date.now()
+): boolean {
+  return streamExpiryTimestamp(date) > nowMs;
+}
+
 /**
  * Talks marked `upcoming: true` stay upcoming only until endDate (or date)
  * expires. Past talks drop the pill even if the frontmatter flag is stale.
@@ -53,21 +68,24 @@ export function isTalkUpcoming(
   );
 }
 
-export function soonestExpiryTimestamp(
-  dates: Date[],
+export function soonestTimestamp(
+  timestamps: number[],
   nowMs: number = Date.now()
 ): number | undefined {
-  const upcoming = dates.flatMap((date) => {
-    const expiry = eventExpiryTimestamp(date);
-
-    return expiry > nowMs ? [expiry] : [];
-  });
+  const upcoming = timestamps.filter((timestamp) => timestamp > nowMs);
 
   if (upcoming.length === 0) {
     return undefined;
   }
 
   return Math.min(...upcoming);
+}
+
+export function soonestExpiryTimestamp(
+  dates: Date[],
+  nowMs: number = Date.now()
+): number | undefined {
+  return soonestTimestamp(dates.map(eventExpiryTimestamp), nowMs);
 }
 
 export function cdnMaxAgeSeconds(

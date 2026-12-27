@@ -3,7 +3,7 @@ import type { StreamGuestInfo } from "../utils/schedule-utils";
 import { getHeadingId } from "../utils/schedule-utils";
 import { getYouTubeId } from "../utils/youtube-utils";
 import LiveStreamCard from "./LiveStreamCard.astro";
-import { isEventUpcoming } from "../utils/cdn-cache";
+import { isStreamScheduled } from "../utils/cdn-cache";
 
 const TWITCH_STREAM_URL = "https://www.twitch.tv/nickytonline";
 
@@ -67,7 +67,7 @@ const fullSchedule: Array<StreamGuestInfo> = schedule.sort((a, b) => {
       const guestInfo = noGuest
         ? ""
         : `Guest: ${guestName}${guestTitle ? `, ${guestTitle}` : ""}`;
-      const upcoming = isEventUpcoming(new Date(date), now);
+      const upcoming = isStreamScheduled(new Date(date), now);
 
       const eventName =
         guestName === "2Full2Stack"

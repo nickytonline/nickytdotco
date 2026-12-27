@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import {
   setFixedCdnCacheHeaders,
   CDN_CACHE_MAX_SECONDS,
-  SCHEDULE_CDN_CACHE_SECONDS,
   UNTIL_DEPLOY_CDN_CACHE_SECONDS,
   cdnMaxAgeSeconds,
   eventExpiryTimestamp,
   isEventUpcoming,
+  isStreamScheduled,
   isTalkUpcoming,
   isUtcMidnight,
   soonestExpiryTimestamp,
+  soonestTimestamp,
+  streamExpiryTimestamp,
 } from "./cdn-cache.ts";
 
 describe("eventExpiryTimestamp", () => {
@@ -112,9 +114,30 @@ describe("soonestExpiryTimestamp", () => {
   });
 });
 
-describe("SCHEDULE_CDN_CACHE_SECONDS", () => {
-  it("is a fixed two-day TTL for schedule pages", () => {
-    expect(SCHEDULE_CDN_CACHE_SECONDS).toBe(172_800);
+describe("isStreamScheduled", () => {
+  const start = new Date("2026-12-22T14:30:00-05:00");
+
+  const minutesAfterStart = (minutes: number) =>
+    start.getTime() + minutes * 60_000;
+
+  it("keeps a stream listed while it is live, then drops it", () => {
+    expect(isStreamScheduled(start, minutesAfterStart(-1))).toBe(true);
+    expect(isStreamScheduled(start, minutesAfterStart(60))).toBe(true);
+    expect(isStreamScheduled(start, minutesAfterStart(120))).toBe(false);
+  });
+
+  it("expires a page when its next stream has aired", () => {
+    const now = minutesAfterStart(-60);
+
+    const next = soonestTimestamp(
+      [
+        streamExpiryTimestamp(new Date("2026-12-30T14:30:00-05:00")),
+        streamExpiryTimestamp(start),
+      ],
+      now
+    );
+
+    expect(cdnMaxAgeSeconds(next, now)).toBe(3 * 60 * 60);
   });
 });
 
