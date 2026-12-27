@@ -26,7 +26,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "^7.3.1",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/netlify": "^8.2.4",
