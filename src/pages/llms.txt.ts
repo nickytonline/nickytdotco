@@ -5,6 +5,7 @@ import { isTalkUpcoming } from "../utils/cdn-cache";
 import { getBlogListing } from "../emdash/blog";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   MIXED_FEED_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
 
@@ -106,10 +107,17 @@ You are free to share and adapt this content for any purpose, even commercially,
     },
   });
 
+  if (streamsResult.error) {
+    // Serve the posts, but don't cache a feed that is missing its videos.
+    console.error("Error loading stream videos:", streamsResult.error);
+
+    return response;
+  }
+
   cacheRenderedContent(
     response.headers,
     context.cache,
-    cacheHint,
+    combineCacheHints(cacheHint, streamsResult.cacheHint),
     MIXED_FEED_CACHE_MAX_AGE_SECONDS
   );
 

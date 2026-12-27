@@ -64,11 +64,11 @@ if (streamVideosResult.error) {
       : latestOverallVideos;
 }
 
-if (!errorMessage) {
+if (!errorMessage && !streamVideosResult.error) {
   cacheRenderedContent(
     Astro.response.headers,
     Astro.cache,
-    undefined,
+    streamVideosResult.cacheHint,
     SCHEDULE_CDN_CACHE_SECONDS,
     EXPIRING_CACHE_SWR_SECONDS,
   );

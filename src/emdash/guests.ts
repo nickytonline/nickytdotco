@@ -1,4 +1,8 @@
 import { getEmDashEntry, type InferCollectionData } from "emdash";
+import {
+  combineCacheHints,
+  type ContentCacheHint,
+} from "../utils/route-cache.ts";
 
 type EmDashGuest = InferCollectionData<"guests">;
 
@@ -68,23 +72,25 @@ function mapEpisode(entry: {
  * Guests linked to an EmDash livestream whose slug matches the public
  * `/videos/{slug}` URL.
  */
-export async function getLivestreamGuests(slug: string): Promise<GuestInfo[]> {
-  const { entry, error } = await getEmDashEntry("livestreams", slug, {
-    references: { guests: { limit: 24 } },
-  });
+export async function getLivestreamGuests(slug: string): Promise<{
+  guests: GuestInfo[];
+  cacheHint: ContentCacheHint;
+}> {
+  const { entry, error, cacheHint } = await getEmDashEntry(
+    "livestreams",
+    slug,
+    {
+      references: { guests: { limit: 24 } },
+    }
+  );
 
-  if (error) {
-    console.error(
-      `[guests] Failed to load guests for livestream ${slug}:`,
-      error
-    );
+  // A caught error would be cached as a page without its guests.
+  if (error) throw error;
 
-    return [];
-  }
-
-  if (!entry?.references?.guests?.entries?.length) return [];
-
-  return entry.references.guests.entries.map(mapGuestEntry);
+  return {
+    guests: (entry?.references?.guests?.entries ?? []).map(mapGuestEntry),
+    cacheHint: cacheHint ?? {},
+  };
 }
 
 /** Compact byline: "Name", "A and B", or "A, B, and C". */
@@ -103,16 +109,14 @@ export function formatGuestByline(guests: GuestInfo[]): string {
 export async function getGuestPage(slug: string): Promise<{
   guest?: GuestInfo;
   episodes: GuestEpisode[];
+  cacheHint: ContentCacheHint;
 } | null> {
-  const { entry, error } = await getEmDashEntry("guests", slug, {
+  const { entry, error, cacheHint } = await getEmDashEntry("guests", slug, {
     references: { livestreams: { limit: 100 } },
   });
 
-  if (error) {
-    console.error(`[guests] Failed to load guest ${slug}:`, error);
-
-    return null;
-  }
+  // Not a 404: the guest may exist, the query failed.
+  if (error) throw error;
 
   if (!entry) return null;
 
@@ -122,5 +126,10 @@ export async function getGuestPage(slug: string): Promise<{
     .map(mapEpisode)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-  return { guest, episodes };
+  return {
+    guest,
+    episodes,
+    // A new livestream can add an episode this page has not read yet.
+    cacheHint: combineCacheHints(cacheHint, { tags: ["livestreams"] }),
+  };
 }

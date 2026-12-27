@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { runScheduledTasks } from "emdash/middleware";
 import { isAuthorizedScheduleRequest } from "../../../packages/emdash-netlify/src/schedule-auth.ts";
+import { warmAfterPublish } from "../../lib/cache/warmAfterPublish.ts";
 import { publishedCacheTags, purgeContentTags } from "../../utils/route-cache";
 
 export const prerender = false;
@@ -12,7 +13,7 @@ export const prerender = false;
  * The sweep does not go through the content API, so this route purges the
  * same cache tags an editor publish would.
  */
-export const POST: APIRoute = async ({ request, cache }) => {
+export const POST: APIRoute = async ({ request, cache, locals, url }) => {
   const secret = process.env.EMDASH_SCHEDULE_SECRET;
 
   if (!isAuthorizedScheduleRequest(request, secret)) {
@@ -26,6 +27,11 @@ export const POST: APIRoute = async ({ request, cache }) => {
       },
       invalidateContentCache: (tags) => purgeContentTags(cache, tags),
     });
+
+    if (published.length > 0) {
+      const netlify = locals.netlify?.context;
+      warmAfterPublish(url.origin, netlify?.waitUntil?.bind(netlify));
+    }
 
     return Response.json({ published: published.length });
   } catch (error) {

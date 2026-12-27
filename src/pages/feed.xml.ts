@@ -5,6 +5,7 @@ import type { APIContext } from "astro";
 import { getBlogListing } from "../emdash/blog";
 import {
   cacheRenderedContent,
+  combineCacheHints,
   MIXED_FEED_CACHE_MAX_AGE_SECONDS,
 } from "../utils/route-cache";
 
@@ -48,10 +49,17 @@ export async function GET(context: APIContext) {
     customData: `<language>en-us</language>`,
   });
 
+  if (videosResult.error) {
+    // Serve the posts, but don't cache a feed that is missing its videos.
+    console.error("Error loading stream videos:", videosResult.error);
+
+    return response;
+  }
+
   cacheRenderedContent(
     response.headers,
     context.cache,
-    cacheHint,
+    combineCacheHints(cacheHint, videosResult.cacheHint),
     MIXED_FEED_CACHE_MAX_AGE_SECONDS
   );
 

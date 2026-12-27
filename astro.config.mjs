@@ -27,6 +27,9 @@ const emdashConfig = {
   migrations: { runtime: "check", dev: "check" },
   storage: blobs(),
   plugins: [embedPlugin()],
+  // Cached pages are the same for everyone, so load the edit button in the
+  // browser instead of rendering it into the page for signed-in editors.
+  toolbar: "client",
   siteUrl: resolveEmDashSiteUrl({
     url: ENV.URL,
     deployPrimeUrl: ENV.DEPLOY_PRIME_URL,

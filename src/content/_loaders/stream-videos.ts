@@ -98,7 +98,14 @@ function mapRowToVideo(row: Row): StreamVideoInfo {
   } satisfies StreamVideoInfo;
 }
 
+/**
+ * EmDash purges a collection's name when one of its entries changes. This
+ * loader reads both tables directly, so it names them itself.
+ */
+export const STREAM_VIDEO_CACHE_TAGS = ["livestreams", "guests"];
+
 const VIDEO_QUERY = `SELECT
+    e.id,
     e.slug,
     e.type,
     e.date,
@@ -139,6 +146,7 @@ export const streamVideosLoader: LiveLoader<StreamVideoInfo, { id: string }> = {
 
         return { id: data.slug, data };
       }),
+      cacheHint: { tags: STREAM_VIDEO_CACHE_TAGS },
     };
   },
 
@@ -156,22 +164,18 @@ export const streamVideosLoader: LiveLoader<StreamVideoInfo, { id: string }> = {
       args: [filter.id],
     });
 
-    if (result.rows.length === 0) {
-      return {
-        error: new Error(`No EmDash livestream found with slug: ${filter.id}`),
-      };
-    }
-
     const row = result.rows[0];
 
-    if (!row) {
-      return {
-        error: new Error(`No EmDash livestream found with slug: ${filter.id}`),
-      };
-    }
+    // Astro reports undefined as LiveEntryNotFoundError, which lets a page
+    // tell a missing video from a failed query.
+    if (!row) return undefined;
 
     const data = mapRowToVideo(row);
 
-    return { id: data.slug, data };
+    return {
+      id: data.slug,
+      data,
+      cacheHint: { tags: [String(row.id)] },
+    };
   },
 };
