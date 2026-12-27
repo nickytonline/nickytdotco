@@ -1,4 +1,5 @@
 import { getEmDashEntry, type InferCollectionData } from "emdash";
+import { getGuestAvatarUrl } from "./guest-avatar.ts";
 import {
   combineCacheHints,
   type ContentCacheHint,
@@ -23,6 +24,7 @@ export interface GuestInfo extends GuestSocials {
   slug: string;
   name: string;
   role?: string;
+  avatarUrl?: string;
 }
 
 export interface GuestEpisode {
@@ -45,6 +47,7 @@ export function mapGuestEntry(entry: {
     slug: entrySlug(entry.data.slug, entry.id),
     name: entry.data.title,
     role: entry.data.role,
+    avatarUrl: getGuestAvatarUrl(entry.data.avatar_url),
     twitter: entry.data.twitter,
     twitch: entry.data.twitch,
     github: entry.data.github,

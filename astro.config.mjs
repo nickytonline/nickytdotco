@@ -19,6 +19,7 @@ import { libsql } from "emdash/db";
 import { blobs } from "./packages/emdash-netlify/src/index.ts";
 import { resolveEmDashSiteUrl } from "./packages/emdash-netlify/src/site-url.ts";
 import { embedPlugin } from "./src/emdash/embed-plugin.ts";
+import { GUEST_AVATAR_HOSTS } from "./src/emdash/guest-avatar.ts";
 
 const onNetlify = process.env.NETLIFY === "true";
 
@@ -113,6 +114,10 @@ const astroConfig = {
         hostname: "repository-images.githubusercontent.com",
       },
       { protocol: "https", hostname: "opengraph.githubassets.com" },
+      ...GUEST_AVATAR_HOSTS.map((hostname) => ({
+        protocol: "https",
+        hostname,
+      })),
     ],
   },
   integrations: [

@@ -20,6 +20,7 @@ export interface Guest {
   bluesky?: string;
   website?: string;
   linkedin?: string;
+  avatar_url?: string;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
