@@ -9,7 +9,9 @@ export const KEY_PATHS = [
   "/projects/",
   "/newsletter/",
   "/tags/",
+  "/tags/talks/",
   "/mcp/",
+  "/zero-trust-security/",
   "/feed.xml",
 ];
 
