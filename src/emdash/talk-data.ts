@@ -51,7 +51,7 @@ export interface TalkLink {
 }
 
 export interface TalkPhoto {
-  /** Path under `public/`, or a full URL. */
+  /** EmDash media URL, such as `/_emdash/api/media/file/{key}`. */
   src: string;
   alt: string;
   width: number;

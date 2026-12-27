@@ -29,7 +29,7 @@
 ## Content & Routing
 
 - Blog: EmDash `posts` collection. Public reads and search indexing use the EmDash database; there is no seed fallback. Pages load posts through `src/emdash/blog.ts`. Public URLs stay `/blog/{slug}`. Cover images are the `cover_image` string (a path under `public/assets/images/posts/`) and that URL is the post `og:image`, falling back to `public/assets/images/page-og/blog.jpg`. Inline images are Portable Text `image` blocks with `asset.url` set to that public path or a remote URL. The import skips media download, so those files stay in `public/` and were not copied into EmDash storage.
-- Talks: EmDash `talks` collection, with no fallback. Pages load talks through `src/emdash/talks.ts`, which maps the flat EmDash fields (`venue_name`, `video_url`) to the shape in `src/emdash/talk-data.ts`. Public URLs stay `/talks/{slug}`. `tags` is one comma-separated text field. `photos` is a JSON list of `{ src, alt, width, height }`. Images are paths under `public/assets/talks/`. The sitemap is `/sitemap-talks.xml`.
+- Talks: EmDash `talks` collection, with no fallback. Pages load talks through `src/emdash/talks.ts`, which maps the flat EmDash fields (`venue_name`, `video_url`) to the shape in `src/emdash/talk-data.ts`. Public URLs stay `/talks/{slug}`. `tags` is one comma-separated text field. `photos` is a JSON list of `{ src, alt, width, height }`, where `src` is an uploaded EmDash media URL (`/_emdash/api/media/file/…`). Cover images are paths under `public/assets/talks/`. The sitemap is `/sitemap-talks.xml`.
 - Drafts: excluded from production builds.
 - RSS: `src/pages/feed.xml.ts`, `src/pages/stream-schedule-feed.xml.ts`.
 
