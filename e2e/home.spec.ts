@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { expectBrowserLocalTime } from "./test-utils";
 
 test.describe("home page", () => {
@@ -244,6 +244,77 @@ test.describe("home page", () => {
       "href",
       /onetipaweek\.com\/?\?utm_source=nickytco&utm_medium=homepage/i
     );
+  });
+});
+
+test.describe("home page featured writing cover", () => {
+  async function featuredWritingCard(page: Page) {
+    await page.goto("/");
+
+    const startHere = page
+      .getByRole("heading", { level: 2, name: "Start here" })
+      .locator("xpath=ancestor::section");
+
+    const writingHeading = startHere.getByRole("heading", {
+      level: 3,
+      name: "Writing",
+      exact: true,
+    });
+    await expect(writingHeading).toBeVisible();
+
+    return writingHeading.locator("xpath=..").getByRole("article").first();
+  }
+
+  test("shows the featured writing cover on a mobile viewport", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const writingCard = await featuredWritingCard(page);
+    const cover = writingCard.locator(".card-thumbnail");
+
+    await expect(cover).toBeVisible();
+    await expect(cover.locator("img")).toBeVisible();
+
+    const tutorialCover = page
+      .getByRole("heading", {
+        level: 3,
+        name: "Securing MCP Servers and MCP Apps with Pomerium",
+      })
+      .locator("xpath=ancestor::article")
+      .locator(".card-thumbnail");
+    await expect(tutorialCover).toBeVisible();
+
+    const coverBox = await cover.boundingBox();
+    const titleBox = await writingCard
+      .getByRole("heading", { level: 3 })
+      .boundingBox();
+    const tutorialBox = await tutorialCover.boundingBox();
+    expect(coverBox).not.toBeNull();
+    expect(titleBox).not.toBeNull();
+    expect(tutorialBox).not.toBeNull();
+    expect(coverBox!.y + coverBox!.height).toBeLessThanOrEqual(titleBox!.y + 1);
+    expect(Math.abs(coverBox!.width - tutorialBox!.width)).toBeLessThan(2);
+    expect(coverBox!.width / coverBox!.height).toBeGreaterThan(1.7);
+    expect(coverBox!.width / coverBox!.height).toBeLessThan(1.85);
+  });
+
+  test("keeps the featured writing cover visible on desktop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const writingCard = await featuredWritingCard(page);
+    const cover = writingCard.locator(".card-thumbnail");
+
+    await expect(cover).toBeVisible();
+    await expect(cover.locator("img")).toBeVisible();
+
+    const coverBox = await cover.boundingBox();
+    const titleBox = await writingCard
+      .getByRole("heading", { level: 3 })
+      .boundingBox();
+    expect(coverBox).not.toBeNull();
+    expect(titleBox).not.toBeNull();
+    expect(coverBox!.x + coverBox!.width).toBeLessThanOrEqual(titleBox!.x + 1);
   });
 });
 
