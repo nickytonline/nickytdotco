@@ -113,6 +113,7 @@ html:not(.windows95) :is([data-site-header], main) {
   --typescript: #3178c6;
   --javascript: #f1e05a;
   --go: #00add8;
+  --blood: #cf1020;
   --flow-space: 1.5rem;
   --radius: 0.625rem;
   --background: #fffaee;
@@ -510,6 +511,7 @@ nav a:not([aria-current]):not(.topic-link):focus {
   --color-typescript: var(--typescript);
   --color-javascript: var(--javascript);
   --color-go: var(--go);
+  --color-blood: var(--blood);
   /* 98.css palette. Values live on .windows95; utilities inherit them. */
   --color-win-surface: var(--win-surface);
   --color-win-highlight: var(--win-highlight);

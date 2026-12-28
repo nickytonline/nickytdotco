@@ -48,9 +48,44 @@ test.describe("projects page", () => {
     ).toHaveAttribute("href", "https://github.com/nickytonline");
     await expect(
       page.locator(
-        'main article a[href="https://github.com/pomerium/mcp-app-typescript-template"]'
+        'main article a[href="https://github.com/nickytonline/clawcut"]'
       )
     ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/mcp-blood-template"]'
+      )
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/pomerium-quest"]'
+      )
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/marp-kit"]'
+      )
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/ptun"]'
+      )
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/furniture-lab"]'
+      )
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/nickytonline/mcp-typescript-template"]'
+      )
+    ).toHaveCount(0);
+    await expect(
+      page.locator(
+        'main article a[href="https://github.com/pomerium/mcp-app-typescript-template"]'
+      )
+    ).toHaveCount(0);
   });
 });
 

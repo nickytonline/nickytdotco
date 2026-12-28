@@ -28,29 +28,22 @@ export const pomeriumQuestUrl =
 export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
-    name: "mcp-typescript-template",
+    name: "clawcut",
     description:
-      "Production-ready starter for building MCP servers in TypeScript. No build step needed during development, Vite for production, Vitest for testing, Pino logging, and Docker support out of the box.",
-    url: "https://github.com/nickytonline/mcp-typescript-template",
-    primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
+      "Local-first, agentic-native desktop video editor with OpenClaw built in.",
+    url: "https://github.com/nickytonline/clawcut",
+    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",
-    links: [
-      {
-        label: "Build an MCP server in TypeScript",
-        url: "/blog/" + mcpTutorialSlug + "/",
-      },
-    ],
-    fallbackStats: { stargazerCount: 55, forkCount: 12 },
+    fallbackStats: { stargazerCount: 5, forkCount: 0 },
   },
   {
     owner: "nickytonline",
-    name: "furniture-lab",
+    name: "mcp-blood-template",
     description:
-      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
-    url: "https://github.com/nickytonline/furniture-lab",
-    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
+      "Blood template for Model Context Protocol servers over HTTP and stdio.",
+    url: "https://github.com/nickytonline/mcp-blood-template",
+    primaryLanguage: { name: "Blood", color: "var(--blood)" },
     myRole: "Author & maintainer",
-    links: [{ label: "Live demo", url: furnitureLabDemoUrl }],
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
   {
@@ -66,24 +59,14 @@ export const curatedProjects: CuratedProjectBase[] = [
       "https://repository-images.githubusercontent.com/1432883457/ba866c8c-7793-4788-9c4c-fcf1d59a7399",
   },
   {
-    owner: "pomerium",
-    name: "mcp-app-typescript-template",
+    owner: "nickytonline",
+    name: "marp-kit",
     description:
-      "A well-architected starter for building MCP Apps with TypeScript, React widgets, the OpenAI Apps SDK, and Pomerium. Includes a Node.js server, Storybook, Vitest, and production-ready patterns.",
-    url: "https://github.com/pomerium/mcp-app-typescript-template",
+      "Starter kit for Marp decks: local preview, HTML/PDF/PPTX builds, and Netlify deploy",
+    url: "https://github.com/nickytonline/marp-kit",
     primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
     myRole: "Author & maintainer",
-    fallbackStats: { stargazerCount: 19, forkCount: 7 },
-  },
-  {
-    owner: "nickytonline",
-    name: "clawcut",
-    description:
-      "Local-first, agentic-native desktop video editor with OpenClaw built in.",
-    url: "https://github.com/nickytonline/clawcut",
-    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
-    myRole: "Author & maintainer",
-    fallbackStats: { stargazerCount: 5, forkCount: 0 },
+    fallbackStats: { stargazerCount: 3, forkCount: 0 },
   },
   {
     owner: "nickytonline",
@@ -92,6 +75,17 @@ export const curatedProjects: CuratedProjectBase[] = [
     url: "https://github.com/nickytonline/ptun",
     primaryLanguage: { name: "Go", color: "var(--go)" },
     myRole: "Author & maintainer",
+    fallbackStats: { stargazerCount: 1, forkCount: 0 },
+  },
+  {
+    owner: "nickytonline",
+    name: "furniture-lab",
+    description:
+      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
+    url: "https://github.com/nickytonline/furniture-lab",
+    primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
+    myRole: "Author & maintainer",
+    links: [{ label: "Live demo", url: furnitureLabDemoUrl }],
     fallbackStats: { stargazerCount: 1, forkCount: 0 },
   },
 ];

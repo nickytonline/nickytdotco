@@ -2,9 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { curatedProjects } from "../../data/curated-projects";
 import { enrichCuratedProjects } from "./enrichCuratedProjects";
 
-const mcpTemplate = curatedProjects.find(
-  (project) => project.name === "mcp-typescript-template"
-)!;
+const marpKit = curatedProjects.find((project) => project.name === "marp-kit")!;
 
 const pomeriumQuest = curatedProjects.find(
   (project) => project.name === "pomerium-quest"
@@ -26,7 +24,7 @@ describe("enrichCuratedProjects", () => {
       })
     );
 
-    const [project] = await enrichCuratedProjects([mcpTemplate], {
+    const [project] = await enrichCuratedProjects([marpKit], {
       fetch,
       githubToken: "ghp_test",
     });
@@ -37,7 +35,7 @@ describe("enrichCuratedProjects", () => {
     expect(project.imageUrl).toBe(
       "https://repository-images.githubusercontent.com/example/og.png"
     );
-    expect(project.description).toContain("Production-ready starter");
+    expect(project.description).toContain("Starter kit for Marp decks");
     expect(project.primaryLanguage).toEqual({
       name: "TypeScript",
       color: "var(--typescript)",
