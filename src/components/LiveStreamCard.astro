@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import CardThumbnail from "./CardThumbnail.astro";
 import EventCalendar from "./EventCalendar";
 import Pill from "./Pill.astro";
 import StreamLinks from "./StreamLinks.astro";
@@ -53,26 +53,18 @@ const linkedinUrl = platforms.find((p) => p.name === "LinkedIn")?.url;
           aria-hidden="true"
           tabindex="-1"
         >
-          <Image
+          <CardThumbnail
             src={image}
-            alt=""
-            width={320}
-            height={180}
+            layout="stream"
             class="w-full h-full object-contain"
-            loading="lazy"
-            decoding="async"
           />
         </a>
       ) : (
         <div class="relative shrink-0 w-full aspect-video rounded-lg overflow-hidden md:w-40 md:h-22.5 md:aspect-auto">
-          <Image
+          <CardThumbnail
             src={image}
-            alt=""
-            width={320}
-            height={180}
+            layout="stream"
             class="w-full h-full object-contain"
-            loading="lazy"
-            decoding="async"
           />
         </div>
       ))

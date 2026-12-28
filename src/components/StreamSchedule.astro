@@ -1,6 +1,7 @@
 ---
 import type { StreamGuestInfo } from "../utils/schedule-utils";
 import { getHeadingId } from "../utils/schedule-utils";
+import { youtubeThumbnailUrl } from "../utils/card-thumbnail";
 import { getYouTubeId } from "../utils/youtube-utils";
 import LiveStreamCard from "./LiveStreamCard.astro";
 import { isStreamScheduled } from "../utils/cdn-cache";
@@ -50,7 +51,7 @@ const fullSchedule: Array<StreamGuestInfo> = schedule.sort((a, b) => {
         guestName === "nickytonline" || guestName === "2Full2Stack";
 
       const image = videoId
-        ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+        ? youtubeThumbnailUrl(videoId)
         : ogImageURL;
 
       const platformsList = [];

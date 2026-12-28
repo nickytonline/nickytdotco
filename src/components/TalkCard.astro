@@ -1,6 +1,7 @@
 ---
 import TalkPlaceholder from "./TalkPlaceholder.astro";
-import { Image } from "astro:assets";
+import CardThumbnail from "./CardThumbnail.astro";
+import { youtubeThumbnailUrl } from "../utils/card-thumbnail";
 import { getYouTubeId } from "../utils/youtube-utils";
 import Pill from "./Pill.astro";
 import UpcomingBadge from "./UpcomingBadge.astro";
@@ -45,7 +46,7 @@ if (coverImage) {
   const videoId = getYouTubeId(video.url);
 
   if (videoId) {
-    thumbnailUrl = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+    thumbnailUrl = youtubeThumbnailUrl(videoId);
   }
 }
 ---
@@ -58,15 +59,7 @@ if (coverImage) {
     <div class="card-thumbnail w-full aspect-video @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
       {
         thumbnailUrl ? (
-          <Image
-            src={thumbnailUrl}
-            alt=""
-            width={320}
-            height={180}
-            class="w-full h-full object-cover"
-            loading="lazy"
-            decoding="async"
-          />
+          <CardThumbnail src={thumbnailUrl} />
         ) : (
           <TalkPlaceholder />
         )

@@ -1,6 +1,59 @@
 import { test, expect, type Page } from "@playwright/test";
 import { expectBrowserLocalTime } from "./test-utils";
 
+const stackedThumbnailSizes = "(min-width: 39rem) 10rem, calc(100vw - 3rem)";
+const streamThumbnailSizes = "(min-width: 48rem) 10rem, calc(100vw - 3rem)";
+
+async function readHomepageCardThumbnails(page: Page) {
+  const images = page.locator(
+    "main .card-thumbnail img, main .stream-card img"
+  );
+  await expect(images.first()).toBeVisible();
+
+  return images.evaluateAll(async (nodes) => {
+    const rows = [];
+
+    for (const node of nodes) {
+      const image = node as HTMLImageElement;
+      image.scrollIntoView({ block: "center" });
+
+      if (!image.complete || image.naturalWidth === 0) {
+        await new Promise((resolve) => {
+          image.addEventListener("load", () => resolve(undefined), {
+            once: true,
+          });
+          image.addEventListener("error", () => resolve(undefined), {
+            once: true,
+          });
+        });
+      }
+
+      await image.decode().catch(() => undefined);
+
+      // Width descriptors make naturalWidth the density-corrected slot size.
+      // The bitmap is the file the browser actually decoded.
+      let bitmapWidth = 0;
+      try {
+        const bitmap = await createImageBitmap(image);
+        bitmapWidth = bitmap.width;
+        bitmap.close();
+      } catch {
+        bitmapWidth = 0;
+      }
+
+      rows.push({
+        srcset: image.getAttribute("srcset") ?? "",
+        sizes: image.getAttribute("sizes") ?? "",
+        bitmapWidth,
+        rendered: image.getBoundingClientRect().width,
+        stream: Boolean(image.closest(".stream-card")),
+      });
+    }
+
+    return rows;
+  });
+}
+
 test.describe("home page", () => {
   test("renders the hero with a heading and headshot", async ({ page }) => {
     await page.goto("/");
@@ -338,5 +391,65 @@ test.describe("home page mobile CTAs", () => {
     await expect(
       page.getByRole("main").getByRole("heading", { level: 1 })
     ).toBeVisible();
+  });
+});
+
+test.describe("home page card thumbnails on a narrow retina screen", () => {
+  test.use({
+    viewport: { width: 500, height: 900 },
+    deviceScaleFactor: 2,
+  });
+
+  test("serve a responsive srcset and a crisp source", async ({ page }) => {
+    await page.goto("/");
+
+    const thumbnails = await readHomepageCardThumbnails(page);
+    expect(thumbnails.length).toBeGreaterThan(0);
+
+    const visible = thumbnails.filter((thumbnail) => thumbnail.rendered >= 100);
+    expect(visible.length).toBeGreaterThan(0);
+
+    for (const thumbnail of thumbnails) {
+      expect(thumbnail.srcset).toContain("640w");
+      expect(thumbnail.srcset).toContain("1280w");
+      expect(thumbnail.sizes).toBe(
+        thumbnail.stream ? streamThumbnailSizes : stackedThumbnailSizes
+      );
+    }
+
+    const dpr = await page.evaluate(() => window.devicePixelRatio);
+
+    for (const thumbnail of visible) {
+      expect(thumbnail.bitmapWidth).toBeGreaterThanOrEqual(
+        thumbnail.rendered * dpr * 0.9
+      );
+    }
+  });
+});
+
+test.describe("home page card thumbnails on a wide retina screen", () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    deviceScaleFactor: 2,
+  });
+
+  test("serve a 2x source for the 10rem thumbnail", async ({ page }) => {
+    await page.goto("/");
+
+    const thumbnails = await readHomepageCardThumbnails(page);
+    const visible = thumbnails.filter((thumbnail) => thumbnail.rendered >= 100);
+    expect(visible.length).toBeGreaterThan(0);
+    const dpr = await page.evaluate(() => window.devicePixelRatio);
+
+    for (const thumbnail of visible) {
+      expect(thumbnail.srcset).toContain("320w");
+      expect(thumbnail.sizes).toBe(
+        thumbnail.stream ? streamThumbnailSizes : stackedThumbnailSizes
+      );
+      expect(thumbnail.rendered).toBeLessThan(200);
+      expect(thumbnail.bitmapWidth).toBeGreaterThanOrEqual(
+        thumbnail.rendered * dpr * 0.9
+      );
+    }
   });
 });

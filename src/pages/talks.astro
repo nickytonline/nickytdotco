@@ -1,6 +1,7 @@
 ---
 import TalkPlaceholder from "../components/TalkPlaceholder.astro";
-import { Image } from "astro:assets";
+import CardThumbnail from "../components/CardThumbnail.astro";
+import { youtubeThumbnailUrl } from "../utils/card-thumbnail";
 import { getTalkListing } from "../emdash/talks";
 import ArchiveNav from "../components/ArchiveNav.astro";
 import ArchiveYear from "../components/ArchiveYear.astro";
@@ -97,7 +98,7 @@ const years = Object.keys(talksByYear)
               } else if (video?.type === "youtube") {
                 const videoId = getYouTubeId(video.url);
                 if (videoId) {
-                  thumbnailUrl = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+                  thumbnailUrl = youtubeThumbnailUrl(videoId, "hq");
                 }
               }
               return (
@@ -110,14 +111,10 @@ const years = Object.keys(talksByYear)
                       class="card-thumbnail hidden sm:block hover:border-brand focus-visible:border-brand"
                     >
                       {thumbnailUrl ? (
-                        <Image
+                        <CardThumbnail
                           src={thumbnailUrl}
-                          alt=""
-                          width={160}
-                          height={90}
-                          loading="lazy"
-                          decoding="async"
-                          class="w-40 h-22.5 object-cover"
+                          layout="fixed"
+                          class="h-22.5 w-40 object-cover"
                         />
                       ) : (
                         <div class="w-40 h-22.5">
