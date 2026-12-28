@@ -6,13 +6,10 @@ import Layout from "../layouts/MainLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { curatedProjects } from "../data/curated-projects";
-import { enrichCuratedProjects } from "../lib/github/enrichCuratedProjects";
 import {
   PROJECTS_CACHE_MAX_SECONDS,
   setFixedCdnCacheHeaders,
 } from "../utils/cdn-cache";
-
-const projects = await enrichCuratedProjects(curatedProjects);
 
 setFixedCdnCacheHeaders(Astro.response.headers, PROJECTS_CACHE_MAX_SECONDS);
 
@@ -32,7 +29,7 @@ export const prerender = false;
       author,
       mainEntity: {
         "@type": "ItemList",
-        itemListElement: projects.map((project, index) => ({
+        itemListElement: curatedProjects.map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: project.name,
@@ -49,13 +46,13 @@ export const prerender = false;
     </p>
   </div>
 
-  <div class="grid gap-6 lg:grid-cols-2">
-    {projects.map((project) => <ProjectCard project={project} />)}
+  <div class="grid gap-8 lg:grid-cols-2">
+    {curatedProjects.map((project) => <ProjectCard project={project} />)}
   </div>
 
   <a
     href="https://github.com/nickytonline"
-    class="mt-6 inline-flex items-center gap-2 text-lg font-semibold text-foreground hover:text-brand focus:text-brand"
+    class="mt-10 inline-flex items-center gap-2 text-lg font-semibold text-foreground hover:text-brand focus:text-brand"
     rel="noreferrer"
   >
     More on GitHub
