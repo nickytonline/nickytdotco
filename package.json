@@ -34,7 +34,7 @@
     "@libsql/kysely-libsql": "^0.4.0",
     "@netlify/blobs": "^11.1.11",
     "@netlify/functions": "^6.2.0",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.11",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.8",
     "@cloudflare/kumo": "2.19.0",
