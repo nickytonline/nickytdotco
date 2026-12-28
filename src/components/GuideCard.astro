@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import CardThumbnail from "./CardThumbnail.astro";
 import Pill from "./Pill.astro";
 
 interface Props {
@@ -26,15 +26,7 @@ const { title, description, date, coverImage, href, source, category } =
     <div class="card-thumbnail flex items-center justify-center w-full aspect-video @xl:w-40 @xl:h-22.5 @xl:aspect-auto">
       {
         coverImage ? (
-          <Image
-            src={coverImage}
-            alt=""
-            width={320}
-            height={180}
-            class="w-full h-full object-cover"
-            loading="lazy"
-            decoding="async"
-          />
+          <CardThumbnail src={coverImage} />
         ) : (
           <svg
             class="w-8 h-8 text-muted-foreground/50"

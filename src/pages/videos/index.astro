@@ -1,5 +1,6 @@
 ---
-import { Image } from "astro:assets";
+import CardThumbnail from "../../components/CardThumbnail.astro";
+import { youtubeThumbnailUrl } from "../../utils/card-thumbnail";
 import { getLiveCollection } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import SectionHeader from "../../components/SectionHeader.astro";
@@ -107,7 +108,7 @@ const years = Object.keys(streamsByYear)
                 stream.data.youtubeStreamLink
               );
               const thumbnailUrl = videoId
-                ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+                ? youtubeThumbnailUrl(videoId, "hq")
                 : undefined;
               return (
                 <div class="py-5 px-6">
@@ -119,15 +120,10 @@ const years = Object.keys(streamsByYear)
                         aria-hidden="true"
                         tabindex="-1"
                       >
-                        <Image
+                        <CardThumbnail
                           src={thumbnailUrl}
-                          alt=""
-                          width={160}
-                          height={90}
-                          densities={[1, 2]}
-                          loading="lazy"
-                          decoding="async"
-                          class="w-40 h-22.5 object-cover"
+                          layout="fixed"
+                          class="h-22.5 w-40 object-cover"
                         />
                       </a>
                     )}

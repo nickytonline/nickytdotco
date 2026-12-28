@@ -1,5 +1,6 @@
 ---
-import { Image } from "astro:assets";
+import CardThumbnail from "../../components/CardThumbnail.astro";
+import { youtubeThumbnailUrl } from "../../utils/card-thumbnail";
 import { getLiveEntry } from "astro:content";
 import Layout from "../../layouts/MainLayout.astro";
 import Breadcrumb from "../../components/Breadcrumb.astro";
@@ -130,7 +131,7 @@ const hasSocials = Boolean(
                 ? extractYouTubeVideoId(episode.youtubeStreamLink)
                 : undefined;
               const thumbnailUrl = videoId
-                ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
+                ? youtubeThumbnailUrl(videoId, "hq")
                 : undefined;
 
               return (
@@ -143,14 +144,9 @@ const hasSocials = Boolean(
                         aria-hidden="true"
                         tabindex="-1"
                       >
-                        <Image
+                        <CardThumbnail
                           src={thumbnailUrl}
-                          alt=""
-                          width={192}
-                          height={108}
-                          densities={[1, 2]}
-                          loading="lazy"
-                          decoding="async"
+                          layout="guest"
                           class="aspect-video w-full object-cover"
                         />
                       </a>

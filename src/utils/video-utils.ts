@@ -1,4 +1,5 @@
 import type { Talk } from "../emdash/talks";
+import { youtubeThumbnailUrl } from "./card-thumbnail";
 
 const PLACEHOLDER_IMAGE = "/assets/talks/no-video-thumb.svg";
 
@@ -27,7 +28,7 @@ export function getThumbnailUrl(talk: Talk) {
     )?.[1];
 
     if (videoId) {
-      return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+      return youtubeThumbnailUrl(videoId);
     }
   }
 

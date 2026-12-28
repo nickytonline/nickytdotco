@@ -1,6 +1,6 @@
 ---
 import JsonLd from "@/components/JsonLd.astro";
-import { Image } from "astro:assets";
+import CardThumbnail from "../components/CardThumbnail.astro";
 import { getCollection, getLiveCollection } from "astro:content";
 import Layout from "../layouts/MainLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
@@ -197,15 +197,7 @@ const securityJsonLd = {
               class="group grid gap-6 no-underline md:flex"
             >
               <div class="card-thumbnail hidden h-22.5 w-40 md:block">
-                <Image
-                  src={article.image}
-                  alt=""
-                  width={320}
-                  height={180}
-                  class="h-full w-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
+                <CardThumbnail src={article.image} layout="fixed" />
               </div>
               <div class="flex min-w-0 flex-1 flex-col justify-center">
                 <h3 class="text-xl font-semibold leading-snug text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline">

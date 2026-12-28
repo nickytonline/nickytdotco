@@ -1,5 +1,6 @@
 ---
-import { Image } from "astro:assets";
+import CardThumbnail from "@/components/CardThumbnail.astro";
+import { youtubeThumbnailUrl } from "@/utils/card-thumbnail";
 import MainLayout from "@/layouts/MainLayout.astro";
 import SectionHeader from "@/components/SectionHeader.astro";
 import StreamSchedule from "@/components/StreamSchedule.astro";
@@ -147,14 +148,9 @@ export const prerender = false;
                         class="group grid md:flex gap-6 xl:gap-8 no-underline transition-colors"
                       >
                         <div class="relative shrink-0 hidden md:block w-40 h-22.5 rounded-lg overflow-hidden">
-                          <Image
-                            src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
-                            alt=""
-                            width={320}
-                            height={180}
-                            class="w-full h-full object-cover"
-                            loading="lazy"
-                            decoding="async"
+                          <CardThumbnail
+                            src={youtubeThumbnailUrl(videoId, "hq")}
+                            layout="fixed"
                           />
                         </div>
                         <div class="flex-1 flex flex-col justify-center gap-2 min-w-0">
