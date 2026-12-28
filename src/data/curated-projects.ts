@@ -71,7 +71,8 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "ptun",
-    description: "Ephemeral Pomerium tunnels: a CLI and a tunnel broker.",
+    description:
+      "A CLI and tunnel broker for ephemeral SSH reverse tunnels through Pomerium.",
     url: "https://github.com/nickytonline/ptun",
     primaryLanguage: { name: "Go", color: "var(--go)" },
     myRole: "Author & maintainer",
