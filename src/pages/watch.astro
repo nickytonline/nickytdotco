@@ -137,11 +137,11 @@ export const prerender = false;
                 <article>
                   <a
                     href={`/videos/${video.slug}/`}
-                    class="group grid grid-cols-[3.5rem_1fr] items-center gap-x-4 gap-y-3 py-5 @xl:grid-cols-[4rem_10rem_1fr] @xl:gap-x-6"
+                    class="group grid grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 @xl:grid-cols-[max-content_10rem_minmax(0,1fr)] @xl:gap-x-6"
                   >
                     <time
                       datetime={date.toISOString()}
-                      class="flex flex-col items-center self-stretch justify-center border-r border-border pr-4 font-heading font-extrabold leading-none uppercase @xl:pr-6"
+                      class="flex min-w-14 flex-col items-center self-stretch justify-center border-r border-border pr-4 font-heading font-extrabold leading-none whitespace-nowrap uppercase @xl:min-w-16 @xl:pr-6"
                     >
                       <span class="sr-only">{dateFilter(date)}</span>
                       <span aria-hidden="true" class="text-lg tracking-wide text-brand">{date.toLocaleDateString("en-US", { month: "short" })}</span>
@@ -200,7 +200,7 @@ export const prerender = false;
 
     <details class="@container border-t border-border pt-5" open>
       <summary class="cursor-pointer font-heading text-2xl font-bold">
-        Earlier work and archived channels
+        Archived channels
       </summary>
       <div class="grid gap-x-8 @xl:grid-cols-2">
         <WatchChannel

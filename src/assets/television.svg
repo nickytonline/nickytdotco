@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" shape-rendering="crispEdges" fill="var(--pixel-ink)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 52" shape-rendering="crispEdges" fill="var(--pixel-ink)">
   <!-- Aerial and feet -->
   <path fill="var(--foreground)" d="M10 0h3v2h-3zM13 2h2v2h-2zM15 4h2v2h-2zM17 6h2v2h-2zM19 8h6v2h-6zM25 6h2v2h-2zM27 4h2v2h-2zM29 2h3v2h-3z"/>
-  <path fill="var(--brand-border)" d="M1 36h46v2H1zM5 38h36v1H5z"/>
   <path d="M6 34h7v4H6zM35 34h7v4h-7z"/>
   <path fill="var(--pixel-copper)" d="M7 35h4v2H7zM36 35h4v2h-4z"/>
   <!-- Cabinet -->
@@ -24,4 +23,18 @@
   <path fill="var(--pixel-gold)" d="M38 13h2v1h1v2h-1v1h-2v-1h-1v-2h1zM38 18h2v1h1v2h-1v1h-2v-1h-1v-2h1z"/>
   <path fill="var(--pixel-shadow)" d="M38 14h2v1h-2zM39 19h1v2h-1z"/>
   <path fill="var(--pixel-cream)" d="M37 24h4v1h-4zM37 26h4v1h-4zM37 28h4v1h-4z"/>
+  <!-- Front-loading VCR -->
+  <path fill="var(--brand-border)" d="M1 48h46v2H1zM5 50h36v1H5z"/>
+  <path d="M0 38h48v10h-3v1h-7v-1H10v1H3v-1H0z"/>
+  <path fill="var(--pixel-cream)" d="M1 39h46v8H1z"/>
+  <path fill="var(--pixel-copper)" d="M1 46h46v1H1z"/>
+  <path d="M3 40h22v4H3zM27 40h14v5H27zM43 40h3v2h-3z"/>
+  <path fill="var(--pixel-shadow)" d="M4 41h20v1H4z"/>
+  <path fill="var(--pixel-rose)" d="M3 45h3v1H3z"/>
+  <path d="M8 45h3v1H8zM12 45h3v1h-3zM16 45h3v1h-3zM20 45h5v1h-5zM43 43h3v2h-3z"/>
+  <!-- The clock is still set to 12:00. -->
+  <g transform="translate(28 41) scale(.5)" fill="var(--pixel-glass)">
+    <path d="M1 0h1v6H1zM4 0h4v3H5v2h3v1H4V2h3V1H4zM10 1h1v1h-1zM10 4h1v1h-1z"/>
+    <path fill-rule="evenodd" d="M13 0h4v6h-4zM14 1h2v4h-2zM19 0h4v6h-4zM20 1h2v4h-2z"/>
+  </g>
 </svg>
