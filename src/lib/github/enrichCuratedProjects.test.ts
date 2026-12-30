@@ -35,7 +35,7 @@ describe("enrichCuratedProjects", () => {
     expect(project.imageUrl).toBe(
       "https://repository-images.githubusercontent.com/example/og.png"
     );
-    expect(project.description).toContain("Starter kit for Marp decks");
+    expect(project.description).toBe(marpKit.description);
     expect(project.primaryLanguage).toEqual({
       name: "TypeScript",
       color: "var(--typescript)",
