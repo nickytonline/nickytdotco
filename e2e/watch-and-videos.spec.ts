@@ -32,6 +32,28 @@ test.describe("watch page", () => {
     ).toBeVisible();
   });
 
+  test("keeps replay posters, dates and episode links together on phones", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/watch/");
+
+    const replays = page.getByRole("region", { name: "Latest replays" });
+    const episode = replays.getByRole("link").first();
+    await expect(episode).toHaveAttribute("href", /^\/videos\/[^/]+\/$/);
+    await expect(episode.locator("img")).toBeVisible();
+    await expect(episode.locator("time")).toHaveAttribute(
+      "datetime",
+      /^\d{4}-/
+    );
+    await expect(episode.getByRole("heading", { level: 3 })).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    ).toBe(true);
+  });
+
   test("localizes upcoming stream times in the browser", async ({
     page,
     request,

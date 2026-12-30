@@ -2,7 +2,8 @@
 import CardThumbnail from "@/components/CardThumbnail.astro";
 import { youtubeThumbnailUrl } from "@/utils/card-thumbnail";
 import MainLayout from "@/layouts/MainLayout.astro";
-import SectionHeader from "@/components/SectionHeader.astro";
+import Television from "@/assets/television.svg";
+import WatchChannel from "@/components/WatchChannel.astro";
 import StreamSchedule from "@/components/StreamSchedule.astro";
 import type { StreamGuestInfo } from "@/utils/schedule-utils";
 import { dateFilter } from "@/utils/filters";
@@ -93,273 +94,146 @@ export const prerender = false;
   metaDesc="Watch Nick Taylor's live conversations, guest interviews, demos, and tutorials on AI engineering, MCP, developer tooling, and security."
   socialImage="/assets/images/page-og/watch.jpg"
 >
-  <div>
-    <SectionHeader title="Watch" headingLevel={1} />
-
-    <div class="mb-12 space-y-4">
-      <p class="text-xl leading-relaxed">
-        Live conversations, demos, and tutorials on AI engineering, developer
-        tooling, open source, MCP, and security. I stream solo and with guests
-        from the developer community.
-      </p>
-      <div class="flex flex-wrap gap-x-6 gap-y-2 text-lg font-semibold">
-        <a href="/videos/">Livestream archive</a>
-        <a href="/talks/">Conference talks</a>
+  <div class="space-y-10 wrap-anywhere">
+    <div class="@container">
+      <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 @md:gap-x-6">
+        <Television class="w-20 @md:row-span-3 @md:w-32 @xl:w-40" aria-hidden="true" />
+        <h1 class="text-5xl @md:text-6xl">Watch</h1>
+        <p class="col-span-full text-pretty text-lg leading-snug text-muted-foreground @md:col-span-1">
+          I stream live coding sessions, demos and conversations about
+          developer tools, open source, AI and security.
+        </p>
+        <div class="col-span-full flex flex-wrap gap-x-6 gap-y-2 text-base font-semibold @md:col-span-1 @xl:text-lg">
+          <a href="/videos/">Livestream archive</a>
+          <a href="/talks/">Conference talks</a>
+        </div>
       </div>
     </div>
 
     {
-      errorMessage && (
-        <section class="mb-12">
-          <h2 class="text-2xl lg:text-3xl font-bold mb-6 font-heading">
-            Upcoming Live Streams
-          </h2>
-          <p class="text-destructive">{errorMessage}</p>
-        </section>
-      )
-    }
-
-    {
-      !errorMessage && schedule.length > 0 && (
-        <section class="mb-12">
-          <h2 class="text-2xl lg:text-3xl font-bold mb-6 font-heading">
-            Upcoming Live Streams
-          </h2>
-          <StreamSchedule schedule={schedule} showCategory={false} />
+      (errorMessage || schedule.length > 0) && (
+        <section class="space-y-5">
+          <h2 class="guide-heading">Upcoming Live Streams</h2>
+          {errorMessage ? (
+            <p class="text-destructive">{errorMessage}</p>
+          ) : (
+            <StreamSchedule schedule={schedule} showCategory={false} />
+          )}
         </section>
       )
     }
 
     {
       latestVideos.length > 0 && (
-        <section class="mb-12 space-y-10">
-          <SectionHeader title="Latest from YouTube" headingLevel={2} />
-          <div>
-            <div class="grid gap-6 xl:gap-8">
-              {latestVideos.map((video) => {
-                const videoId = getYouTubeId(video.youtubeStreamLink);
-                const videoPageUrl = `/videos/${video.slug}/`;
+        <section class="@container" aria-labelledby="replays">
+          <h2 id="replays" class="guide-heading">Latest replays</h2>
+          <div class="divide-y divide-border border-b-2 border-foreground">
+            {latestVideos.map((video) => {
+              const videoId = getYouTubeId(video.youtubeStreamLink);
+              const date = new Date(video.date);
+              const solo = video.guestName === "nickytonline" || video.guestName === "2Full2Stack";
 
-                return (
-                  videoId && (
-                    <article>
-                      <a
-                        href={videoPageUrl}
-                        class="group grid md:flex gap-6 xl:gap-8 no-underline transition-colors"
-                      >
-                        <div class="relative shrink-0 hidden md:block w-40 h-22.5 rounded-lg overflow-hidden">
-                          <CardThumbnail
-                            src={youtubeThumbnailUrl(videoId, "hq")}
-                            layout="fixed"
-                          />
-                        </div>
-                        <div class="flex-1 flex flex-col justify-center gap-2 min-w-0">
-                          <h3 class="text-xl font-semibold leading-snug text-balance text-card-foreground group-hover:text-brand group-hover:underline group-focus:text-brand group-focus:underline dark:group-hover:text-brand dark:group-focus:text-brand">
-                            {video.title}
-                          </h3>
-                          <time class="italic text-base text-muted-foreground font-normal">
-                            {dateFilter(video.date)}
-                          </time>
-                          <p class="text-base text-muted-foreground">
-                            Guest: {video.guestName}
-                          </p>
-                        </div>
-                      </a>
-                    </article>
-                  )
-                );
-              })}
-            </div>
+              return videoId && (
+                <article>
+                  <a
+                    href={`/videos/${video.slug}/`}
+                    class="group grid grid-cols-[3.5rem_1fr] items-center gap-x-4 gap-y-3 py-5 @xl:grid-cols-[4rem_10rem_1fr] @xl:gap-x-6"
+                  >
+                    <time
+                      datetime={date.toISOString()}
+                      class="flex flex-col items-center self-stretch justify-center border-r border-border pr-4 font-heading font-extrabold leading-none uppercase @xl:pr-6"
+                    >
+                      <span class="sr-only">{dateFilter(date)}</span>
+                      <span aria-hidden="true" class="text-lg tracking-wide text-brand">{date.toLocaleDateString("en-US", { month: "short" })}</span>
+                      <span aria-hidden="true" class="text-4xl leading-none tabular-nums">{date.getDate()}</span>
+                      <span aria-hidden="true" class="text-base text-muted-foreground">{date.getFullYear()}</span>
+                    </time>
+                    <div class="card-thumbnail aspect-video w-full">
+                      <CardThumbnail src={youtubeThumbnailUrl(videoId, "hq")} />
+                    </div>
+                    <div class="col-span-full min-w-0 space-y-1 @xl:col-span-1">
+                      <p class="text-sm font-bold text-brand">
+                        {video.type === "pomerium-live" ? "Pomerium Live" : "nickyt.live"}
+                      </p>
+                      <h3 class="font-heading text-[1.75rem] font-extrabold leading-tight text-pretty underline-offset-4 group-hover:text-brand group-hover:underline group-focus-visible:text-brand group-focus-visible:underline">
+                        {video.title}
+                      </h3>
+                      {!solo && video.guestName && (
+                        <p class="text-base leading-snug text-muted-foreground">With {video.guestName}</p>
+                      )}
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
           </div>
         </section>
       )
     }
 
-    <section class="mb-12">
-      <h2 class="text-2xl lg:text-3xl font-bold mb-6 font-heading">
-        Where to Watch
-      </h2>
-      <div class="grid gap-6">
-        <a
+    <section class="@container">
+      <h2 class="guide-heading">Where to Watch</h2>
+      <div class="grid gap-x-8 @xl:grid-cols-2">
+        <WatchChannel
           href="https://youtube.com/@nickytonline"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-youtube group-focus:text-youtube transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              YouTube
-            </h3>
-            <p class="text-muted-foreground">
-              Subscribe to my YouTube channel for tutorials, live streams, and
-              tech content.
-            </p>
-          </div>
-        </a>
-
-        <a
+          name="YouTube"
+          description="Stream replays, demos and tutorials."
+        />
+        <WatchChannel
           href="https://twitch.tv/nickytonline"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-twitch group-focus:text-twitch transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              Twitch
-            </h3>
-            <p class="text-muted-foreground">
-              Catch me live on Twitch for coding streams, tech discussions, and
-              community hangouts.
-            </p>
-          </div>
-        </a>
-
-        <a
+          name="Twitch"
+          description="Join the chat while I code live."
+          twitch
+        />
+        <WatchChannel
           href="https://www.youtube.com/playlist?list=PLcR4ZgxWXeIAa0VXPJQ7fgXkx73A5TeGU"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-youtube group-focus:text-youtube transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              Guest Appearances
-            </h3>
-            <p class="text-muted-foreground">
-              Watch me as a guest on various podcasts, streams, and tech shows.
-            </p>
-          </div>
-        </a>
-
-        <a
+          name="Guest Appearances"
+          description="Podcasts and streams where I’m the guest."
+        />
+        <WatchChannel
           href="https://youtube.com/@pomerium_io"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-youtube group-focus:text-youtube transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              Pomerium Live
-            </h3>
-            <p class="text-muted-foreground">
-              Live streams with guests covering Pomerium, security, identity
-              management, and AI.
-            </p>
-          </div>
-        </a>
+          name="Pomerium Live"
+          description="Live demos on security, identity and AI."
+        />
       </div>
     </section>
 
-    <details class="mb-12" open>
-      <summary class="cursor-pointer text-2xl lg:text-3xl font-bold font-heading">
+    <details class="@container border-t border-border pt-5" open>
+      <summary class="cursor-pointer font-heading text-2xl font-bold">
         Earlier work and archived channels
       </summary>
-      <div class="grid gap-6 mt-6">
-        <a
+      <div class="grid gap-x-8 @xl:grid-cols-2">
+        <WatchChannel
           href="https://cfe.dev/talkshow/2full2stack/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-youtube group-focus:text-youtube transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              2 Full 2 Stack
-            </h3>
-            <p class="text-muted-foreground">
-              My live coding show exploring full stack web development
-              fundamentals and frameworks.
-            </p>
-          </div>
-        </a>
-
-        <a
+          name="2 Full 2 Stack"
+          description="My live coding show on full-stack development."
+        />
+        <WatchChannel
           href="https://www.youtube.com/playlist?list=PL8Bb2WLXhUaDCHK5HrxDXZWmuTARKDiV3"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-start gap-4 p-4 rounded-lg transition-colors group"
-        >
-          <svg
-            class="w-8 h-8 shrink-0 text-muted-foreground group-hover:text-youtube group-focus:text-youtube transition-colors"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"
-            ></path>
-          </svg>
-          <div class="flex-1">
-            <h3
-              class="text-xl font-semibold mb-1 text-brand group-hover:underline group-focus:underline"
-            >
-              The Practical Dev
-            </h3>
-            <p class="text-muted-foreground">
-              Live streams and video content from my time at dev.to, featuring
-              community discussions and developer topics.
-            </p>
-          </div>
-        </a>
+          name="The Practical Dev"
+          description="Developer interviews from my time at DEV."
+        />
       </div>
     </details>
   </div>
 </MainLayout>
+
+<style>
+  .guide-heading {
+    font-size: var(--text-section);
+    line-height: 1.15;
+  }
+
+  :global(html:not(.windows95)) .guide-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  :global(html:not(.windows95)) .guide-heading::after {
+    content: "";
+    flex: 1;
+    height: 0.5rem;
+    border-block: 2px solid var(--foreground);
+  }
+</style>

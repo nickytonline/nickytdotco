@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" shape-rendering="crispEdges" fill="var(--pixel-ink)">
+  <!-- Aerial and feet -->
+  <path fill="var(--foreground)" d="M10 0h3v2h-3zM13 2h2v2h-2zM15 4h2v2h-2zM17 6h2v2h-2zM19 8h6v2h-6zM25 6h2v2h-2zM27 4h2v2h-2zM29 2h3v2h-3z"/>
+  <path fill="var(--brand-border)" d="M1 36h46v2H1zM5 38h36v1H5z"/>
+  <path d="M6 34h7v4H6zM35 34h7v4h-7z"/>
+  <path fill="var(--pixel-copper)" d="M7 35h4v2H7zM36 35h4v2h-4z"/>
+  <!-- Cabinet -->
+  <path d="M3 9h42v1h2v24h-2v2H3v-2H1V10h2z"/>
+  <path fill="var(--pixel-shadow)" d="M3 11h43v22h-2v2H3z"/>
+  <path fill="var(--pixel-copper)" d="M2 11h42v22H2z"/>
+  <path fill="var(--pixel-gold)" d="M3 10h40v22H3z"/>
+  <path fill="var(--pixel-cream)" d="M3 10h40v1H3zM3 11h1v20H3z"/>
+  <path d="M6 12h27v1h2v16h-2v2H6v-2H5V13h1zM36 12h6v19h-6z"/>
+  <!-- Test pattern -->
+  <path fill="var(--pixel-cream)" d="M8 14h23v1h2v11H7V15h1z"/>
+  <path fill="var(--stripe-gold)" d="M11 14h5v12h-5z"/>
+  <path fill="var(--stripe-pink)" d="M16 14h5v12h-5z"/>
+  <path fill="var(--stripe-teal)" d="M21 14h5v12h-5z"/>
+  <path fill="var(--pixel-glass)" d="M26 14h5v1h2v11h-7z"/>
+  <path fill="var(--pixel-rose)" d="M7 26h4v2H8v-1H7z"/>
+  <path fill="var(--pixel-glass)" d="M16 26h5v2h-5z"/>
+  <path fill="var(--pixel-cream)" d="M26 26h7v1h-2v1h-5z"/>
+  <!-- Dials and speaker -->
+  <path fill="var(--pixel-gold)" d="M38 13h2v1h1v2h-1v1h-2v-1h-1v-2h1zM38 18h2v1h1v2h-1v1h-2v-1h-1v-2h1z"/>
+  <path fill="var(--pixel-shadow)" d="M38 14h2v1h-2zM39 19h1v2h-1z"/>
+  <path fill="var(--pixel-cream)" d="M37 24h4v1h-4zM37 26h4v1h-4zM37 28h4v1h-4z"/>
+</svg>
