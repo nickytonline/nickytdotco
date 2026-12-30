@@ -3,7 +3,6 @@ import JsonLd from "@/components/JsonLd.astro";
 import { author } from "@/data/author";
 import site from "@/data/site";
 import Layout from "../layouts/MainLayout.astro";
-import SectionHeader from "../components/SectionHeader.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { curatedProjects } from "../data/curated-projects";
 import {
@@ -32,17 +31,17 @@ export const prerender = false;
         itemListElement: curatedProjects.map((project, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          name: project.name,
+          name: project.title,
           url: project.url,
         })),
       },
     }} />
   </Fragment>
-  <div class="mb-12">
-    <SectionHeader title="Projects" headingLevel={1} />
-    <p class="text-xl text-muted-foreground mt-6 max-w-2xl">
-      I build <a href="/mcp/">MCP tools</a>, developer utilities and web
-      experiments. Here are a few you can run, remix or contribute to.
+  <div class="mb-8">
+    <h1 class="text-5xl font-extrabold tracking-tight text-balance">Projects</h1>
+    <p class="mt-2.5 text-lg text-muted-foreground">
+      Six open source projects I build and maintain as
+      <a href="https://github.com/nickytonline">@nickytonline</a>.
     </p>
   </div>
 

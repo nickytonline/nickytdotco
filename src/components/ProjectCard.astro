@@ -1,47 +1,67 @@
 ---
-import type { CuratedProjectBase } from "../data/curated-projects";
+import Camcorder from "../assets/projects/camcorder.svg";
+import Disk from "../assets/projects/disk.svg";
+import Pomeranian from "../assets/projects/pomeranian.svg";
+import Slides from "../assets/projects/slides.svg";
+import Table from "../assets/projects/table.svg";
+import Terminals from "../assets/projects/terminals.svg";
+import type { ProjectCardData } from "../data/curated-projects";
 
 interface Props {
-  project: CuratedProjectBase;
+  project: ProjectCardData;
 }
 
+const illustrations = {
+  camcorder: Camcorder,
+  disk: Disk,
+  pomeranian: Pomeranian,
+  slides: Slides,
+  table: Table,
+  terminals: Terminals,
+};
+
 const { project } = Astro.props;
+const { action, primaryLanguage } = project;
+const Illustration = illustrations[project.illustration];
 ---
 
-<article class="project-card group relative flex flex-col border border-border bg-card p-5 sm:p-6">
-  <p class="mb-1 text-sm font-semibold text-muted-foreground">{project.owner}<span aria-hidden="true"> /</span></p>
-  <h2 class="text-[1.75rem] leading-none text-foreground wrap-anywhere windows95:text-card-title windows95:leading-tight">
-    <a href={project.url} rel="noreferrer" class="underline-offset-4 after:absolute after:inset-0 hover:text-brand hover:underline focus-visible:text-brand">{project.name}</a>
-  </h2>
-  <p class="mt-3 text-pretty text-base leading-snug text-muted-foreground">{project.description}</p>
-  {
-    project.links && project.links.length > 0 && (
-      <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2">
-        {project.links.map((link) => (
-          <a
-            href={link.url}
-            class="relative z-10 text-sm font-semibold text-brand underline underline-offset-4 hover:decoration-2"
-          >
-            {link.label}
-          </a>
-        ))}
-      </div>
-    )
-  }
-  <div class="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-5 text-sm font-semibold text-foreground">
+<article class="project-card group relative flex flex-col gap-3 border border-border bg-card p-4 min-[30rem]:p-5">
+  <div class="flex items-center gap-3 min-[30rem]:gap-4">
+    <Illustration aria-hidden="true" class="h-auto w-16 shrink-0 min-[30rem]:w-20" />
+    <div class="min-w-0 space-y-1 wrap-anywhere">
+      {
+        primaryLanguage && (
+          <p class="flex items-center gap-2 text-sm leading-none font-semibold text-muted-foreground">
+            <span
+              class="size-3 shrink-0 border border-foreground"
+              style={{ backgroundColor: primaryLanguage.color }}
+              aria-hidden="true"
+            />
+            {primaryLanguage.name}
+          </p>
+        )
+      }
+      <h2 class="text-[1.75rem] leading-none text-foreground min-[30rem]:text-[2rem] windows95:text-card-title windows95:leading-tight">
+        <a href={project.url} rel="noreferrer" class="underline-offset-4 after:absolute after:inset-0 hover:text-brand hover:underline focus-visible:text-brand">
+          {project.title}
+        </a>
+      </h2>
+    </div>
+  </div>
+  <p class="text-pretty text-base leading-snug text-muted-foreground">{project.description}</p>
+  <div class="mt-auto text-[0.9375rem] font-bold text-brand">
     {
-      project.primaryLanguage && (
-        <span class="inline-flex items-center gap-2">
-          <span
-            class="size-3 border border-foreground"
-            style={`background-color: ${project.primaryLanguage.color}`}
-            aria-hidden="true"
-          />
-          {project.primaryLanguage.name}
+      action.url ? (
+        <a href={action.url} class="relative inline-block underline-offset-4 hover:underline focus-visible:underline">
+          {action.label}
+          <span aria-hidden="true" class="external-mark ml-1">{action.url.startsWith("/") ? "→" : "↗"}</span>
+        </a>
+      ) : (
+        <span class="underline-offset-4 group-hover:underline group-focus-within:underline">
+          {action.label}<span aria-hidden="true" class="external-mark ml-1">↗</span>
         </span>
       )
     }
-    {project.myRole && <span class="font-normal text-muted-foreground"><span class="sr-only">Role: </span>{project.myRole}</span>}
   </div>
 </article>
 

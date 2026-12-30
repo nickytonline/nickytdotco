@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" shape-rendering="crispEdges" fill="var(--pixel-ink)">
+  <rect fill="var(--brand-border)" x="3" y="31" width="30" height="2"/>
+  <rect fill="var(--brand-border)" x="7" y="33" width="21" height="1"/>
+  <rect fill="var(--pixel-copper)" x="17" y="1" width="2" height="28"/>
+  <rect fill="var(--pixel-copper)" x="15" y="24" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="18" y="24" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="13" y="26" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="20" y="26" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="11" y="28" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="22" y="28" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="9" y="30" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="24" y="30" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="7" y="32" width="3" height="2"/>
+  <rect fill="var(--pixel-copper)" x="26" y="32" width="3" height="2"/>
+  <rect x="4" y="5" width="28" height="18"/>
+  <rect fill="var(--pixel-cream)" x="5" y="6" width="26" height="16"/>
+  <rect x="2" y="3" width="32" height="4"/>
+  <rect fill="var(--pixel-gold)" x="3" y="4" width="30" height="2"/>
+  <rect x="2" y="22" width="32" height="3"/>
+  <rect fill="var(--pixel-copper)" x="3" y="23" width="30" height="1"/>
+  <rect fill="var(--pixel-cream)" x="3" y="4" width="29" height="1"/>
+  <rect x="7" y="10" width="10" height="2"/>
+  <rect x="7" y="14" width="7" height="1"/>
+  <rect x="7" y="16" width="9" height="1"/>
+  <rect x="17" y="13" width="4" height="7"/>
+  <rect fill="var(--pixel-glass)" x="18" y="14" width="2" height="5"/>
+  <rect x="21" y="9" width="4" height="11"/>
+  <rect fill="var(--pixel-rose)" x="22" y="10" width="2" height="9"/>
+  <rect x="25" y="11" width="4" height="9"/>
+  <rect fill="var(--pixel-gold)" x="26" y="12" width="2" height="7"/>
+  <rect x="7" y="19" width="21" height="1"/>
+</svg>

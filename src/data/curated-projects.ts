@@ -25,12 +25,29 @@ export const furnitureLabDemoUrl = "https://notikea.netlify.app";
 export const pomeriumQuestUrl =
   "https://github.com/nickytonline/pomerium-quest";
 
-export const curatedProjects: CuratedProjectBase[] = [
+export interface ProjectCardData extends CuratedProjectBase {
+  title: string;
+  illustration:
+    | "camcorder"
+    | "disk"
+    | "pomeranian"
+    | "slides"
+    | "terminals"
+    | "table";
+  action: { label: string; url?: string };
+}
+
+export const curatedProjects: ProjectCardData[] = [
   {
     owner: "nickytonline",
     name: "clawcut",
-    description:
-      "Local-first, agentic-native desktop video editor with OpenClaw built in.",
+    title: "Clawcut",
+    illustration: "camcorder",
+    description: "A local-first desktop video editor with OpenClaw built in.",
+    action: {
+      label: "How I built it",
+      url: "/blog/i-built-an-agentic-video-editor-without-reading-the-code/",
+    },
     url: "https://github.com/nickytonline/clawcut",
     primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",
@@ -39,8 +56,11 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "mcp-blood-template",
+    title: "MCP Blood Template",
+    illustration: "disk",
     description:
-      "Blood template for Model Context Protocol servers over HTTP and stdio.",
+      "Build an MCP server in Blood with support for HTTP and stdio.",
+    action: { label: "Get the template" },
     url: "https://github.com/nickytonline/mcp-blood-template",
     primaryLanguage: { name: "Blood", color: "var(--blood)" },
     myRole: "Author & maintainer",
@@ -49,8 +69,11 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "pomerium-quest",
+    title: "Pomerium Quest",
+    illustration: "pomeranian",
     description:
-      "A top-down pixel-art action RPG that teaches how Pomerium works, running behind a real Pomerium instance.",
+      "Play as a Pomeranian in an RPG where every gate checks a real access policy.",
+    action: { label: "Explore the game code" },
     url: pomeriumQuestUrl,
     primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
     myRole: "Author & maintainer",
@@ -61,8 +84,11 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "marp-kit",
+    title: "Marp Kit",
+    illustration: "slides",
     description:
-      "Starter kit for Marp decks: local preview, HTML/PDF/PPTX builds, and Netlify deploy",
+      "Write slides in Markdown, preview them locally and export to HTML, PDF or PowerPoint.",
+    action: { label: "Get the starter kit" },
     url: "https://github.com/nickytonline/marp-kit",
     primaryLanguage: { name: "TypeScript", color: "var(--typescript)" },
     myRole: "Author & maintainer",
@@ -71,8 +97,11 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "ptun",
+    title: "ptun",
+    illustration: "terminals",
     description:
-      "A CLI and tunnel broker for ephemeral SSH reverse tunnels through Pomerium.",
+      "Open a temporary SSH reverse tunnel through Pomerium from the command line.",
+    action: { label: "View on GitHub" },
     url: "https://github.com/nickytonline/ptun",
     primaryLanguage: { name: "Go", color: "var(--go)" },
     myRole: "Author & maintainer",
@@ -81,8 +110,11 @@ export const curatedProjects: CuratedProjectBase[] = [
   {
     owner: "nickytonline",
     name: "furniture-lab",
+    title: "Furniture Lab",
+    illustration: "table",
     description:
-      "Interactive furniture assembly experiments built with HTML in canvas, featuring native form controls, cam-lock joints, and Chrome translation.",
+      "Assemble flat-pack furniture in your browser using HTML controls inside a canvas.",
+    action: { label: "Assemble the table", url: furnitureLabDemoUrl },
     url: "https://github.com/nickytonline/furniture-lab",
     primaryLanguage: { name: "JavaScript", color: "var(--javascript)" },
     myRole: "Author & maintainer",

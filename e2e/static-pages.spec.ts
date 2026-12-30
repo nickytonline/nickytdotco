@@ -37,10 +37,18 @@ test.describe("projects page", () => {
       page.getByRole("heading", { level: 1, name: "Projects" })
     ).toBeVisible();
 
-    const projectLinks = page.locator(
-      'main article a[href^="https://github.com/"]'
+    const cards = page.locator("main article");
+    await expect(cards).toHaveCount(6);
+    await expect(cards.locator('svg[aria-hidden="true"]')).toHaveCount(6);
+    await expect(
+      cards.getByRole("link", { name: "How I built it" })
+    ).toHaveAttribute(
+      "href",
+      "/blog/i-built-an-agentic-video-editor-without-reading-the-code/"
     );
-    await expect(projectLinks.first()).toBeVisible();
+    await expect(
+      cards.getByRole("link", { name: "Assemble the table" })
+    ).toHaveAttribute("href", "https://notikea.netlify.app");
     await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
 
     await expect(
