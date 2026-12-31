@@ -1,5 +1,6 @@
 ---
 import type { PortableTextImageBlock } from "emdash";
+import PhotoLightbox from "./PhotoLightbox.astro";
 import PortableTextImage from "./PortableTextImage.astro";
 
 interface Props {
@@ -36,6 +37,8 @@ for (let i = 0; i < images.length; i += count) {
     </div>
   ))}
 </div>
+
+<PhotoLightbox />
 
 <style>
   /* Reserve the frame first, then divide the remaining width by aspect

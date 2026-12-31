@@ -75,7 +75,7 @@ const plain = isInline || (standalone && !image && !caption);
   )
 }
 
-{image && <PhotoLightbox />}
+{standalone && image && !isInline && !useEditorImage && <PhotoLightbox />}
 
 <style>
   .post-photo {
