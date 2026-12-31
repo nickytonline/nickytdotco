@@ -101,13 +101,18 @@ test.describe("machine-readable endpoints", () => {
     expect(response.headers()["location"]).toMatch(/\/sitemap-index\.xml$/);
   });
 
-  test("robots.txt allows crawling and references the sitemap", async ({
+  test("robots.txt allows public crawling, disallows EmDash auth/admin, and references the sitemap", async ({
     request,
   }) => {
     const response = await request.get("/robots.txt");
     expect(response.ok()).toBeTruthy();
     const body = await response.text();
     expect(body).toContain("User-agent: *");
+    expect(body).toContain("Allow: /");
+    expect(body).toContain("Disallow: /_emdash/api/auth/");
+    expect(body).toContain("Disallow: /_emdash/admin/");
+    expect(body).toContain("Disallow: /admin");
+    expect(body).not.toContain("Disallow: /_emdash/\n");
     expect(body).toContain("Sitemap:");
   });
 
