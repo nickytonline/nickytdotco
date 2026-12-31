@@ -2,5 +2,5 @@
   <rect width="96" height="32" fill="#ffb529" shape-rendering="crispEdges"/>
   <rect y="32" width="96" height="32" fill="#ee3872" shape-rendering="crispEdges"/>
   <rect y="64" width="96" height="32" fill="#00aa9d" shape-rendering="crispEdges"/>
-  <path fill="#211e39" d="M76 78H60L36 45V78H20V18H36L60 51V18H76Z"/>
+  <path fill="#fff" d="M76 78H60L36 45V78H20V18H36L60 51V18H76Z"/>
 </svg>
