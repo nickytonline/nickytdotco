@@ -73,6 +73,31 @@ test.describe("blog post table of contents", () => {
   });
 });
 
+test("a single post photo opens on its own and restores keyboard focus", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(
+    "/blog/i-built-an-agentic-video-editor-without-reading-the-code/"
+  );
+  const photo = page
+    .getByRole("article")
+    .getByRole("link", { name: /^Enlarge image/ })
+    .first();
+
+  await expect(photo.locator("img")).toHaveAttribute("srcset", /320w/);
+  await photo.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Enlarged image" });
+
+  await expect(dialog).toBeFocused();
+  await expect(
+    dialog.getByRole("button", { name: /Next|Previous/ })
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(photo).toBeFocused();
+});
+
 test("wide code examples scroll by keyboard on narrow screens", async ({
   page,
 }) => {

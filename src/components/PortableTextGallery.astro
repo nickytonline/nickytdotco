@@ -1,0 +1,71 @@
+---
+import type { PortableTextImageBlock } from "emdash";
+import PortableTextImage from "./PortableTextImage.astro";
+
+interface Props {
+  node: {
+    images?: PortableTextImageBlock[];
+    columns?: number;
+  };
+}
+
+const { images, columns = 3 } = Astro.props.node;
+
+if (!Array.isArray(images) || !images.length) return null;
+
+// The EmDash gallery picker allows one to six columns.
+const count =
+  Number.isInteger(columns) && columns >= 1 && columns <= 6 ? columns : 3;
+
+const rows = [];
+
+for (let i = 0; i < images.length; i += count) {
+  rows.push(images.slice(i, i + count));
+}
+---
+
+<div
+  class="post-gallery @container my-6 grid grid-cols-1 gap-4"
+  data-photo-gallery="Photo gallery"
+>
+  {rows.map((row) => (
+    <div class="photo-row flex flex-wrap items-start justify-center gap-4">
+      {row.map((image) => (
+        <PortableTextImage node={image} columns={row.length} />
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  /* Reserve the frame first, then divide the remaining width by aspect
+     ratio. Portrait and landscape photos line up without clipping faces. */
+  .photo-row > :global(*) {
+    flex: var(--ratio, 1) 1 8px;
+    min-width: 0;
+  }
+
+  .photo-row:has(> :nth-child(4)) > :global(*) {
+    min-width: min(7rem, 100%);
+  }
+
+  @container (width < 30rem) {
+    .photo-row > :global(:nth-child(3):last-child) {
+      flex-basis: 100%;
+    }
+  }
+
+  @container (width < 15rem) {
+    .photo-row > :global(*) {
+      flex-basis: 100%;
+    }
+  }
+
+  .photo-row > :global(:nth-child(3n + 2)) {
+    --edge: var(--stripe-pink);
+  }
+
+  .photo-row > :global(:nth-child(3n)) {
+    --edge: var(--stripe-teal);
+  }
+</style>
