@@ -1,19 +1,101 @@
 ---
-interface ImageNode {
-  alt?: string;
-  asset?: { url?: string };
-}
+import { Image } from "astro:assets";
+import type { PortableTextImageBlock } from "emdash";
+import { emdashComponents } from "emdash/ui";
+import { postImageProps } from "../emdash/post-image";
+import PhotoLightbox from "./PhotoLightbox.astro";
 
 interface Props {
-  node: ImageNode;
+  node: PortableTextImageBlock;
+  columns?: number;
+  isInline?: boolean;
 }
 
-const { node } = Astro.props;
-const url = node.asset?.url;
+const { node, columns, isInline } = Astro.props;
+
+if (!node?.asset) return null;
+
+const { alt = "", caption, displayWidth, asset: { url } } = node;
+const image = postImageProps(node, columns);
+const standalone = columns === undefined;
+
+const width = displayWidth && Number.isSafeInteger(displayWidth) && displayWidth > 0
+  ? displayWidth
+  : image?.width;
+
+// Preserve editor-supplied links and alternate sources instead of taking
+// over their clicks or choosing the wrong image for the lightbox.
+const EmDashImage = emdashComponents.type.image;
+const useEditorImage = node.link || node.darkVariant || !url;
+const plain = isInline || (standalone && !image && !caption);
 ---
 
 {
-  url && (
-    <img src={url} alt={node.alt ?? ""} loading="lazy" decoding="async" />
+  !isInline && useEditorImage ? (
+    <EmDashImage node={node} />
+  ) : plain ? (
+    <img src={url} alt={alt} loading="lazy" decoding="async" />
+  ) : (
+    <figure
+      class:list={["post-photo min-w-0", standalone && "my-6 mx-auto"]}
+      style={image && {
+        "--ratio": image.width / image.height,
+        "--width": `${width}px`,
+      }}
+      data-photo-gallery={standalone && image ? "Enlarged image" : undefined}
+    >
+      {image ? (
+        <a
+          href={image.src}
+          data-pswp-width={image.width}
+          data-pswp-height={image.height}
+          class="photo-link block cursor-zoom-in"
+          aria-label={alt ? `Enlarge image, ${alt}` : "Enlarge image"}
+        >
+          <Image
+            {...image}
+            alt={alt}
+            title={node.title}
+            format="webp"
+            layout="none"
+            loading="lazy"
+            decoding="async"
+            class="block h-auto w-full"
+          />
+        </a>
+      ) : (
+        <img src={url} alt={alt} loading="lazy" decoding="async" />
+      )}
+      {caption && (
+        <figcaption class="mt-2 text-sm text-muted-foreground">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
   )
 }
+
+{standalone && image && !isInline && !useEditorImage && <PhotoLightbox />}
+
+<style>
+  .post-photo {
+    max-width: min(100%, var(--width), calc(32rem * var(--ratio)));
+  }
+
+  :global(html:not(.windows95)) .photo-link {
+    border: 1px solid var(--foreground);
+    padding: 3px;
+    border-radius: 2px;
+    box-shadow: 3px 3px 0 var(--edge, var(--stripe-gold));
+  }
+
+  .photo-link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+  }
+
+  :global(html.windows95) .photo-link {
+    padding: 4px;
+    box-shadow: var(--win-border-sunken);
+  }
+</style>

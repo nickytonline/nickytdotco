@@ -4,6 +4,7 @@ import { emdashComponents } from "emdash/ui";
 import type { PortableTextBlock } from "../emdash/fields";
 import EmbedBlock from "./EmbedBlock.astro";
 import PortableTextCode from "./PortableTextCode.astro";
+import PortableTextGallery from "./PortableTextGallery.astro";
 import PortableTextHeading from "./PortableTextHeading.astro";
 import PortableTextImage from "./PortableTextImage.astro";
 
@@ -27,6 +28,7 @@ const { value } = Astro.props;
     },
     type: {
       embed: EmbedBlock,
+      gallery: PortableTextGallery,
       image: PortableTextImage,
       code: PortableTextCode,
       table: emdashComponents.type.table,
