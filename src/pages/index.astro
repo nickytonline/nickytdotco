@@ -182,7 +182,7 @@ export const prerender = false;
   <Fragment slot="head">
     <JsonLd data={profile} />
   </Fragment>
-  <div class="home space-y-12 wrap-anywhere lg:space-y-16">
+  <div class="space-y-12 wrap-anywhere lg:space-y-16">
     <section class="@container space-y-6">
       <div class="grid grid-cols-1 items-center gap-6 @min-[15rem]:grid-cols-[auto_1fr] md:gap-x-10 md:gap-y-2">
         <div class="justify-self-start md:row-span-2">
@@ -443,21 +443,6 @@ export const prerender = false;
   :global(html:not(.windows95)) .project-spread {
     margin-top: 2rem;
     border-block: 2px solid var(--foreground);
-  }
-
-  @media (forced-colors: none) {
-    :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only)) {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    :global(html:not(.windows95)) .home > section > :global(div > h2:not(.sr-only))::after {
-      content: "";
-      flex: 1;
-      height: 0.5rem;
-      border-block: 2px solid var(--foreground);
-    }
   }
 
   :global(html:not(.windows95)) .hub-link {
