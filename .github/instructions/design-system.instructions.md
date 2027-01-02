@@ -34,6 +34,8 @@ The working examples are the homepage, About and a blog post. Check these togeth
 
 The shared stylesheet embeds the two Latin WOFF2 display faces. Keep the name and handle on the homepage at the same size and baseline. Use weight and the link colour to distinguish them.
 
+Social cards use the same light-theme palette, Barlow Condensed headings and skewed Russo One wordmark in `src/lib/social-card.tsx`. The 1200×630 template reads its colours from `global.css` and bundles WOFF fonts for server-side rendering. Keep the title prominent, with a subordinate section label, “Learn. Build. Share.” strapline and author footer. Use the stacked gold/pink/teal masthead stripes and the retro-lab portrait with its matching offset frame for site identity. Measure and balance headline text so short and long titles fit the same frame.
+
 Test narrow screens, 200% zoom, desktop and wide windows. Check line breaks and layout shifts on a cold load. Check controls by keyboard in all themes. Add ornament only when it reinforces identity or helps orientation.
 
 ## Responsive components

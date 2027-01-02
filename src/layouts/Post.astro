@@ -19,6 +19,8 @@ import {
   type BlogPost,
 } from "../emdash/blog";
 import { getTalkListing } from "../emdash/talks";
+import { socialImageUrl } from "../utils/social-image";
+import { ENV } from "varlock/env";
 
 export interface Props {
   entry: BlogPost;
@@ -69,19 +71,12 @@ const relatedTalks = getRelatedTalksForPost(entry, allTalks, 3);
 
 const postUrl = new URL(currentUrl, site.url).toString();
 
-const coverImageUrl = entry.data.cover_image
-  ? new URL(entry.data.cover_image, site.url).toString()
-  : undefined;
-
-const postSocialImage =
-  coverImageUrl ??
-  new URL("/assets/images/page-og/blog.jpg", site.url).toString();
+const postSocialImage = socialImageUrl(entry.data.title, currentUrl, ENV.OG_IMAGE_SIGNING_SECRET);
 ---
 
 <MainLayout
   title={entry.data.title}
   metaDesc={entry.data.excerpt || entry.data.description}
-  socialImage={postSocialImage}
   ogType="article"
   publishedTime={entry.data.date.toISOString()}
 >

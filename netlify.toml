@@ -12,6 +12,10 @@ package = "./netlify/plugins/warm-cache"
 function = "search-rate-limit"
 path = "/api/search"
 
+[[edge_functions]]
+function = "social-card-rate-limit"
+path = "/og.png"
+
 # On-demand routes have no index.html, so Pretty URLs never 301s them.
 # A redirect rule cannot add the slash either: the CDN treats /path and
 # /path/ as the same rule. This runs before the edge cache.
