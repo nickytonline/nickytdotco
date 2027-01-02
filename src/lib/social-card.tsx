@@ -2,6 +2,8 @@ import { Buffer } from "node:buffer";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import headingFont from "@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff?inline";
+import extendedHeadingFont from "@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-800-normal.woff?inline";
+import vietnameseHeadingFont from "@fontsource/barlow-condensed/files/barlow-condensed-vietnamese-800-normal.woff?inline";
 import wordmarkFont from "@fontsource/russo-one/files/russo-one-latin-400-normal.woff?inline";
 import stylesheet from "../styles/global.css?raw";
 import portrait from "../assets/social-portrait.jpg?inline";
@@ -39,6 +41,16 @@ const fonts = [
     weight: 800 as const,
   },
   { name: "Russo One", data: fontBuffer(wordmarkFont), weight: 400 as const },
+  {
+    name: "Barlow Condensed Extended",
+    data: fontBuffer(extendedHeadingFont),
+    weight: 800 as const,
+  },
+  {
+    name: "Barlow Condensed Vietnamese",
+    data: fontBuffer(vietnameseHeadingFont),
+    weight: 800 as const,
+  },
 ];
 
 export async function layoutSocialCard(title: string, section: string) {
@@ -58,7 +70,8 @@ export async function layoutSocialCard(title: string, section: string) {
           height: "100%",
           background: palette.background,
           color: palette.foreground,
-          fontFamily: "Barlow Condensed",
+          fontFamily:
+            "Barlow Condensed, Barlow Condensed Extended, Barlow Condensed Vietnamese",
           fontWeight: 800,
         }}
       >
@@ -209,6 +222,11 @@ export async function layoutSocialCard(title: string, section: string) {
         width: SOCIAL_IMAGE_WIDTH,
         height: SOCIAL_IMAGE_HEIGHT,
         fonts,
+        loadAdditionalAsset() {
+          // Unsupported scripts/emoji use the branded fallback instead of a
+          // card with missing glyphs. Never fetch fonts from request input.
+          throw new Error("Social card contains unsupported characters");
+        },
         onNodeDetected(node) {
           if (node.props.id === "card-title") {
             titleHeight = node.height;

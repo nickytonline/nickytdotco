@@ -5,6 +5,50 @@ import { createSocialCardHandler } from "./social-card-response";
 import { renderSocialCard } from "./social-card";
 import { setPageCacheKey } from "../utils/cache-key";
 
+it.each([
+  `title=${"a".repeat(241)}`,
+  `section=${"a".repeat(41)}`,
+  `v=${"a".repeat(17)}`,
+  "title=First&title=Second",
+  "section=Blog&section=Talks",
+  "v=1&v=2",
+  `unused=${"a".repeat(4096)}`,
+])(
+  "rejects invalid requests without invoking the renderer: %s",
+  async (query) => {
+    const renderer = vi.fn(async () => new Uint8Array());
+    const handler = createSocialCardHandler(renderer);
+
+    const context = createContext({
+      defaultLocale: "en",
+      request: new Request(`https://www.nickyt.co/og.png?${query}`),
+    });
+
+    const response = await handler(context);
+
+    expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe("no-store");
+    expect(renderer).not.toHaveBeenCalled();
+  }
+);
+
+it("passes URL-like markup as text, never as a remote image source", async () => {
+  const renderer = vi.fn(async () => new Uint8Array());
+  const handler = createSocialCardHandler(renderer);
+  const title = '<img src="http://169.254.169.254/latest/meta-data/">';
+  const query = new URLSearchParams({ title, section: "Blog" });
+
+  const context = createContext({
+    defaultLocale: "en",
+    request: new Request(`https://www.nickyt.co/og.png?${query}`),
+  });
+
+  await handler(context);
+
+  expect(renderer).toHaveBeenCalledWith(title, "Blog");
+});
+
 it("returns the bundled PNG on failure and permits a subsequent render to recover", async () => {
   const failure = new Error("Renderer unavailable");
   const log = vi.spyOn(console, "error").mockImplementation(() => {});

@@ -42,6 +42,30 @@ describe("social cards", () => {
     expect(png.readUInt32BE(20)).toBe(630);
   });
 
+  it("draws distinct extended Latin glyphs rather than the same missing-glyph box", async () => {
+    await expect(
+      layoutSocialCard("Matija Šošić, Łukasz & Nguyễn", "Guests")
+    ).resolves.toHaveProperty("svg");
+
+    const glyphs = await Promise.all(
+      ["Š", "Ć", "Ł", "Ễ"].map(async (glyph) =>
+        Buffer.from(await renderSocialCard(glyph, "Guests")).toString("base64")
+      )
+    );
+
+    // Missing glyphs previously all rendered as the same .notdef outline.
+    expect(new Set(glyphs).size).toBe(4);
+  });
+
+  it.each(["你好", "Hello 😀"])(
+    "rejects unsupported glyphs so the handler serves the fallback: %s",
+    async (title) => {
+      await expect(layoutSocialCard(title, "Blog")).rejects.toThrow(
+        "unsupported characters"
+      );
+    }
+  );
+
   it("encodes title punctuation without turning it into query parameters", () => {
     const title = "MCP & OAuth? A guide #1 | Nick Taylor's Talks";
     const url = new URL(socialImageUrl(title, "/talks/mcp/"));

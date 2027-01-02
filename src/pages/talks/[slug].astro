@@ -127,7 +127,8 @@ const relatedPosts = getRelatedPostsForTalk(
   3,
 );
 
-// Use the talk's video thumbnail or cover image as the Open Graph image
+// Use the video thumbnail or cover for the Event JSON-LD image.
+// MainLayout generates the Open Graph card from socialTitle independently.
 let thumbnailUrl: string | undefined;
 
 if (video?.type === "youtube") {

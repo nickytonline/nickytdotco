@@ -109,7 +109,7 @@ test.describe("MCP topic hub", () => {
     ).toBeVisible();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      /^https:\/\/www\.nickyt\.co\/og\.png\?v=1&title=.+&section=MCP$/
+      /^https:\/\/www\.nickyt\.co\/og\.png\?v=2&title=.+&section=MCP$/
     );
     await expect(
       page.getByRole("heading", { level: 2, name: "Learn" })

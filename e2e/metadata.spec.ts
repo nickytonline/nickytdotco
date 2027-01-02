@@ -18,17 +18,54 @@ const talk =
   "/talks/bring-your-stream-overlays-to-life-with-web-tech-pixelpalooza-2025/";
 const video = "/videos/how-people-ai-vol-4-multiple-guests/";
 
-for (const path of [
-  "/",
-  "/about/",
-  "/projects/",
-  "/blog/",
-  "/mcp/",
-  "/speaking/",
-  "/watch/",
-  tutorial,
-  talk,
-  video,
+for (const { path, title, section } of [
+  {
+    path: "/",
+    title: "Software engineer. Developer advocate. Open source builder.",
+    section: "Nick Taylor",
+  },
+  {
+    path: "/about/",
+    title: "About Nick Taylor (@nickytonline)",
+    section: "About",
+  },
+  {
+    path: "/projects/",
+    title: "Open source projects and web experiments",
+    section: "Projects",
+  },
+  {
+    path: "/blog/",
+    title: "Blog on web development, AI and developer tools",
+    section: "Blog",
+  },
+  {
+    path: "/mcp/",
+    title: "Model Context Protocol (MCP) tutorials, servers and apps",
+    section: "MCP",
+  },
+  {
+    path: "/speaking/",
+    title: "Book Nick Taylor for a talk or guest appearance",
+    section: "Speaking",
+  },
+  {
+    path: "/watch/",
+    title: "Livestreams, demos and conference talks",
+    section: "Watch",
+  },
+  {
+    path: tutorial,
+    title:
+      "Build Your First (or Next) MCP Server with the TypeScript MCP Template",
+    section: "Blog",
+  },
+  {
+    path: talk,
+    title: "Bring Your Stream Overlays to Life with Web Tech",
+    section: "Talks",
+  },
+  { path: video, title: "How People AI Vol. 4", section: "Watch" },
 ]) {
   test(`publishes consistent metadata without JavaScript on ${path}`, async ({
     page,
@@ -62,6 +99,9 @@ for (const path of [
       /^https:\/\/www\.nickyt\.co\/og\.png\?/
     );
     const imageUrl = (await ogImage.getAttribute("content"))!;
+    const parameters = new URL(imageUrl).searchParams;
+    expect(parameters.get("title")).toBe(title);
+    expect(parameters.get("section")).toBe(section);
     await expect(twitterImage).toHaveAttribute("content", imageUrl);
     await expect(
       page.locator('meta[property="og:image:width"]')

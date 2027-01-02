@@ -40,7 +40,7 @@ export function socialImageUrl(title: string, pathname: string): string {
   const displayTitle = title.replace(/\s+\|\s+Nick Taylor(?:'s .*)?$/, "");
 
   // Bump this when changing the design to refresh social crawler caches.
-  url.searchParams.set("v", "1");
+  url.searchParams.set("v", "2");
   url.searchParams.set(
     "title",
     normalizeSocialText(displayTitle, SOCIAL_IMAGE_TITLE_LIMIT) || site.name
