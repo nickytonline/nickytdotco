@@ -51,6 +51,24 @@ for (const path of [
       origin + path
     );
 
+    // The generated card wins over CMS SEO images, covers and thumbnails.
+    const ogImage = page.locator('meta[property="og:image"]');
+    const twitterImage = page.locator('meta[name="twitter:image"]');
+    await expect(ogImage).toHaveCount(1);
+    await expect(twitterImage).toHaveCount(1);
+    await expect(ogImage).toHaveAttribute(
+      "content",
+      /^https:\/\/www\.nickyt\.co\/og\.png\?/
+    );
+    const imageUrl = (await ogImage.getAttribute("content"))!;
+    await expect(twitterImage).toHaveAttribute("content", imageUrl);
+    await expect(
+      page.locator('meta[property="og:image:width"]')
+    ).toHaveAttribute("content", "1200");
+    await expect(
+      page.locator('meta[property="og:image:height"]')
+    ).toHaveAttribute("content", "630");
+
     const blocks = await page
       .locator('script[type="application/ld+json"]')
       .allTextContents();
@@ -70,6 +88,9 @@ for (const path of [
       ).toMatchObject(person);
     }
     if (path === tutorial) {
+      expect(data.find((item) => item["@type"] === "BlogPosting")?.image).toBe(
+        imageUrl
+      );
       await expect(page.locator('article a[rel="author"]')).toHaveAttribute(
         "href",
         "/about/"
@@ -99,3 +120,17 @@ for (const path of [
     }
   });
 }
+
+test("the generated card endpoint serves a PNG from the production bundle", async ({
+  request,
+}) => {
+  const response = await request.get(
+    "/og.png?title=Learn.+Build.+Share.&section=Blog&v=1"
+  );
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("image/png");
+  const png = await response.body();
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(630);
+});

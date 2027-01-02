@@ -2,6 +2,8 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   test: {
+    // The social-card renderer reads palette tokens through a raw CSS import.
+    css: { include: /global\.css/ },
     // Keep Playwright specs out of `vp test` — they live under e2e/ and
     // need a deployed/served site, not Vitest's jsdom runner.
     include: [

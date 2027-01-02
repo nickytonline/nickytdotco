@@ -7,11 +7,12 @@ import BackToTop from "../components/BackToTop.astro";
 import site from "@/data/site";
 import { toCanonicalUrl } from "../utils/trailing-slash.ts";
 import { ClientRouter } from "astro:transitions";
+import { socialImageUrl } from "../utils/social-image";
 
 interface Props {
   title: string;
   metaDesc?: string;
-  socialImage?: string;
+  socialTitle?: string;
   ogType?: "website" | "article";
   publishedTime?: string;
 }
@@ -19,13 +20,17 @@ interface Props {
 const {
   title,
   metaDesc = site.shortDesc,
-  socialImage = "/assets/images/page-og/home.jpg",
+  socialTitle = title,
   ogType,
   publishedTime,
 } = Astro.props;
 
 const origin = site.url;
 const canonicalUrl = toCanonicalUrl(origin, Astro.url.pathname);
+
+// Generated cards are authoritative, including for CMS entries. Do not fall
+// back to EmDash's SEO image, cover images, or video thumbnails here.
+const socialImage = socialImageUrl(socialTitle, Astro.url.pathname);
 
 const fullTitle = title.includes("Nick Taylor")
   ? title
@@ -53,6 +58,7 @@ const currentYear = new Date().getFullYear();
       title={fullTitle}
       description={metaDesc}
       socialImage={new URL(socialImage, origin).href}
+      imageAlt={`${socialTitle} — Nick Taylor, nickyt.co`}
       url={canonicalUrl}
       type={ogType}
       publishedTime={publishedTime}

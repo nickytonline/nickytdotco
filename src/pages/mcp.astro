@@ -1,6 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import site from "../data/site";
 import { mcpTutorialSlug } from "../data/curated-projects";
 import { getBlogListing } from "../emdash/blog";
 import { getTalkListing } from "../emdash/talks";
@@ -169,7 +168,6 @@ const projects = [
 <Layout
   title="Model Context Protocol (MCP) tutorials, servers and apps"
   metaDesc="Learn how to build an MCP server in TypeScript, create MCP Apps and control access to individual tools with Nick Taylor’s tutorials, demos and open source templates."
-  socialImage={new URL("/assets/images/page-og/mcp.png", site.url).href}
 >
   <div class="space-y-6">
     <SectionHeader title="Model Context Protocol (MCP)" headingLevel={1} />
