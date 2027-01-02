@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 // Inspect what crawlers and readers receive before any client-side scripts run.
 test.use({ javaScriptEnabled: false });
@@ -133,4 +134,10 @@ test("the generated card endpoint serves a PNG from the production bundle", asyn
   expect(png.subarray(1, 4).toString()).toBe("PNG");
   expect(png.readUInt32BE(16)).toBe(1200);
   expect(png.readUInt32BE(20)).toBe(630);
+
+  // A broken renderer must not make this test pass by returning the fallback.
+  const fallback = await readFile(
+    new URL("../src/assets/social-card-fallback.png", import.meta.url)
+  );
+  expect(png.equals(fallback)).toBe(false);
 });
