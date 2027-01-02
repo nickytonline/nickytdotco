@@ -6,8 +6,10 @@ import {
   SOCIAL_IMAGE_TITLE_LIMIT,
 } from "../utils/social-image";
 import { setPageCacheKey } from "../utils/cache-key";
-import { GET } from "../pages/og.png";
+import { createSocialCardHandler } from "./social-card-response";
 import { createContext } from "astro/middleware";
+
+const secret = "ab".repeat(64);
 
 describe("social cards", () => {
   it.each([
@@ -68,13 +70,19 @@ describe("social cards", () => {
 
   it("encodes title punctuation without turning it into query parameters", () => {
     const title = "MCP & OAuth? A guide #1 | Nick Taylor's Talks";
-    const url = new URL(socialImageUrl(title, "/talks/mcp/"));
+    const url = new URL(socialImageUrl(title, "/talks/mcp/", secret));
 
     expect(url.origin).toBe("https://www.nickyt.co");
     expect(url.pathname).toBe("/og.png");
     expect(url.searchParams.get("title")).toBe("MCP & OAuth? A guide #1");
     expect(url.searchParams.get("section")).toBe("Talks");
-    expect([...url.searchParams.keys()]).toEqual(["v", "title", "section"]);
+    expect([...url.searchParams.keys()]).toEqual([
+      "v",
+      "title",
+      "section",
+      "sig",
+    ]);
+    expect(url.searchParams.get("sig")).toMatch(/^[a-f\d]{128}$/);
   });
 
   it("bounds input without splitting Unicode surrogate pairs", () => {
@@ -87,17 +95,17 @@ describe("social cards", () => {
   it("serves PNGs with a cache key that distinguishes different cards", async () => {
     const context = createContext({
       defaultLocale: "en",
-      request: new Request(
-        "https://www.nickyt.co/og.png?title=Uses&section=Uses&v=1"
-      ),
+      request: new Request(socialImageUrl("Uses", "/uses/", secret)),
     });
 
-    const response = await GET(context);
+    const response = await createSocialCardHandler(secret)(context);
     setPageCacheKey("/og.png", response.headers);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("image/png");
-    expect(response.headers.get("Netlify-Vary")).toBe("query=title|section|v");
+    expect(response.headers.get("Netlify-Vary")).toBe(
+      "query=title|section|v|sig"
+    );
     expect(response.headers.get("Netlify-CDN-Cache-Control")).toContain(
       "durable"
     );

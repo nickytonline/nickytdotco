@@ -4,6 +4,9 @@ import { expect, it, vi } from "vitest";
 import { createSocialCardHandler } from "./social-card-response";
 import { renderSocialCard } from "./social-card";
 import { setPageCacheKey } from "../utils/cache-key";
+import { socialImageUrl } from "../utils/social-image";
+
+const secret = "ab".repeat(64);
 
 it.each([
   `title=${"a".repeat(241)}`,
@@ -12,12 +15,13 @@ it.each([
   "title=First&title=Second",
   "section=Blog&section=Talks",
   "v=1&v=2",
+  "sig=first&sig=second",
   `unused=${"a".repeat(4096)}`,
 ])(
   "rejects invalid requests without invoking the renderer: %s",
   async (query) => {
     const renderer = vi.fn(async () => new Uint8Array());
-    const handler = createSocialCardHandler(renderer);
+    const handler = createSocialCardHandler(secret, renderer);
 
     const context = createContext({
       defaultLocale: "en",
@@ -35,13 +39,13 @@ it.each([
 
 it("passes URL-like markup as text, never as a remote image source", async () => {
   const renderer = vi.fn(async () => new Uint8Array());
-  const handler = createSocialCardHandler(renderer);
+  const handler = createSocialCardHandler(secret, renderer);
   const title = '<img src="http://169.254.169.254/latest/meta-data/">';
-  const query = new URLSearchParams({ title, section: "Blog" });
+  const url = socialImageUrl(title, "/blog/", secret);
 
   const context = createContext({
     defaultLocale: "en",
-    request: new Request(`https://www.nickyt.co/og.png?${query}`),
+    request: new Request(url),
   });
 
   await handler(context);
@@ -54,7 +58,7 @@ it("returns the bundled PNG on failure and permits a subsequent render to recove
   const log = vi.spyOn(console, "error").mockImplementation(() => {});
   let fail = true;
 
-  const handler = createSocialCardHandler(async (title, section) => {
+  const handler = createSocialCardHandler(secret, async (title, section) => {
     if (fail) throw failure;
 
     return renderSocialCard(title, section);
@@ -62,9 +66,7 @@ it("returns the bundled PNG on failure and permits a subsequent render to recove
 
   const context = createContext({
     defaultLocale: "en",
-    request: new Request(
-      "https://www.nickyt.co/og.png?title=Uses&section=Uses&v=1"
-    ),
+    request: new Request(socialImageUrl("Uses", "/uses/", secret)),
   });
 
   try {
@@ -82,7 +84,9 @@ it("returns the bundled PNG on failure and permits a subsequent render to recove
     expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe(
       "public, s-maxage=60"
     );
-    expect(response.headers.get("Netlify-Vary")).toBe("query=title|section|v");
+    expect(response.headers.get("Netlify-Vary")).toBe(
+      "query=title|section|v|sig"
+    );
     expect(png.equals(expected)).toBe(true);
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(1200);
@@ -105,3 +109,35 @@ it("returns the bundled PNG on failure and permits a subsequent render to recove
     log.mockRestore();
   }
 });
+
+it.each(["missing", "tampered", "wrong-key"])(
+  "rejects %s signatures before rendering",
+  async (kind) => {
+    const url = new URL(
+      socialImageUrl(
+        "Uses",
+        "/uses/",
+        kind === "wrong-key" ? "cd".repeat(64) : secret
+      )
+    );
+
+    if (kind === "missing") url.searchParams.delete("sig");
+
+    if (kind === "tampered") url.searchParams.set("title", "Forged title");
+
+    const renderer = vi.fn(async () => new Uint8Array());
+    const handler = createSocialCardHandler(secret, renderer);
+
+    const context = createContext({
+      defaultLocale: "en",
+      request: new Request(url),
+    });
+
+    const response = await handler(context);
+
+    expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Netlify-CDN-Cache-Control")).toBe("no-store");
+    expect(renderer).not.toHaveBeenCalled();
+  }
+);

@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import type { APIRoute } from "astro";
 import fallbackImage from "../assets/social-card-fallback.png?inline";
 import type { renderSocialCard } from "./social-card";
+import { verifySocialImage } from "./social-card-signature";
 import {
   normalizeSocialText,
   SOCIAL_IMAGE_SECTION_LIMIT,
@@ -29,6 +30,7 @@ function validRequest(url: URL): boolean {
     ["title", SOCIAL_IMAGE_TITLE_LIMIT],
     ["section", SOCIAL_IMAGE_SECTION_LIMIT],
     ["v", 16],
+    ["sig", 128],
   ] as const) {
     const values = url.searchParams.getAll(key);
 
@@ -42,12 +44,25 @@ function validRequest(url: URL): boolean {
 }
 
 export function createSocialCardHandler(
+  secret: string,
   renderer: typeof renderSocialCard = render
 ): APIRoute {
   return async ({ url }) => {
     if (!validRequest(url)) {
       return new Response("Invalid social card parameters", {
         status: 400,
+        headers: {
+          "Cache-Control": "no-store",
+          "Netlify-CDN-Cache-Control": "no-store",
+          "Content-Type": "text/plain; charset=utf-8",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+
+    if (!verifySocialImage(url.searchParams, secret)) {
+      return new Response("Invalid social card signature", {
+        status: 403,
         headers: {
           "Cache-Control": "no-store",
           "Netlify-CDN-Cache-Control": "no-store",
@@ -92,7 +107,7 @@ export function createSocialCardHandler(
           ? "public, s-maxage=60"
           : "public, durable, s-maxage=31536000",
         // The page middleware otherwise ignores title/section when caching.
-        "Netlify-Vary": "query=title|section|v",
+        "Netlify-Vary": "query=title|section|v|sig",
         "X-Content-Type-Options": "nosniff",
       },
     });

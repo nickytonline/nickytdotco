@@ -102,6 +102,7 @@ for (const { path, title, section } of [
     const parameters = new URL(imageUrl).searchParams;
     expect(parameters.get("title")).toBe(title);
     expect(parameters.get("section")).toBe(section);
+    expect(parameters.get("sig")).toMatch(/^[a-f\d]{128}$/);
     await expect(twitterImage).toHaveAttribute("content", imageUrl);
     await expect(
       page.locator('meta[property="og:image:width"]')
@@ -164,10 +165,13 @@ for (const { path, title, section } of [
 
 test("the generated card endpoint serves a PNG from the production bundle", async ({
   request,
+  page,
 }) => {
-  const response = await request.get(
-    "/og.png?title=Learn.+Build.+Share.&section=Blog&v=1"
+  await page.goto("/about/", { waitUntil: "domcontentloaded" });
+  const card = new URL(
+    (await page.locator('meta[property="og:image"]').getAttribute("content"))!
   );
+  const response = await request.get(card.pathname + card.search);
   expect(response.status()).toBe(200);
   expect(response.headers()["content-type"]).toContain("image/png");
   const png = await response.body();
@@ -180,4 +184,10 @@ test("the generated card endpoint serves a PNG from the production bundle", asyn
     new URL("../src/assets/social-card-fallback.png", import.meta.url)
   );
   expect(png.equals(fallback)).toBe(false);
+
+  // A warm valid card must not let unsigned/modified requests bypass validation.
+  card.searchParams.delete("sig");
+  const unsigned = await request.get(card.pathname + card.search);
+  expect(unsigned.status()).toBe(403);
+  expect(unsigned.headers()["cache-control"]).toContain("no-store");
 });

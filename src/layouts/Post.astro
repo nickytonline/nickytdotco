@@ -20,6 +20,7 @@ import {
 } from "../emdash/blog";
 import { getTalkListing } from "../emdash/talks";
 import { socialImageUrl } from "../utils/social-image";
+import { ENV } from "varlock/env";
 
 export interface Props {
   entry: BlogPost;
@@ -70,7 +71,7 @@ const relatedTalks = getRelatedTalksForPost(entry, allTalks, 3);
 
 const postUrl = new URL(currentUrl, site.url).toString();
 
-const postSocialImage = socialImageUrl(entry.data.title, currentUrl);
+const postSocialImage = socialImageUrl(entry.data.title, currentUrl, ENV.OG_IMAGE_SIGNING_SECRET);
 ---
 
 <MainLayout

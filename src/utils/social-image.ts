@@ -1,4 +1,5 @@
 import site from "../data/site";
+import { signSocialImage } from "../lib/social-card-signature";
 
 export const SOCIAL_IMAGE_WIDTH = 1200;
 export const SOCIAL_IMAGE_HEIGHT = 630;
@@ -34,7 +35,11 @@ export function normalizeSocialText(text: string, limit: number): string {
 }
 
 /** Titles in the URL keep cards current when CMS content is renamed. */
-export function socialImageUrl(title: string, pathname: string): string {
+export function socialImageUrl(
+  title: string,
+  pathname: string,
+  secret: string
+): string {
   const url = new URL("/og.png", site.url);
   const section = sections.get(pathname.split("/")[1]) ?? "Nick Taylor";
   const displayTitle = title.replace(/\s+\|\s+Nick Taylor(?:'s .*)?$/, "");
@@ -46,6 +51,7 @@ export function socialImageUrl(title: string, pathname: string): string {
     normalizeSocialText(displayTitle, SOCIAL_IMAGE_TITLE_LIMIT) || site.name
   );
   url.searchParams.set("section", section);
+  url.searchParams.set("sig", signSocialImage(url.searchParams, secret));
 
   return url.href;
 }

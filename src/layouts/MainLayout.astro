@@ -8,6 +8,7 @@ import site from "@/data/site";
 import { toCanonicalUrl } from "../utils/trailing-slash.ts";
 import { ClientRouter } from "astro:transitions";
 import { socialImageUrl } from "../utils/social-image";
+import { ENV } from "varlock/env";
 
 interface Props {
   title: string;
@@ -30,7 +31,7 @@ const canonicalUrl = toCanonicalUrl(origin, Astro.url.pathname);
 
 // Generated cards are authoritative, including for CMS entries. Do not fall
 // back to EmDash's SEO image, cover images, or video thumbnails here.
-const socialImage = socialImageUrl(socialTitle, Astro.url.pathname);
+const socialImage = socialImageUrl(socialTitle, Astro.url.pathname, ENV.OG_IMAGE_SIGNING_SECRET);
 
 const fullTitle = title.includes("Nick Taylor")
   ? title
